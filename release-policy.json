@@ -1,13 +1,13 @@
 {
   "$schema": "./shared/release-policy.schema.json",
-  "version": "v1.2.25",
+  "version": "v1.3.0",
   "compatibility": {
     "launcherApi": 1,
     "configSchema": 1,
     "extensionApi": 1,
     "database": {
       "from": [],
-      "to": "0319_support_access_goes_with_organization",
+      "to": "0322_item_work_conversation_index",
       "rollbackCompatible": false
     },
     "intelligenceCapabilities": []

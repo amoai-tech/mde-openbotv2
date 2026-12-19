@@ -14154,7 +14154,7 @@ paths:
         - Check-ins
       operationId: workOnCheckInItem
       summary: Work on an item
-      description: 'Start an item the way this server takes work on. Where the server runs tasks in conversations of their own, it becomes a task, as startCheckInItem makes one, and `task` names it. Where it does not, no task and no conversation is made: the item is started, and `conversation` names the caller''s own conversation with the item''s Bot (made if they have none yet) and the message to send there as the caller''s own, so the Bot works on it in that conversation like any other request. Sent `startInConversation`, the server starts the Bot on the item in that conversation itself, nothing is sent in the caller''s name, and `conversation.started` says so. One that is no longer open, or is somebody else''s, is refused.'
+      description: 'Start an item the way this server takes work on. Where the server runs tasks in conversations of their own, it becomes a task, as startCheckInItem makes one, and `task` names it. Where it does not, no task is made: the item is started, and `conversation` names a new conversation of the caller''s own with the item''s Bot, made for this item alone (the item''s `conversationId` from then on), and the message to send there as the caller''s own, so the Bot works on it in that conversation like any other request. Each item gets its own, so the work on one never shares a conversation with another''s. A server from before answered the caller''s one conversation with the Bot, shared by every item. Sent `startInConversation`, the server starts the Bot on the item in that conversation itself, nothing is sent in the caller''s name, and `conversation.started` says so; sent it again for an item already started in its own conversation, the server starts nothing more and answers that same conversation, `started` true. Any other item that is no longer open, or one that is somebody else''s, is refused.'
       security:
         - webSession: []
         - appOAuth:
@@ -43233,6 +43233,8 @@ components:
         usagePixel:
           type: boolean
           description: 'Whether an app counts its loads with OpenBot by CopilotKit''s usage pixel (Scarf): one image request per load of the app, carrying no person, organization or conversation, and only where the person''s consent, region and usage-data choice allow it. True only on OpenBot Cloud and on the personal edition that OpenBot Desktop starts on the person''s own computer. False on every OpenBot a company runs itself, and on the personal edition run from source or from a container, where an app loads nothing and sends nothing to Scarf. No setting turns it on. Absent from a server older than it: false.'
+        notSetUp:
+          $ref: '#/components/schemas/FeaturesNotSetUp'
     AllowlistEntry:
       type: string
       minLength: 1
@@ -45310,6 +45312,32 @@ components:
           $ref: '#/components/schemas/ClientRelease'
         recorder:
           $ref: '#/components/schemas/ClientRelease'
+    FeaturesNotSetUp:
+      type: object
+      description: 'The features this OpenBot doesn''t have, because the service or the configuration each needs isn''t set up where OpenBot runs, and who can set them up. A feature here is unavailable to everybody, admins included: no permission switch (listCapabilities) or setting turns it on, so an app says it isn''t available on this OpenBot and never sends anybody to an admin for it. A feature that is set up here but turned off for a person by an admin is not here: the person''s permission switches say that (getPersonCapabilities). Absent from a server older than it: an app then reads each feature where it read it before (the notification transports, botComputers and the rest).'
+      required:
+        - features
+        - setUpBy
+      properties:
+        features:
+          type: array
+          description: 'The features that aren''t set up, by id: slack and teams, a person''s Slack and Microsoft Teams (the OpenTag pairing); sms, text messages (Twilio); email, the address a routine''s email trigger receives mail at; computers, a computer and a browser for Bots (botComputers); appDirectory, connecting apps from a directory beyond the ones an admin adds; artifacts, somewhere to keep artifacts and their exports. An id an app doesn''t know is a feature it doesn''t offer.'
+          items:
+            type: string
+            x-extensible-enum:
+              - slack
+              - teams
+              - sms
+              - email
+              - computers
+              - appDirectory
+              - artifacts
+        setUpBy:
+          type: string
+          description: 'Who can set up what is missing. admin, whoever runs this OpenBot: a company''s own OpenBot, whose admins set it up where it runs (an app may show them how, in Setup), or OpenBot Desktop''s one person. openbot, OpenBot by CopilotKit, which runs this OpenBot for its organizations (OpenBot Cloud): nobody here can add a feature it lacks, so an app shows nobody a way to.'
+          x-extensible-enum:
+            - admin
+            - openbot
     OrganizationInstructions:
       type: object
       description: What the organization's administrators tell every Bot in the organization, in every conversation, in their own words. They come before a Bot's role and a person's own instructions, and win where those conflict. Empty means they wrote none.
@@ -46238,6 +46266,15 @@ components:
           description: Which of the person's accounts at the app, where they hold several.
         policy:
           $ref: '#/components/schemas/ApprovalPolicyOutcome'
+    ApprovalDecisionAnswer:
+      type: string
+      description: 'An answer to an approval, as the server names one it takes (Approval.allowedDecisions): the values of ApprovalDecision. The list can grow: an app leaves off a value it doesn''t know, and never sends one.'
+      x-extensible-enum:
+        - allow_once
+        - allow_conversation
+        - allow_always
+        - deny
+        - handled
     Approval:
       type: object
       description: One action a Bot asked a person about before running it.
@@ -46289,6 +46326,13 @@ components:
           $ref: '#/components/schemas/ApprovalLeft'
         action:
           $ref: '#/components/schemas/ApprovalAction'
+        allowedDecisions:
+          type: array
+          uniqueItems: true
+          maxItems: 16
+          items:
+            $ref: '#/components/schemas/ApprovalDecisionAnswer'
+          description: 'The answers decideApproval accepts on this approval from the person reading it, in the order a card offers them. A card offers exactly these and no others: any other answer is refused. allow_once and deny on most; allow_conversation and allow_always too where the action may be allowed beyond this once; handled and deny on an action handed to the person. A link the Bot found (action.policy.source link) never lists allow_always, and nor does any approval of a person without the customRules capability. Neither allow_conversation nor allow_always is listed where the organization has switched custom rules off (customRulesEnabled false), nor in a shared conversation, where an approval covers one action. A member who may only read the conversation it was asked in is listed deny alone, and a member it isn''t theirs to answer (anyone but askedFor on a conversation wait) is listed none. Empty once it is decided. An app leaves off a value it doesn''t know. Missing from a server from before it said; an app then works the answers out from action.policy, as it did before.'
     RespondToConversationQuestionRequest:
       type: object
       additionalProperties: false
@@ -52997,6 +53041,11 @@ components:
         speed:
           $ref: '#/components/schemas/TaskListSpeed'
           description: 'How soon it matters, as the Bot said with suggest_next_step''s speed: now is pushed within a minute, today is never pushed and waits for the morning brief. A server from before speeds leaves it out; read that as today.'
+        conversationId:
+          type:
+            - string
+            - 'null'
+          description: 'Where the work on it goes on, once Work on it started it in a conversation: the conversation made for this item alone (workOnCheckInItem''s `conversation.id`), which opening the item again goes back to. Null while it is open, where it became a task (that task is on the Tasks list), for an item started before each item had a conversation of its own, and once that conversation is deleted. A server from before leaves it out.'
     CheckInItemPage:
       type: object
       required:
@@ -53055,7 +53104,7 @@ components:
       properties:
         startInConversation:
           type: boolean
-          description: Where the item goes to the caller's own conversation with its Bot, start the Bot on it there now, with the item as the Bot's instruction and nothing sent in the caller's name, and answer with `conversation.started` true. Absent or false, the caller is answered with the message to send, as before. Ignored where the item becomes a task.
+          description: Where the item goes to a conversation of the caller's own with its Bot, start the Bot on it there now, with the item as the Bot's instruction and nothing sent in the caller's name, and answer with `conversation.started` true. Absent or false, the caller is answered with the message to send, as before. Ignored where the item becomes a task.
     CheckInItemWork:
       type: object
       description: An item, started, and where the work on it goes on. Exactly one of `task` and `conversation` is set.
@@ -53085,14 +53134,14 @@ components:
           type:
             - object
             - 'null'
-          description: Where this server runs no tasks, the caller's own conversation with the item's Bot and what to send there. Null when the item became a task.
+          description: Where this server runs no tasks, the caller's own conversation with the item's Bot, made for this item, and what to send there. Null when the item became a task.
           required:
             - id
             - message
           properties:
             id:
               type: string
-              description: The caller's conversation with the item's Bot, that Bot alone.
+              description: 'The caller''s conversation with the item''s Bot, that Bot alone, made for this item: a new one the first time, the same one after. A server from before answered the caller''s one conversation with the Bot, shared by every item.'
             message:
               type: string
               description: 'The message to send in that conversation as the caller''s own: the item''s title, its detail and where it was read. Not to be sent when `started` is true.'
@@ -73444,7 +73493,7 @@ components:
                 type: https://open.bot/errors/app-directory-unavailable
                 title: The app directory isn't available here.
                 status: 503
-                detail: Apps from the directory aren't set up on this OpenBot. Ask an admin.
+                detail: Connecting apps isn't available on this OpenBot yet, so nothing was asked.
                 code: APP_DIRECTORY_UNAVAILABLE
                 category: dependency
                 retryable: false
@@ -74691,7 +74740,7 @@ components:
                 type: https://open.bot/errors/app-directory-unavailable
                 title: The app directory isn't available here.
                 status: 503
-                detail: Apps from the directory aren't set up on this OpenBot. Ask an admin.
+                detail: Connecting apps isn't available on this OpenBot yet, so nothing was asked.
                 code: APP_DIRECTORY_UNAVAILABLE
                 category: dependency
                 retryable: false
@@ -74896,7 +74945,7 @@ components:
                 type: https://open.bot/errors/connections-unavailable
                 title: Connecting apps isn't available here.
                 status: 503
-                detail: Connecting apps isn't set up yet, so nothing was asked. Ask an admin to set it up.
+                detail: Connecting apps isn't available on this OpenBot yet, so nothing was asked.
                 code: CONNECTIONS_UNAVAILABLE
                 category: dependency
                 retryable: false
@@ -81057,7 +81106,7 @@ components:
                 type: https://open.bot/errors/artifacts-unavailable
                 title: Artifacts aren't available.
                 status: 503
-                detail: This OpenBot has no place to keep artifacts yet. Ask an admin to set up artifact storage.
+                detail: Keeping artifacts isn't available on this OpenBot yet.
                 code: ARTIFACTS_UNAVAILABLE
                 category: dependency
                 retryable: false
@@ -81588,7 +81637,7 @@ components:
                 type: https://open.bot/errors/artifacts-unavailable
                 title: Artifacts aren't available.
                 status: 503
-                detail: This OpenBot has no place to keep artifacts yet. Ask an admin to set up artifact storage.
+                detail: Keeping artifacts isn't available on this OpenBot yet.
                 code: ARTIFACTS_UNAVAILABLE
                 category: dependency
                 retryable: false
@@ -83443,6 +83492,11 @@ components:
         extensionApi: 1
         desktopSignIns: []
         artifactsUrl: https://artifacts.example.com
+        notSetUp:
+          features:
+            - sms
+            - email
+          setUpBy: admin
     OrganizationSettingsExample:
       summary: The settings, with what an administrator needs beside them.
       value:
@@ -86208,7 +86262,7 @@ components:
           id: 1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d
           conversationId: 8d7c6b5a-4f3e-4d2c-9b1a-0f9e8d7c6b5a
     CheckInItemWorkInConversationExample:
-      summary: An item, started in the caller's own conversation with its Bot.
+      summary: An item, started in a conversation of its own with its Bot.
       value:
         checkInItem:
           id: 9e8d7c6b-5a4f-4e3d-2c1b-0a9f8e7d6c5b
@@ -86224,6 +86278,7 @@ components:
           deliveredAt: null
           resolvedAt: '2026-11-14T10:12:00.000Z'
           createdAt: '2026-11-14T09:00:36.000Z'
+          conversationId: 5f0c2a52-3f1e-4a55-9d0a-7f6d2b1c8e90
         task: null
         conversation:
           id: 5f0c2a52-3f1e-4a55-9d0a-7f6d2b1c8e90
