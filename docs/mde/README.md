@@ -41,3 +41,5 @@ These docs describe the **current V2 state and the next step only**. History fro
 ## Initial release API compatibility
 
 MDE V2 has no published release history yet. SAN-1868 extends inherited API sunset dates to 2028-06-30 without shortening support or changing the 365-day rule. Before the first stable release, run the support-window check against the actual release history and extend dates again if needed. Do not fabricate release dates or disable compatibility checks.
+
+The V2 distribution starts with a fresh operational database and no prior MDE V2 releases. Its release policy therefore declares no upgrade sources. The recorded upstream baseline is OpenBot v1.2.25; upstream tags are not MDE releases. Add verified MDE release upgrade sources only after publication and migration testing. Existing V1 data is not upgraded by this policy.
