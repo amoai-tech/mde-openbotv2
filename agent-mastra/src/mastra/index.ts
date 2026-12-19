@@ -12,6 +12,8 @@
  * translation belongs on OpenBot's side, in one place, where every remote Bot is governed the same
  * way — not in each harness.
  */
+import { readFileSync } from "node:fs";
+import { basename, dirname, resolve } from "node:path";
 import { Agent } from "@mastra/core/agent";
 import { Mastra } from "@mastra/core/mastra";
 import {
@@ -340,39 +342,134 @@ function runPassFrom(
 // Built at start, so a provider this Bot cannot drive is refused before it serves anything.
 const deploymentModel = await buildModel();
 
-const openbot = new Agent({
-  id: "openbot",
-  name: "openbot",
-  instructions: buildOpenBotInstructions,
-  // A run that brought its own gateway token answers on a model that calls with it.
-  model: async ({ requestContext }) => {
-    const pass = runPassFrom(requestContext);
-    return pass ? buildModel(pass) : deploymentModel;
-  },
-  /*
-   * Mastra keeps its own stability error processors alongside this one, except its stream retry,
-   * which this one takes the place of (the same id).
-   *
-   * NO RETRY BENEATH OPENBOT'S. Mastra and the AI SDK each ask a 429 or 5xx again by status alone
-   * (Mastra's stream retry twice more after 3 s, the AI SDK twice more), and neither reads
-   * `x-should-retry: false`. On OpenBot's model gateway, which has already asked as often as
-   * OpenBot's one retry policy allows (shared/model-retry.ts), each final answer was asked three
-   * times. So both are off: the stream retry keeps only a malformed tool call, which is the model's
-   * answer asked for again, not a provider's failure.
-   */
-  errorProcessors: [
-    new StreamErrorRetryProcessor({
-      maxRetries: 0,
-      // retry-policy: a malformed tool call is the model's answer asked again, never a provider failure
-      matchers: [{ match: isMalformedFunctionCallError, maxRetries: 2 }],
-    }),
-  ],
-  // Mastra's own cap once error processors are configured, said here so it is not a warning.
-  maxProcessorRetries: 3,
-  // The AI SDK's own retries, said on the agent: Mastra reads an agent's own value, 0 included,
-  // over a call's.
-  maxRetries: 0,
-});
+function managedAgent(
+  id: string,
+  tenantInstructions?: string,
+  tools?: typeof import("./mde-tools").mdeRentalTools,
+) {
+  return new Agent({
+    id,
+    name: id,
+    ...(tools ? { tools } : {}),
+    instructions: tenantInstructions
+      ? (args) =>
+          [tenantInstructions, buildOpenBotInstructions(args)].join("\n\n")
+      : buildOpenBotInstructions,
+    // A run that brought its own gateway token answers on a model that calls with it.
+    model: async ({ requestContext }) => {
+      const pass = runPassFrom(requestContext);
+      return pass ? buildModel(pass) : deploymentModel;
+    },
+    /*
+     * Mastra keeps its own stability error processors alongside this one, except its stream retry,
+     * which this one takes the place of (the same id).
+     *
+     * NO RETRY BENEATH OPENBOT'S. Mastra and the AI SDK each ask a 429 or 5xx again by status alone
+     * (Mastra's stream retry twice more after 3 s, the AI SDK twice more), and neither reads
+     * `x-should-retry: false`. On OpenBot's model gateway, which has already asked as often as
+     * OpenBot's one retry policy allows (shared/model-retry.ts), each final answer was asked three
+     * times. So both are off: the stream retry keeps only a malformed tool call, which is the model's
+     * answer asked for again, not a provider's failure.
+     */
+    errorProcessors: [
+      new StreamErrorRetryProcessor({
+        maxRetries: 0,
+        // retry-policy: a malformed tool call is the model's answer asked again, never a provider failure
+        matchers: [{ match: isMalformedFunctionCallError, maxRetries: 2 }],
+      }),
+    ],
+    // Mastra's own cap once error processors are configured, said here so it is not a warning.
+    maxProcessorRetries: 3,
+    // The AI SDK's own retries, said on the agent: Mastra reads an agent's own value, 0 included,
+    // over a call's.
+    maxRetries: 0,
+  });
+}
+
+// The dedicated MDE deployment may register its versioned tenant agent beside the generic harness.
+// Select it by the native remote agent ID, never by user text or caller-supplied context.
+// The tenant file is operator-controlled; instructions do not grant business tools.
+type MdePackageFailure =
+  | "missing_file"
+  | "unreadable_file"
+  | "invalid_yaml"
+  | "invalid_agents"
+  | "invalid_prompt"
+  | "invalid_tools";
+
+class MdePackageError extends Error {
+  constructor(readonly reason: MdePackageFailure) {
+    super(`Ask MDE registration failed: ${reason}`);
+  }
+}
+
+function mdeTenantPrompt(): string {
+  // Resolve from the module, not the working directory. Mastra starts its built
+  // entry in .mastra/output; source checkout and packaged layout are relocatable.
+  const bundled =
+    basename(import.meta.dir) === "output" &&
+    basename(dirname(import.meta.dir)) === ".mastra";
+  const path = resolve(
+    import.meta.dir,
+    bundled
+      ? "../../config/mde/agents.yaml"
+      : "../../../config/mde/agents.yaml",
+  );
+  let contents: string;
+  try {
+    contents = readFileSync(path, "utf8");
+  } catch (error) {
+    const code =
+      error instanceof Error && "code" in error ? error.code : undefined;
+    throw new MdePackageError(
+      code === "ENOENT" ? "missing_file" : "unreadable_file",
+    );
+  }
+  let data: unknown;
+  try {
+    data = Bun.YAML.parse(contents);
+  } catch {
+    // YAML parser messages may quote the source. Never expose them.
+    throw new MdePackageError("invalid_yaml");
+  }
+  if (
+    !data ||
+    typeof data !== "object" ||
+    !("agents" in data) ||
+    !Array.isArray(data.agents)
+  ) {
+    throw new MdePackageError("invalid_agents");
+  }
+  const matches = data.agents.filter(
+    (agent: unknown) =>
+      !!agent &&
+      typeof agent === "object" &&
+      "id" in agent &&
+      agent.id === "ask-mde",
+  );
+  const prompt: unknown = matches[0]?.system_prompt;
+  if (matches.length !== 1 || typeof prompt !== "string" || !prompt.trim()) {
+    throw new MdePackageError("invalid_prompt");
+  }
+  return prompt.trim();
+}
+
+const agents: Record<string, Agent> = {};
+if (process.env.MDE_ASK_MDE_ENABLED === "true") {
+  // Refuse startup if the explicitly enabled tenant cannot register. Expose
+  // only Ask MDE so native discovery can resolve Bots without a remote agent ID.
+  const prompt = mdeTenantPrompt();
+  try {
+    const { mdeRentalTools } = await import("./mde-tools");
+    agents["ask-mde"] = managedAgent("ask-mde", prompt, mdeRentalTools);
+  } catch {
+    // Refuse a broken enabled tenant without exposing module paths or import errors.
+    throw new MdePackageError("invalid_tools");
+  }
+} else {
+  // Stock deployments retain the upstream managed agent and do not load MDE.
+  agents.openbot = managedAgent("openbot");
+}
 
 /** The one header OpenBot's server sends, compared without leaking length through timing. */
 function carriesTheServerToken(request: Request): boolean {
@@ -388,7 +485,7 @@ function carriesTheServerToken(request: Request): boolean {
 }
 
 export const mastra = new Mastra({
-  agents: { openbot },
+  agents,
   server: {
     port: port.port,
     host: "0.0.0.0",
@@ -409,11 +506,14 @@ export const mastra = new Mastra({
           context.json({ ok: true, harness: "mastra" }),
       }),
       // Native Mastra discovery uses a per-agent route outside the built-in `/api` namespace.
-      registerApiRoute(`/${encodeURIComponent(openbot.id)}/capabilities`, {
-        method: "GET",
-        requiresAuth: true,
-        handler: async (context) => context.json(RUN_GUIDANCE_CAPABILITIES),
-      }),
+      registerApiRoute(
+        `/${encodeURIComponent(Object.keys(agents)[0])}/capabilities`,
+        {
+          method: "GET",
+          requiresAuth: true,
+          handler: async (context) => context.json(RUN_GUIDANCE_CAPABILITIES),
+        },
+      ),
     ],
   },
 });
