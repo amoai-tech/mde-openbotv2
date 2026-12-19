@@ -169,7 +169,9 @@ export function checkCredentials(cert: string, key: string): string {
     throw new EnrollmentRefused("the certificate is not an install's");
   let ours: Buffer;
   try {
-    ours = createPublicKey(createPrivateKey(key)).export({
+    ours = createPublicKey(
+      createPrivateKey(key).export({ type: "pkcs8", format: "pem" }),
+    ).export({
       type: "spki",
       format: "der",
     });
