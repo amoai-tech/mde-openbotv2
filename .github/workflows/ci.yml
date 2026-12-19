@@ -477,6 +477,11 @@ jobs:
       - name: Every pin is a stable release
         run: bun scripts/check-stable-pins.ts
       - run: bun run typecheck
+      # Mastra is a separate dependency tree; check its runtime entry points explicitly.
+      - run: bun install --frozen-lockfile
+        working-directory: agent-mastra
+      - name: Mastra runtime typecheck
+        run: bun run typecheck:mastra
       # Desktop is not a root workspace; its test files still belong to its TypeScript project.
       - run: bun install --frozen-lockfile
         working-directory: desktop
