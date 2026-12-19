@@ -537,7 +537,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          # Release provenance requires the integrated upstream ancestry.
+          # Release provenance requires the integrated upstream ancestry, so no later fetch in this
+          # job may be shallow: `--depth` would cut the history this checkout has.
           fetch-depth: 0
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
@@ -587,7 +588,7 @@ jobs:
           BASE_REF: ${{ github.base_ref }}
         run: |
           set -euo pipefail
-          bash scripts/retry.sh git fetch --no-tags --depth=1 origin "$BASE_REF"
+          bash scripts/retry.sh git fetch --no-tags origin "$BASE_REF"
           if ! git cat-file -e FETCH_HEAD:api/openapi.yaml 2>/dev/null; then
             echo "::notice::$BASE_REF has no api/openapi.yaml yet, so this pull request cannot break it."
             exit 0
@@ -639,7 +640,7 @@ jobs:
           # holds is never in the way.
           refspecs=()
           for release in "${releases[@]}"; do refspecs+=("+refs/tags/$release:refs/held-releases/$release"); done
-          bash scripts/retry.sh git fetch --no-tags --depth=1 origin "${refspecs[@]}"
+          bash scripts/retry.sh git fetch --no-tags origin "${refspecs[@]}"
           for release in "${releases[@]}"; do
             if ! git cat-file -e "refs/held-releases/$release:api/openapi.yaml" 2>/dev/null; then
               echo "$release has no api/openapi.yaml, so no client of it uses this API."
@@ -676,7 +677,7 @@ jobs:
           BASE_REF: ${{ github.base_ref }}
         run: |
           set -euo pipefail
-          bash scripts/retry.sh git fetch --no-tags --depth=1 origin "$BASE_REF"
+          bash scripts/retry.sh git fetch --no-tags origin "$BASE_REF"
           if ! git cat-file -e FETCH_HEAD:api/asyncapi.yaml 2>/dev/null; then
             echo "::notice::$BASE_REF has no api/asyncapi.yaml yet, so this pull request cannot break it."
             exit 0
@@ -698,7 +699,7 @@ jobs:
       # migrations, and the release manifest it attached says which database it left.
       - name: Fetch the release tags
         if: needs.changes.outputs.release_policy == 'true'
-        run: bash scripts/retry.sh git fetch --no-tags --depth=1 --filter=blob:none origin '+refs/tags/v*:refs/tags/v*'
+        run: bash scripts/retry.sh git fetch --no-tags --filter=blob:none origin '+refs/tags/v*:refs/tags/v*'
       # As publishing does: every download the cosign installer makes is retried on any error.
       - name: Retry the cosign installer's downloads on any error
         if: needs.changes.outputs.release_policy == 'true'
