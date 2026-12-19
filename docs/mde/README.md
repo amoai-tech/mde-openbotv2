@@ -16,6 +16,7 @@ These docs describe the **current V2 state and the next step only**. History fro
 | Understand how identity, tenant, Mastra, tools and data fit together | [architecture.md](architecture.md) |
 | Check what must hold for every feature | [acceptance.md](acceptance.md) |
 | See open and settled decisions | [decisions/](decisions/) |
+| Configure NVIDIA with native OpenBot and managed Mastra | [nvidia-integration-plan.md](nvidia-integration-plan.md) |
 | Deploy to Railway | [railway-deployment-plan.md](railway-deployment-plan.md) |
 
 ## Status of this folder
