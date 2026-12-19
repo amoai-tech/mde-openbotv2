@@ -1,7 +1,7 @@
 /**
  * MAIN'S FULL RUN IN BATCHES. Every push to main ran everything, about 130 a day (the CI cost study
  * of 13 December 2026), and 64% of them landed less than 10 minutes after the one before. Now
- * main's real-browser jobs (about 80% of a main run's Linux runner minutes, at Depot's prices) run
+ * main's real-browser jobs (about 80% of Linux runner minutes in the upstream cost study) run
  * in batches, as Google's TAP and Chromium's builders batch post-submit testing: a push that
  * lands less than BATCH_MS after the last run that went ahead waits until BATCH_MS after it, the
  * end of its window (`mainBatch`). The window's newest push run

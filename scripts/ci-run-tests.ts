@@ -37,9 +37,9 @@ export const SUITE_PARALLEL = ["--parallel"];
 
 /**
  * The browser files side by side as ci.yml's real-browser jobs run them: a worker for every two
- * cores (eight on Depot's 16, two on a fork's 4), and in a file that marks its groups
+ * cores (eight on 16, two on 4), and in a file that marks its groups
  * `describe.concurrent`, up to four of its tests at once (one on 4 cores). One file at a time, a
- * narrowed pull request's browser files ran up to five minutes on 16 idle cores.
+ * narrowed pull request's browser files ran up to five minutes on idle cores.
  */
 export function browserParallel(cores: number): string[] {
   const workers = Math.max(1, Math.floor(cores / 2));

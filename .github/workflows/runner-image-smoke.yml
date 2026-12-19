@@ -19,7 +19,7 @@ on:
       - desktop/scripts/download.sh
       - .github/workflows/runner-image-smoke.yml
 # Not on pull requests: a change to these scripts already runs in the Desktop builds' own Windows
-# and Linux jobs, behind the same check, and eight more legs a push would break CI's budget
+# and Linux jobs, behind the same check, and five more legs a push would break CI's budget
 # (.github/ci-budgets.json). Once merged, a change runs here on main.
 
 permissions:
@@ -44,19 +44,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Depot's runners, which this repository's own runs use, and GitHub's standard runners,
-        # which pull requests from forks use.
+        # Every GitHub-hosted label this repository's workflows run on, once.
         runner:
-          - depot-windows-2025-16
-          - depot-windows-2025-4
-          - depot-ubuntu-24.04-16
-          - depot-ubuntu-24.04-4
-          - depot-macos-26
-          - depot-macos-15
           - windows-2025
           - ubuntu-latest
-          - macos-latest
+          - macos-26
           - macos-15
+          - macos-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -139,7 +133,7 @@ jobs:
     name: report
     needs: smoke
     if: always()
-    runs-on: depot-ubuntu-24.04-4
+    runs-on: ubuntu-latest
     timeout-minutes: 5 # usually seconds
     permissions:
       contents: read
