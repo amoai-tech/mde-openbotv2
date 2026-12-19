@@ -29,6 +29,7 @@ flowchart TD
 | `supabase/` | Declarative schema (`schemas/`), immutable applied migrations, probes, generated types. | missing |
 | `services/`, `deploy/` | Only private adapters or deployment config that native OpenBot cannot cover. Prove the need first. | missing |
 | `docs/mde/` | This folder. | exists |
+| `.claude/skills/`, `.agents/skills/` | Developer skills for coding agents ([index](../../.claude/skills/INDEX.md)); `.agents/skills/` only links to them for Codex. Not Ask MDE customer skills. | exists |
 
 ## Placement rules
 
