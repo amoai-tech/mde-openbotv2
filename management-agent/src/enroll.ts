@@ -26,7 +26,7 @@
  */
 // @peculiar/x509 resolves its ASN.1 types through tsyringe, which needs the Reflect metadata API.
 import "reflect-metadata";
-import { createPrivateKey, createPublicKey } from "node:crypto";
+import { createPublicKey } from "node:crypto";
 import { readFileSync } from "node:fs";
 import * as x509 from "@peculiar/x509";
 import {
@@ -169,7 +169,7 @@ export function checkCredentials(cert: string, key: string): string {
     throw new EnrollmentRefused("the certificate is not an install's");
   let ours: Buffer;
   try {
-    ours = createPublicKey(createPrivateKey(key)).export({
+    ours = createPublicKey(key).export({
       type: "spki",
       format: "der",
     });

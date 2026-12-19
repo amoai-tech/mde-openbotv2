@@ -7,11 +7,7 @@ import {
   test,
   setDefaultTimeout,
 } from "bun:test";
-import {
-  createPrivateKey,
-  createPublicKey,
-  generateKeyPairSync,
-} from "node:crypto";
+import { createPublicKey, generateKeyPairSync } from "node:crypto";
 import {
   existsSync,
   mkdirSync,
@@ -171,7 +167,7 @@ test("the Chrome package is the built Recorder without the manifest key and with
   const packed = text(chrome[KEY_FILE]) ?? "";
   expect(packed.startsWith("-----BEGIN PRIVATE KEY-----\n")).toBe(true);
   expect(
-    createPublicKey(createPrivateKey(packed))
+    createPublicKey(packed)
       .export({ type: "spki", format: "der" })
       .toString("base64"),
   ).toBe(key.spki);
