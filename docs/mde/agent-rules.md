@@ -1,6 +1,6 @@
 # Agent rules for MDE V2
 
-Status: foundation. Owner: [SAN-1827](https://linear.app/amo100/issue/SAN-1827). These add to the upstream rules in the root [AGENTS.md](../../AGENTS.md); they do not replace them. Where an MDE rule seems to conflict with an upstream rule, stop and ask.
+Status: foundation. Owner: [SAN-1827](https://linear.app/amo100/issue/SAN-1827). Verified against upstream OpenBot v1.2.25 (`e0fd8e7`) on 19 December 2026. These add to the upstream rules in the root [AGENTS.md](../../AGENTS.md); they do not replace them. Where an MDE rule seems to conflict with an upstream rule, stop and ask.
 
 ## Before you start
 

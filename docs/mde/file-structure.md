@@ -1,6 +1,6 @@
 # Where MDE code and config belong
 
-Status: target layout, foundation. Owner: [SAN-1827](https://linear.app/amo100/issue/SAN-1827). Checked against the V2 tree at upstream v1.2.25 on 19 December 2026: only the paths marked "exists" are present today; the rest are targets. Inspect consumers before moving or creating anything.
+Status: target layout, foundation. Owner: [SAN-1827](https://linear.app/amo100/issue/SAN-1827). Checked against the V2 tree at upstream OpenBot v1.2.25 (`e0fd8e7`) on 19 December 2026: only the paths marked "exists" are present today; the rest are targets. Inspect consumers before moving or creating anything.
 
 ```mermaid
 flowchart TD

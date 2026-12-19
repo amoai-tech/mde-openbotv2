@@ -1,6 +1,6 @@
 # Acceptance for every MDE feature
 
-Status: foundation. Owner: [SAN-1827](https://linear.app/amo100/issue/SAN-1827). A feature is done when these hold in the real product, with evidence recorded in Linear: the exact revision, what was run and what it showed. Unit tests alone never mark a feature done. Feature-specific journeys go in each `features/*.md` file; checks below apply to all.
+Status: foundation. Owner: [SAN-1827](https://linear.app/amo100/issue/SAN-1827). Verified against upstream OpenBot v1.2.25 (`e0fd8e7`) on 19 December 2026. A feature is done when these hold in the real product, with evidence recorded in Linear: the exact revision, what was run and what it showed. Unit tests alone never mark a feature done. Feature-specific journeys go in each `features/*.md` file; checks below apply to all.
 
 ## Always
 
@@ -9,7 +9,7 @@ Status: foundation. Owner: [SAN-1827](https://linear.app/amo100/issue/SAN-1827).
 | Real path | Exercised in a real browser with real services (Chrome and Safari for screens); a screenshot of every touched screen, compared with before |
 | Truthful | Every fact and action comes from a tool result. Unknown stays unknown; external results are labeled; nothing is invented |
 | Same records | A manual filter and the assistant return the same records for the same request, and a selected pin or card is the same record everywhere |
-| Two users | User A cannot read or change user B's chats, memory, files, credentials, tools or business records; a broker sees only their own listings and leads. Enforced by the database, not only the screen |
+| Two users | User A cannot read or change user B's chats, memory, files, credentials, tools or business records; enforced by the database, not only the screen. Brokers and leads arrive with M3 and M4: a broker sees only their own listings and leads |
 | Writes | Verified actor, idempotency key, atomic, audited. A retry creates no duplicate |
 | Connected Bot | A stock AG-UI agent that knows nothing about OpenBot reaches the same authorized MDE operation through native app tools, with the same result as Ask MDE. No exceptions: a tool only the managed agent can call does not pass |
 | Restart | After a refresh and a server restart, history is restored; one Ask MDE with exactly the skills that have working tools (all ten once every feature is built); no duplicate seed after two restarts |

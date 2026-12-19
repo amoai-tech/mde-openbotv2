@@ -2,7 +2,7 @@
 
 Status: prelaunch development. Owner: [SAN-1827](https://linear.app/amo100/issue/SAN-1827); Linear owns scope, status and live progress. Verified against upstream OpenBot v1.2.25 (`e0fd8e7`) on 19 December 2026.
 
-MDE is a Medellín concierge, marketplace and business workspace built on native OpenBot. A person talks to one assistant, **Ask MDE**, with shared customer skills (ten planned; a skill is enabled only when its tools work), and uses the same real business data in chat, on discovery pages and in role dashboards.
+MDE is a Medellín concierge, marketplace and business workspace built on native OpenBot. The intended experience: a person talks to one assistant, **Ask MDE**, with shared customer skills (ten planned; a skill is enabled only when its tools work), and sees the same real business data in chat, on discovery pages and in role dashboards. None of that is built yet; the first slice is rental search.
 
 These docs describe the **current V2 state and the next step only**. History from the original [Open-mde](https://github.com/amoai-tech/Open-mde) repository stays there; link to it by commit instead of copying it. Upstream OpenBot docs in `docs/` stay untouched.
 
