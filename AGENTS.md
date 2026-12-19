@@ -27,6 +27,8 @@ Skills for coding agents live in `.claude/skills/<name>/SKILL.md`; pick one from
 through the links in `.agents/skills/`. Other agents: when a task matches a skill, read its
 `SKILL.md` before starting.
 
+Read the skill before you investigate or edit, not after: `errors` when something fails and the cause is unknown, `review` when a person or a bot reviewed a pull request and the comments need judging or fixing. The rest of the choices are in the index.
+
 How to contribute, and the checks to run: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## How we work

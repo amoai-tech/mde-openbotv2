@@ -34,11 +34,6 @@ const frontmatterKeys = new Set([
   "disable-model-invocation",
 ]);
 
-// Native OpenBot skills whose description holds an unquoted ": ", which strict YAML rejects. Claude
-// Code and Codex both load them, and they are copied from upstream, so they stay as shipped. Add a
-// skill here only for that reason; fix every other one.
-const lenientFrontmatter = new Set(["openbot-copy"]);
-
 const specLimits = { name: 64, description: 1024, skillLines: 500 };
 
 function markdownFiles(dir: string): string[] {
@@ -55,12 +50,6 @@ function skillText(skill: string): string {
 
 function frontmatter(skill: string): Record<string, unknown> {
   const head = /^---\n([\s\S]*?)\n---\n/.exec(skillText(skill))?.[1] ?? "";
-  if (lenientFrontmatter.has(skill)) {
-    return {
-      name: /^name:\s*(.+)$/m.exec(head)?.[1]?.trim(),
-      description: /^description:\s*(.+)$/m.exec(head)?.[1]?.trim(),
-    };
-  }
   return (Bun.YAML.parse(head) ?? {}) as Record<string, unknown>;
 }
 
@@ -102,7 +91,7 @@ describe("developer skills", () => {
       )
         problems.push(`${skill}: description must be 1 to 1024 characters`);
       for (const key of Object.keys(fields))
-        if (!frontmatterKeys.has(key) && !lenientFrontmatter.has(skill))
+        if (!frontmatterKeys.has(key))
           problems.push(`${skill}: unknown frontmatter field ${key}`);
       if (skillText(skill).split("\n").length > specLimits.skillLines)
         problems.push(
