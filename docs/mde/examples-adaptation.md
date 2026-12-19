@@ -137,3 +137,124 @@ sequenceDiagram
 Acceptance: deterministic upstream eval; MDE cases assert exact figures, source/date/units, no invented numbers, same-surface follow-up, correct filter event, empty/unreachable/denied behavior, two-partner isolation, native and stock AG-UI parity, 390px and desktop light/dark, refresh persistence. Verify actual runtime catalog and no stand-ins. Run `bun test ./examples/business-intelligence/eval/eval.test.ts` before adapting; run focused MDE tests once created; live NVIDIA evaluation separately with authorized credentials and no committed reports. No tests executed by this documentation update.
 
 References: [native BI template](../../shared/bot-templates/business-intelligence.ts), [catalog registration](../../app/src/lib/copilot/a2ui.ts), [BI eval](../../examples/business-intelligence/README.md), [Fintech catalog](../../examples/fintech/catalog/README.md), [agent frameworks](../agent-frameworks.md), [Phase 3](phase-3.md). Proposed destinations and task ownership require implementation-time verification.
+
+
+## Detailed adaptation: customer chat, business dashboards and workflows
+
+Source review: both example directories on main, both READMEs, all ten catalog YAMLs, BI cases.ts and score.ts. This is a proposed implementation map, not a claim that the features are deployed. Preserve the original examples. Use existing Phase 1–5 documents and Linear owners; no new dependency or task is authorized here.
+
+### Catalog: adapt instructions, not ten new bots
+
+Each YAML contains id, name, title, role_description, avatar_seed, type and system_prompt; skills are optional. The role description is routing/display text, not the runtime instruction. Keep standalone bot prompts within the documented 1,000-character limit. Catalog files are inert until copied to the tenant agents directory; naming skills does not grant tools. Adapt the job-specific instruction into the existing MDE skill definitions first; only add a separately permissioned coworker when justified. Do not copy Fintech skill IDs or draft-only restrictions blindly into authorized MDE transactions.
+
+| Exact source under examples/fintech/catalog/ | MDE adaptation / real-world request | Phase |
+|---|---|---|
+| research-desk.yaml | Ask MDE research: compare Laureles and Envigado with inventory first, dated sources and missing facts | 1 research smoke; 2 discovery |
+| ticket-triage.yaml | Support: classify missing ticket or viewing cancellation, find existing record and route to responsible team; never invent refund | 2 support; 3 operations |
+| meeting-follow-ups.yaml | Viewing follow-up: extract actual agreed time and broker, then use authorized existing booking workflow rather than fabricate commitments | 2 |
+| onboarding-buddy.yaml | Customer/partner onboarding: explain actual screen steps and documented policies, resume existing draft | 2–3 |
+| expense-review.yaml | Finance: reconcile ticket payment, fees and payout against ledger; flag discrepancy without inventing money | 3 |
+| vendor-review.yaml | Partner operations: summarize venue agreement and recorded terms; no development eligibility gate | 3–4 |
+| feedback-digest.yaml | Product insights: group authorized feedback by distinct customer, period and evidence; redact personal data | 4–5 |
+| oncall-handover.yaml | Admin operations: summarize failed webhooks and unresolved incidents from logs, not inferred causes | 4 |
+| release-notes.yaml | Internal release communication from verified shipped changes | 4, optional |
+| interview-notes.yaml | Skip hiring scope; optional structured partner interview notes, distinguish observations and facts | 5, optional |
+
+### BI: exact code reuse and proposed destinations
+
+| Source under examples/business-intelligence/ | Action and proposed MDE destination |
+|---|---|
+| README.md | Reference evaluation contract and commands; keep original |
+| eval/capture.ts | Reuse native provider/catalog capture pattern; no second catalog |
+| eval/harness.ts | Adapt AG-UI role, grant, middleware and MCP continuation test to MDE test suite |
+| eval/cases.ts | Adapt scenarios to rentals, viewings, events and partner reports |
+| eval/score.ts | Adapt surface-state and grounded-figure scoring; add COP parsing, entity IDs, exact filters, tenant scope and date semantics |
+| eval/eval.test.ts | Adapt deterministic positive and deliberately incorrect response tests |
+| eval/fixture-app.ts | Test-only isolated fixture; never production SQLite or sample RevOps figures |
+| eval/scripted-model.ts | Reuse deterministic provider simulation in CI |
+| eval/stand-ins.ts | Reference only; explicitly identify missing native components; never count stand-ins as shipped UI |
+| eval/live.ts | Adapt opt-in live test and report capture; validate NVIDIA compatible endpoint first |
+| eval/agents.ts, builtin-agent.ts, from-app.ts, mcp.ts | Inspect and reuse harness integration helpers when compatible; no production duplicate runtime |
+| stock-agent/app.py, pyproject.toml, uv.lock | Stock AG-UI compatibility test only; no additional production Python service |
+
+Proposed destination for adapted evaluations: tests/mde/ or the existing test directory selected after checking repository conventions. Production tenant configuration remains config/mde/ (reuse PR #2 slices); business operations remain existing MDE APIs/RPCs and managed Mastra tools. No arbitrary SQL tool for customer or partner. Verify actual native component catalog before promising KpiCard, FilterBar or SourceNote; BI README explicitly identifies these as possible stand-ins. Use supported native text/table/chart components and source text as fallback.
+
+### Screens and agents
+
+| Screen / surface | User and example | Scope |
+|---|---|---|
+| Native workspace/chat | Customer: find two-bedroom rentals below COP 3M | Phase 1 one read-only result, Phase 2 full discovery |
+| Discovery list, map and details | Customer: compare three real listings, select same ID on map and card | Phase 2; reuse existing discovery pages and supported native UI |
+| My bookings | Customer: check viewing or ticket status | Phase 2–3, authorized persisted records |
+| Partner dashboard | Broker: today's assigned viewings, pending leads, listing performance | Phase 3; existing business pages plus native BI canvas |
+| Event dashboard | Organizer: tickets sold, confirmed revenue, remaining inventory | Phase 3; canonical Stripe and ticket data |
+| Super Admin dashboard | Admin: users, listings, bookings, grants, incidents | Phase 3–4; audited server actions |
+| Conversational BI canvas | Partner: compare this month with last month, then filter by venue | Phase 3 core reports; Phase 5 advanced drill-down |
+| Scheduled reports and alerts | Broker: weekly lead summary; customer: matching rental alert | Phase 3 basic, Phase 5 advanced |
+
+One Ask MDE customer bot with existing ten skills. One proposed business assistant for scoped reporting and operations in Phase 3; separate admin bot only if permissions and actual workflows justify it. Native built-in and managed Mastra are alternative execution paths sharing native app operations. Do not add ten catalog bots, another dashboard framework or a separate auth system.
+
+### Real-world journeys
+
+```mermaid
+flowchart LR
+ A[Customer asks for apartment] --> B[Ask MDE rental skill]
+ B --> C[Authorized native app search]
+ C --> D[Supabase real rows]
+ D --> E[Native cards and map]
+ E --> F[Select listing]
+ F --> G[Existing viewing workflow]
+ G --> H[Persisted lead and showing receipt]
+```
+
+Phase 1 ends at the read-only result. Phase 2 adds viewing persistence after identity proof; retry returns the same receipt. No commercial approval gates during development.
+
+```mermaid
+sequenceDiagram
+ participant P as Partner
+ participant B as Business assistant
+ participant T as Scoped reporting tool
+ participant D as Supabase
+ P->>B: Show my bookings this month
+ B->>T: Query actor and date range
+ T->>D: Authorized aggregate
+ D-->>T: Counts and totals
+ T-->>B: Figures and source
+ B-->>P: Native chart or table
+ P->>B: Compare with last month
+ B->>T: Same scope new period
+ T-->>B: Comparison data
+ B-->>P: Update existing canvas
+```
+
+```mermaid
+flowchart TD
+ A[Organizer creates event] --> B[Existing event workflow]
+ B --> C[Customer checkout]
+ C --> D[Verified Stripe webhook]
+ D --> E[Atomic ticket issuance]
+ E --> F[QR and booking status]
+ E --> G[Authorized organizer report]
+```
+
+### Phase acceptance and priority
+
+| Phase | Core / advanced | Proof |
+|---|---|---|
+| 1 | Core foundation: native chat, role/grants, research, one real rental read and native surface | Exact filters and IDs; built-in and stock AG-UI contract; no fake rows; refresh and isolation |
+| 2 | Core customer MVP: discovery, compare, maps, viewing, support and onboarding | One real customer journey per domain; correct persisted request; missing data honest |
+| 3 | Core business MVP: scoped dashboard, booking management, ticketing, payment and basic reports | Totals match canonical queries; two partners isolated; idempotent writes; same canvas on follow-up |
+| 4 | Launch certification: support triage, handover, feedback, recovery and channel readiness | Actual incident and recovery tests, privacy, mobile, owner-authorized launch only |
+| 5 | Advanced: forecasting, personalization, drill-down, proactive insights | Measured improvement over simple baseline; uncertainty, cost and opt-out |
+
+### Required evaluation cases
+
+- Rental exact two bedrooms, COP 3M ceiling; follow-up narrows neighborhood without dropping constraints; selected listing ID remains stable.
+- Partner monthly report: compare authorized count and COP totals against direct scoped query; use America/Bogota period boundaries and explicit metric definitions; no cross-partner data.
+- Empty result and unavailable app are different states: no invented cards, figures or success; recover on retry.
+- Reject hallucinated figures, wrong units, wrong listing ID, duplicate surfaces, unsupported components and unauthorized tool calls.
+- Confirm native UI operations are accepted, follow-up updates existing canvas, and history restores after refresh.
+- Test authorized transactions separately against real persisted records and safe payment environment; repeated webhook/request never duplicates a ticket or lead.
+- Run original deterministic BI command first; adapted deterministic tests in CI, opt-in live NVIDIA/Mastra/stock-agent checks and real desktop/390px browser journeys. No test run is claimed in this planning PR.
+
+References: [catalog README](../../examples/fintech/catalog/README.md), [BI README](../../examples/business-intelligence/README.md), [BI cases](../../examples/business-intelligence/eval/cases.ts), [BI scoring](../../examples/business-intelligence/eval/score.ts), [agent frameworks](../../docs/agent-frameworks.md), [app guidelines](../../docs/app-guidelines.md), [design system](../../docs/design-system.md). Before implementation verify pinned source, actual grants, existing MDE operation contracts, component catalog and current Linear dependencies. No runtime changes, deployments or new business gates.
