@@ -5,10 +5,11 @@ import {
   type Commit,
   decide,
   findCulprit,
-  type Job,
-  type Run,
   issueBody,
+  type Job,
   marker,
+  onlyRulesetFailure,
+  type Run,
   revertBody,
 } from "./main-red-revert";
 
@@ -226,4 +227,26 @@ describe("main-red-revert.yml", () => {
       expect(job["runs-on"]).not.toMatch(/vars\.|openbot-/);
     }
   });
+});
+
+test("ruleset settings failure does not trigger a code revert", () => {
+  const budget: Job = {
+    id: 1,
+    name: "budget (cost of a push)",
+    conclusion: "failure",
+    html_url: "",
+    steps: [
+      {
+        name: "The required checks match main's ruleset",
+        conclusion: "failure",
+      },
+    ],
+  };
+  const verify = { ...budget, name: "verify" };
+  expect(onlyRulesetFailure([budget, verify])).toBe(true);
+  expect(onlyRulesetFailure([budget, { ...verify, name: "tests" }])).toBe(
+    false,
+  );
+  expect(onlyRulesetFailure([{ ...budget, steps: [] }])).toBe(false);
+  expect(onlyRulesetFailure([])).toBe(false);
 });

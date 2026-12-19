@@ -66,6 +66,7 @@ export interface Job {
   name: string;
   conclusion: string | null;
   html_url: string;
+  steps?: { name: string; conclusion: string | null }[];
 }
 
 export interface Commit {
@@ -232,6 +233,18 @@ export function timedOutBetween(
     between
       .filter((run) => timedOutJob(read.jobs(run), read.annotations))
       .map((run) => run.id),
+  );
+}
+
+/** Repository settings drift is not evidence that a code commit broke main. */
+export function onlyRulesetFailure(jobs: Job[]): boolean {
+  const failed = failedJobs(jobs);
+  const budget = failed.find((job) => job.name === "budget (cost of a push)");
+  const steps = budget?.steps?.filter((step) => step.conclusion === "failure");
+  return (
+    steps?.length === 1 &&
+    steps[0].name === "The required checks match main's ruleset" &&
+    failed.every((job) => job === budget || job.name === "verify")
   );
 }
 
@@ -407,6 +420,16 @@ async function main() {
   );
   if (decision.action !== phase) return;
 
+  const jobs = api<{ jobs: Job[] }>(
+    `${repo}/actions/runs/${red.id}/jobs?filter=latest&per_page=100`,
+  ).jobs;
+  if (red.name === "CI" && onlyRulesetFailure(jobs)) {
+    console.log(
+      "Repository ruleset validation failed; correct settings, not code.",
+    );
+    return;
+  }
+
   const green = greenBase(red, mainRuns);
   const commits = green
     ? api<{ commits: Commit[] }>(
@@ -468,9 +491,6 @@ async function main() {
     console.log(`Already filed: ${open.html_url}.`);
     return;
   }
-  const jobs = api<{ jobs: Job[] }>(
-    `${repo}/actions/runs/${red.id}/jobs?filter=latest&per_page=100`,
-  ).jobs;
 
   const suspects =
     culprit.kind === "pinned"

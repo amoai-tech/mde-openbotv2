@@ -207,3 +207,17 @@ test("a ruleset that is not enforced fails, since main then requires nothing", (
   expect(off.exit).toBe(1);
   expect(off.out).toContain("is evaluate");
 });
+
+test("missing or empty ruleset ID fails before reading GitHub", () => {
+  for (const id of [undefined, ""]) {
+    const env = { ...process.env };
+    delete env.RULESET_ID;
+    if (id !== undefined) env.RULESET_ID = id;
+    const run = Bun.spawnSync(
+      ["bun", join(import.meta.dir, "required-checks.ts"), "check"],
+      { env },
+    );
+    expect(run.exitCode).toBe(1);
+    expect(run.stdout.toString()).toContain("not set to a ruleset's id");
+  }
+});
