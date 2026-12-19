@@ -22,8 +22,10 @@ OpenBot Mobile is for, and the stack it is built with.
 or `app/src/components/ui`, `app/src/theme.css`, a new font, icon set or picture, and any work
 that starts from Figma. The design system stays compatible with shadcn, in light and in dark.
 
-Skills for coding agents live in `.claude/skills/<name>/SKILL.md`. Claude Code finds them on its
-own. Other agents: when a task matches a skill, read its `SKILL.md` before starting.
+Skills for coding agents live in `.claude/skills/<name>/SKILL.md`; pick one from the
+[skills index](.claude/skills/INDEX.md). Claude Code finds them on its own, and Codex finds them
+through the links in `.agents/skills/`. Other agents: when a task matches a skill, read its
+`SKILL.md` before starting.
 
 How to contribute, and the checks to run: [CONTRIBUTING.md](CONTRIBUTING.md).
 
