@@ -5,7 +5,7 @@ Owner: [SAN-1827](https://linear.app/amo100/issue/SAN-1827). Linear remains auth
 
 ## 1. Goal and architecture
 
-Deliver one branded workspace, one Ask MDE and ten shared customer skills. Start with real rental search, then viewing and broker response. Reuse native OpenBot v1.2.25, managed Mastra, existing Supabase business data, CopilotKit Intelligence (unique V2 deployment ID), Google Maps and Stripe. Verify actual pins in manifests and lockfiles; no second runtime, database rebuild or wholesale legacy UI copy.
+Deliver one branded workspace, one Ask MDE assistant and ten planned shared customer skills, with only implemented skills enabled. Start with real rental search, then viewing and broker response. Reuse native OpenBot v1.2.25, managed Mastra, existing Supabase business data, CopilotKit Intelligence (unique V2 deployment ID), Google Maps and Stripe. Verify actual pins in manifests and lockfiles; no second runtime, database rebuild or wholesale legacy UI copy.
 
 ```mermaid
 flowchart TD
@@ -27,7 +27,7 @@ flowchart TD
 | 1 | Inspect current branch, existing worktree, AGENTS.md, relevant skills, native version, dependency pins and existing PRs | Record source revision and actual consumers; preserve concurrent work |
 | 2 | Reuse MDE-QA credentials and CA (below) | Restricted TLS-verified read returns real inventory; invalid CA rejected |
 | 3 | Register searchRentals and getRentalDetails on native managed Mastra; verify installed AG-UI receiver | Health, authenticated tool calls, role/tool guidance exactly once including continuation |
-| 4 | Start isolated V2 using native startup scripts and config/mde tenant; activate managed Mastra mode using verified config | Correct branding, one Ask MDE, ten skills, no duplicate seed after two restarts |
+| 4 | Start isolated V2 using native startup scripts and config/mde tenant; activate managed Mastra mode using verified config | Correct branding, one Ask MDE assistant, only implemented skills enabled (ten planned), no duplicate assistants or skills after two restarts |
 | 5 | Real browser chat search and details | Correct listing IDs, price, filters, provenance; refresh and restart preserve history |
 | 6 | Review changes, focused tests, affected lint/types, relevant build, commit/push and primary draft PR | Redacted evidence, exact revision, no secrets; update existing Linear task |
 
@@ -81,7 +81,7 @@ These are target locations from Linear, not proof that files already exist. Insp
 | Under COP 3 million; two bedrooms | Exact filters; no invented matches |
 | Show first apartment; does it have a balcony? | Exact selected ID; unknown if unspecified |
 | Compare and select map pin | Same validated record and coordinates across UI |
-| Refresh and restart | Restored chat; one bot and ten skills |
+| Refresh and restart | Restored chat; one Ask MDE assistant, only implemented skills enabled (ten planned), no duplicates |
 | Request viewing twice | One authorized lead/showing and durable receipt |
 | Broker and customer dashboards | Assigned broker sees request; other user denied |
 | Desktop and 390px mobile | Usable layout, no overflow; safe empty/error/retry |

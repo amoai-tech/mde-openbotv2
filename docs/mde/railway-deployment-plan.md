@@ -56,7 +56,7 @@ flowchart TD
 - [ ] New project/environment and source configuration recorded; V1 unchanged.
 - [ ] Exact compatible runtime revision, digest, health and logs for each service.
 - [ ] Restricted real rental read, wrong CA rejected; no business schema changes.
-- [ ] One Ask MDE, ten skills, no duplicate seeds after two restarts.
+- [ ] One Ask MDE assistant, ten planned skills with only implemented skills enabled, no duplicate assistants or skills after two restarts.
 - [ ] Real Laureles 2BR under COP 3M search, correct listing IDs, details, grounded maps when available; no invented availability.
 - [ ] Refresh/restart history; desktop and 390px; two genuine accounts isolated across chats, memory, files, credentials, tools and computer sessions (or computer capability disabled).
 - [ ] Private writes only with verified actor; viewing retry yields one receipt when existing feature task is ready.
