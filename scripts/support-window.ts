@@ -306,7 +306,7 @@ async function publishedMinimums(root: string): Promise<
  * `<directory>/<tag>.yaml` instead, and a release with no file there has none: the tests hold this
  * tree to a fixed set of releases without reaching the network.
  */
-function releaseSpec(root: string, tag: string): unknown | undefined {
+export function releaseSpec(root: string, tag: string): unknown | undefined {
   const specs = process.env.SUPPORT_WINDOW_RELEASE_SPECS;
   if (specs) {
     const file = join(specs, `${tag}.yaml`);
