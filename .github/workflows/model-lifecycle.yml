@@ -140,7 +140,8 @@ jobs:
         uses: $/.github/actions/secrets-preflight
         timeout-minutes: 1
         with:
-          required: STAGING_ALERTS_SLACK_WEBHOOK
+          optional: |
+            STAGING_ALERTS_SLACK_WEBHOOK: GitHub retains the failed check and summary when Slack is not configured.
         env:
           STAGING_ALERTS_SLACK_WEBHOOK: ${{ secrets.STAGING_ALERTS_SLACK_WEBHOOK != '' }}
       - name: "Post to #staging-alerts"
