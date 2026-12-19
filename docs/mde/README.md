@@ -4,7 +4,21 @@ Status: prelaunch development. Owner: [SAN-1827](https://linear.app/amo100/issue
 
 MDE is a Medellín concierge, marketplace and business workspace built on native OpenBot. The intended experience: a person talks to one assistant, **Ask MDE**, with shared customer skills (ten planned; a skill is enabled only when its tools work), and sees the same real business data in chat, on discovery pages and in role dashboards. None of that is built yet; the first slice is rental search.
 
-These docs describe the **current V2 state and the next step only**. History from the original [Open-mde](https://github.com/amoai-tech/Open-mde) repository stays there; link to it by commit instead of copying it. Upstream OpenBot docs in `docs/` stay untouched.
+These docs distinguish current V2 state from the proposed Phase 1–5 roadmap. History from the original [Open-mde](https://github.com/amoai-tech/Open-mde) repository stays there; link to it by commit instead of copying it. Upstream OpenBot docs in `docs/` stay untouched.
+
+## Phase roadmap
+
+| Document | Purpose |
+|---|---|
+| [Roadmap](roadmap.md) | Phase dependencies and source mapping |
+| [Phase 1](phase-1.md) | Core foundation |
+| [Phase 2](phase-2.md) | Customer MVP |
+| [Phase 3](phase-3.md) | Business MVP |
+| [Phase 4](phase-4.md) | Launch |
+| [Phase 5](phase-5.md) | Advanced |
+| [Native acceptance](native-feature-acceptance.md) | Building blocks |
+| [Examples adaptation](examples-adaptation.md) | Fintech and BI |
+| [Implementation matrix](implementation-matrix.md) | Tasks, paths and tests |
 
 ## Start here
 

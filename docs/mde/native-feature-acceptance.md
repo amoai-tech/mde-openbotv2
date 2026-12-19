@@ -59,3 +59,15 @@ For every task record upstream feature and pinned reference, configuration, exis
 - [v1.3.0](https://github.com/CopilotKit/OpenBot/releases/tag/v1.3.0)
 
 Pinned README/configuration and framework/research documents reviewed; release notes show v1.3.0 busy-run recovery and database cleanup, v1.2.25 artifact and conversation cache improvements, v1.2.24 centralized Mastra retries and tenant stylesheet fix. Verify each exact configuration against deployed version before enabling.
+
+## Additional native capability checks
+
+| Capability | Phase | Acceptance |
+|---|---|---|
+| Vault | 1 | Credentials remain server-side and scoped; unauthorized access denied |
+| Knowledge | 2 | Authorized source retrieval, no private leakage |
+| Artifacts/canvas | 3 | Grounded report and same-surface follow-up |
+| Channels | 4 | Supported channel, identity, opt-out and retry |
+| Computers | 5 | Per-user isolation before enabling |
+
+See [examples adaptation](examples-adaptation.md) and [roadmap](roadmap.md). Verify licensing, actual pinned configuration and runtime support for every enabled capability.

@@ -139,7 +139,7 @@ sequenceDiagram
  O-->>U: Restore saved conversation and cards
 ```
 
-Later viewing workflow: signed-in customer -> server-resolved actor -> idempotent RPC -> one lead and showing -> broker dashboard -> customer status. No approval gate during development; security, consent and truthful provenance still apply. Events, payments, maps, dashboards and bookings get separate vertical slices after foundation.
+Later viewing workflow: signed-in customer -> server-resolved actor -> idempotent RPC -> one lead and showing -> broker dashboard -> customer status. No approval gate during development; security, consent and truthful provenance still apply. Maps are part of the existing Phase 1 rental checkpoint; events, payments, dashboards and bookings get separate vertical slices after foundation.
 
 ## Test commands and delivery checkpoints
 
@@ -187,3 +187,7 @@ Approve the plan first. Start step 1 only; do not authorize every future merge o
 ## Native-first MVP alignment (owner-approved planning)
 
 Use [native feature acceptance matrix](native-feature-acceptance.md) as the capability and duplication review. Phase 1A certifies the platform through native tools/UI, managed Mastra and restricted Supabase; Phase 1B proves one real rental operation and native card, then existing map and identity checkpoints. Keep existing Linear dependencies and statuses; SAN-1871 remains active. Resolve identity before private access. Optional vector work is not a core prerequisite. Phase 2 expands discovery and viewing; Phase 3 adds transactions, business reports and routines; Phase 4 certifies launch and supported channels; Phase 5 adds optional advanced capabilities. No new runtime, custom scheduler, memory store or provider adapter without demonstrated gap. Planning approval does not authorize implementation, merge or deployment.
+
+## Foundation completion and BI evaluation
+
+Use [implementation matrix](implementation-matrix.md) and [examples adaptation](examples-adaptation.md). SAN-1871 remains the current checkpoint; historical 8/11 is not fresh acceptance. Prove native streaming and Stop/Retry before advancing. Adapt BI deterministic scoring for exact records, native UI, stock AG-UI parity and refresh. Keep optional vector work outside the core exit. Verify map coordinates against canonical listing IDs. No private access before identity proof. See [Phase 2](phase-2.md) only after required foundation acceptance.
