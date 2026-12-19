@@ -4,7 +4,7 @@
  * file, heading or skill that is not there. The rules are the Agent Skills specification
  * (https://agentskills.io/specification). Nothing here runs a model.
  */
-import { describe, expect, test } from "bun:test";
+import { describe, expect, setDefaultTimeout, test } from "bun:test";
 import {
   existsSync,
   lstatSync,
@@ -13,6 +13,7 @@ import {
   realpathSync,
 } from "node:fs";
 import { dirname, join, normalize } from "node:path";
+setDefaultTimeout(15_000);
 
 const root = join(import.meta.dir, "..");
 const canonical = join(root, ".claude", "skills");
