@@ -325,3 +325,22 @@ test("this tree holds the window", () => {
   // The minimums, once published, are held by the rule above; until then there are none to hold.
   expect(run.exitCode, output).toBe(0);
 });
+
+// MDE V2 starts without published releases; exercise the actual first-release check.
+test("the initial MDE release retains the full support window", () => {
+  const run = Bun.spawnSync(
+    [
+      process.execPath,
+      join(root, "scripts", "support-window.ts"),
+      "check",
+      "--releases",
+      join(import.meta.dir, "fixtures", "support-window", "no-releases.json"),
+    ],
+    {
+      env: { ...process.env, SUPPORT_WINDOW_NOW: "2026-12-19T00:00:00Z" },
+      stdout: "pipe",
+      stderr: "pipe",
+    },
+  );
+  expect(run.exitCode, `${run.stdout}${run.stderr}`).toBe(0);
+});

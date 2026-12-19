@@ -37,3 +37,7 @@ These docs describe the **current V2 state and the next step only**. History fro
 - Say "reported" for anything not proven in V2. Never present a plan as runtime proof.
 - Link to the proof (a file, test or command), not to a claim.
 - Never print or commit secrets, connection strings or certificates. Name variables only.
+
+## Initial release API compatibility
+
+MDE V2 has no published release history yet. SAN-1868 extends inherited API sunset dates to 2028-06-30 without shortening support or changing the 365-day rule. Before the first stable release, run the support-window check against the actual release history and extend dates again if needed. Do not fabricate release dates or disable compatibility checks.
