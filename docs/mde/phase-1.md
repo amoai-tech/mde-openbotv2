@@ -183,3 +183,7 @@ flowchart TD
 ## Approval
 
 Approve the plan first. Start step 1 only; do not authorize every future merge or deployment by approving this document. Record acceptance per step and update existing Linear tasks. Production remains untouched.
+
+## Native-first MVP alignment (owner-approved planning)
+
+Use [native feature acceptance matrix](native-feature-acceptance.md) as the capability and duplication review. Phase 1A certifies the platform through native tools/UI, managed Mastra and restricted Supabase; Phase 1B proves one real rental operation and native card, then existing map and identity checkpoints. Keep existing Linear dependencies and statuses; SAN-1871 remains active. Resolve identity before private access. Optional vector work is not a core prerequisite. Phase 2 expands discovery and viewing; Phase 3 adds transactions, business reports and routines; Phase 4 certifies launch and supported channels; Phase 5 adds optional advanced capabilities. No new runtime, custom scheduler, memory store or provider adapter without demonstrated gap. Planning approval does not authorize implementation, merge or deployment.
