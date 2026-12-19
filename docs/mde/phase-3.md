@@ -45,3 +45,5 @@ flowchart TD
 Screens: native BI canvas for ad hoc reports; adapt persistent partner dashboards, event editor, attendees/check-in, bookings and admin. Wireframe: role sidebar | KPI row | chart/table | drill-down; event editor | ticket inventory | publish; checkout | payment status | ticket. Follow screen guide and design-system rules.
 
 Tests: authorized/denied aggregate, exact totals, duplicate webhook, failed checkout, refund, retry, mobile and database readback. BI deterministic command in examples-adaptation.md; live model evaluation opt-in. Exit: actual safe transactions and scoped dashboards, no duplicate payments/tickets, native routine isolation. References: [Stripe webhooks](https://docs.stripe.com/webhooks), [BI example](../../examples/business-intelligence/README.md), [Supabase RLS](https://supabase.com/docs/guides/database/postgres/row-level-security).
+
+See [official feature and release review](official-feature-review.md) for native capability reuse, release candidates and phase-specific acceptance. The pinned baseline remains unchanged.

@@ -71,3 +71,5 @@ Pinned README/configuration and framework/research documents reviewed; release n
 | Computers | 5 | Per-user isolation before enabling |
 
 See [examples adaptation](examples-adaptation.md) and [roadmap](roadmap.md). Verify licensing, actual pinned configuration and runtime support for every enabled capability.
+
+See [official feature and release review](official-feature-review.md) for native capability reuse, release candidates and phase-specific acceptance. The pinned baseline remains unchanged.

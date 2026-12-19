@@ -48,3 +48,5 @@ flowchart TD
 Screens: native workspace and chat; adapt existing src/components/rentals, events, restaurants, venues, trips; proposed shared discovery/maps components and thin routes per file-structure.md. Wireframe: sidebar | filters + results | selected detail/map; mobile uses single column and accessible detail sheet. My bookings: list | status | detail. Trip: day tabs | itinerary | route map. No new chat runtime.
 
 Tests: focused existing Bun and legacy MDE tests selected by actual changed files; run repository lint/typecheck and applicable CI, browser desktop/390px, denied/empty/retry, database readback. No business approval gates. Exit: six customer journeys work with persisted supported requests, no cross-user access. Payments belong to Phase 3. References: [architecture](architecture.md), [official agent frameworks](../agent-frameworks.md), [Google Maps](https://developers.google.com/maps/documentation).
+
+See [official feature and release review](official-feature-review.md) for native capability reuse, release candidates and phase-specific acceptance. The pinned baseline remains unchanged.

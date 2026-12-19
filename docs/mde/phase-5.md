@@ -43,3 +43,5 @@ flowchart TD
 ```
 
 Screens: native memory/settings, routines and BI canvas; no separate advanced dashboard by default. Wireframe: preference controls | recommendations | source/why; analytics canvas | scenario filters | chart. Tests: deterministic evaluation, adversarial permissions, cost/latency and fallback. References: [pgvector](https://supabase.com/docs/guides/database/extensions/pgvector), [native configuration](../configuration.md), [releases](https://github.com/CopilotKit/OpenBot/releases).
+
+See [official feature and release review](official-feature-review.md) for native capability reuse, release candidates and phase-specific acceptance. The pinned baseline remains unchanged.

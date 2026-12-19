@@ -191,3 +191,5 @@ Use [native feature acceptance matrix](native-feature-acceptance.md) as the capa
 ## Foundation completion and BI evaluation
 
 Use [implementation matrix](implementation-matrix.md) and [examples adaptation](examples-adaptation.md). SAN-1871 remains the current checkpoint; historical 8/11 is not fresh acceptance. Prove native streaming and Stop/Retry before advancing. Adapt BI deterministic scoring for exact records, native UI, stock AG-UI parity and refresh. Keep optional vector work outside the core exit. Verify map coordinates against canonical listing IDs. No private access before identity proof. See [Phase 2](phase-2.md) only after required foundation acceptance.
+
+See [official feature and release review](official-feature-review.md) for native capability reuse, release candidates and phase-specific acceptance. The pinned baseline remains unchanged.

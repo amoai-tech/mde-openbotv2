@@ -27,3 +27,5 @@ Local notes under docs/mde/phase1 remain unmodified and are not committed as raw
 ## Common controls
 
 No commercial gates during development. Preserve technical authorization, RLS, consent, lawful media, provenance, idempotency and audit. One identity; no private data or writes before verified actor mapping. Keep operational PostgreSQL separate from Supabase. Preserve upstream examples, production services and existing volumes. No merge/deploy authorized by planning. See [architecture](architecture.md) and [acceptance](acceptance.md).
+
+See [official feature and release review](official-feature-review.md) for native capability reuse, release candidates and phase-specific acceptance. The pinned baseline remains unchanged.

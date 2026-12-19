@@ -41,3 +41,5 @@ flowchart TD
 ```
 
 Screens: native onboarding/settings/support; adapt existing admin certification and monitoring views only as needed. Wireframe: release checklist | evidence | owner decision; support queue | incident details. Tests: real browser and device, two-user isolation, safe payment reconciliation, backup restore and rollback, current-head CI. Exit: independent acceptance and explicit launch approval. References: [Railway deployment plan](railway-deployment-plan.md), [official deployment](../deployment.md), [acceptance](acceptance.md).
+
+See [official feature and release review](official-feature-review.md) for native capability reuse, release candidates and phase-specific acceptance. The pinned baseline remains unchanged.
