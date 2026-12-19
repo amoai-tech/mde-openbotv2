@@ -11,7 +11,7 @@ Status: foundation. Owner: [SAN-1827](https://linear.app/amo100/issue/SAN-1827).
 ## Rules
 
 - **Reuse before building.** Native OpenBot first (configure the tenant), then CopilotKit/AG-UI, Mastra and Supabase. Look for an open-source library before writing one. No second runtime, chat UI, auth system or database rebuild.
-- **One identity, one assistant, one data source.** One login, one Ask MDE with ten shared skills, one CopilotKit runtime, one canonical business database. The identity choice is [open](decisions/0001-identity.md); do not add a second login or link accounts by email alone.
+- **One identity, one assistant, one data source.** One login, one Ask MDE with shared skills (ten planned; enable one only when its tools work), one CopilotKit runtime, one canonical business database. The identity choice is [open](decisions/0001-identity.md); do not add a second login or link accounts by email alone.
 - **Build now, certify later.** No commercial eligibility, listing-claim, broker-certification, property or photo rights, moderation, publication, freshness or booking-approval gates during development. Keep media lawful and provenance truthful. Public launch needs explicit owner authorization.
 - **Security is not optional.** Server-side authentication and authorization, verified roles and ownership, RLS, privacy, two-user isolation, consent, idempotency, atomic writes and audit stay intact. Shared Bots and computers are not isolation boundaries. Never invent facts or send private data to public research.
 - **Every Bot gets what a built-in Bot gets.** MDE business tools must not become a private channel for the managed Mastra agent. See [architecture.md](architecture.md#tool-access).

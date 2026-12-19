@@ -21,6 +21,17 @@ Which system is the authoritative login for MDE V2, and how does a signed-in per
 | B. Supabase Auth is the login | OpenBot accepts Supabase as its sign-in provider (OpenID Connect) so there is still one login | Supabase can act as a provider OpenBot accepts, with the required endpoints and claims; existing Supabase users keep their profiles |
 | C. Two logins | Rejected: breaks "one login" and two-user isolation | — |
 
+## Focused test that settles Option B
+
+Run before choosing B; no production or hosted change. In a throwaway local OpenBot and a local or QA Supabase project:
+
+1. Read Supabase's current documentation for acting as an OpenID Connect or OAuth provider, and OpenBot's for registering a provider ([configuration](../../configuration.md)). Record the pinned versions and whether the needed endpoints, discovery document and claims exist.
+2. Register Supabase as a provider in OpenBot, with its endpoints in `TRUSTED_ORIGINS`, and sign in two test users.
+3. **Pass when:** each user signs in once, with no second login; the issuer and subject are stable across a second sign-in and a restart; both map to their own existing business profile; user A cannot read user B's chats or records; logout ends the OpenBot session and the next request is refused.
+4. **Fail when:** any endpoint or claim is missing, sign-in needs a second prompt, or the only link between the two accounts is an email address. Then choose Option A.
+
+Record the commands, versions and results under Decision. Option A needs the same two-user and re-login checks, plus a proof that the mapping is made only from the verified issuer and subject.
+
 ## Rules for any option
 
 - One login per person. No email-only account linking. A stable issuer-plus-subject key maps to the business profile.

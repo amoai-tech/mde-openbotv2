@@ -125,7 +125,7 @@ whoever gave you the task.
 
 MDE (a Medellín concierge, marketplace and business workspace) is built on native OpenBot in this repository. It is prelaunch. Before changing identity, data, agents, UI, shared code or deployment, read the matching page in [docs/mde](docs/mde/README.md) and the exact Linear task. These rules add to everything above; if one seems to conflict, ask.
 
-- **Reuse first:** configure the tenant (`config/mde/`) before writing code; then CopilotKit/AG-UI, Mastra and Supabase. One identity, one Ask MDE with ten skills, one canonical business database.
+- **Reuse first:** configure the tenant (`config/mde/`) before writing code; then CopilotKit/AG-UI, Mastra and Supabase. One identity, one Ask MDE with shared customer skills (enable a skill only when its tools work), one canonical business database.
 - **Build now, certify later:** no commercial, listing-claim, rights, moderation, publication, freshness or booking-approval gates during development. Public launch needs explicit owner authorization.
 - **Security stays:** server-side auth and authorization, verified roles, RLS, privacy, two-user isolation, consent, idempotency and audit. Never invent facts or expose private data to public research.
 - **Database:** fresh MDE business schema changes go through `supabase/schemas/` and reviewed migrations; no hosted DDL by hand. Preserve existing MDE and Fintech data.
