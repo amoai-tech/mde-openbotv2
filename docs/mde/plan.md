@@ -1,7 +1,7 @@
 # MDE V2 — Native OpenBot implementation plan
 
 Status: prelaunch development; proposed execution guide, not runtime acceptance.
-Owner: [SAN-1827](https://linear.app/amo100/issue/SAN-1827). Linear remains authoritative; existing feature issues own delivery. Canonical checkout: /home/sk/mde-openbotv2/. Inspect existing worktrees and changes before implementation. Preserve old Open-mde, MDE and Fintech deployments.
+Owner: [SAN-1827](https://linear.app/amo100/issue/SAN-1827). Linear remains authoritative; existing feature issues own delivery. Work in the V2 repository checkout; inspect existing worktrees first. Inspect existing worktrees and changes before implementation. Preserve old Open-mde, MDE and Fintech deployments.
 
 ## 1. Goal and architecture
 
@@ -31,7 +31,7 @@ flowchart TD
 | 5 | Real browser chat search and details | Correct listing IDs, price, filters, provenance; refresh and restart preserve history |
 | 6 | Review changes, focused tests, affected lint/types, relevant build, commit/push and primary draft PR | Redacted evidence, exact revision, no secrets; update existing Linear task |
 
-Owner-supplied checkpoint reports baseline installed, local schema verified, branding build passed, skills configured and 43 tool tests passed. Treat these as reported, not independently verified V2 runtime proof. Hosted connection and browser acceptance require current evidence. A draft PR may document incomplete runtime acceptance; never mark Done on unit tests alone.
+Owner-supplied checkpoint reports baseline installed, local schema verified, branding build passed, skills configured and 43 tool tests passed (other sources report 44 and 71 focused tests; none were re-run for this plan). Treat these as reported, not independently verified V2 runtime proof. Hosted connection and browser acceptance require current evidence. A draft PR may document incomplete runtime acceptance; never mark Done on unit tests alone.
 
 ### Certificate reuse (P0)
 

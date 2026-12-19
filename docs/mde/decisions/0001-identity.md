@@ -11,6 +11,7 @@ Which system is the authoritative login for MDE V2, and how does a signed-in per
 - Native OpenBot signs people in through Better Auth. Configured providers include Google, Microsoft, Apple and Okta; an admin can register OpenID Connect and SAML providers at runtime ([configuration](../../configuration.md)). Identity, sessions and organizations are native.
 - The MDE business database already has roles, partner membership, profiles and an actor-resolution function from the original repository. Business records are scoped to a business actor.
 - The original repository bridged the two with a private Profile API and ingress that mapped a verified native identity to a business actor. Whether V2 needs that bridge is part of this decision.
+- Supabase Auth can act as an OAuth 2.1 and OpenID Connect provider (checked against [Supabase's OAuth 2.1 server docs](https://supabase.com/docs/guides/auth/oauth-server) on 19 December 2026). It offers the authorization code flow with PKCE, ID tokens, a UserInfo endpoint, OIDC discovery at `https://<project-ref>.supabase.co/auth/v1/.well-known/openid-configuration`, and a JWKS endpoint. It is **beta**. It needs an authorization (consent) page that the application hosts, a registered client (confidential clients use `client_secret_basic`), and Supabase recommends asymmetric (RS256 or ES256) signing keys over the default HS256. Enabling it in a hosted project is a settings change that needs owner authorization.
 - Linear SAN-1827 prefers keeping Supabase Auth where supported and says a source-repo Google/Better Auth decision does not authorize switching V2. Both are plans, not proof.
 
 ## Options
@@ -18,15 +19,15 @@ Which system is the authoritative login for MDE V2, and how does a signed-in per
 | Option | How it works | Needs proving |
 | --- | --- | --- |
 | A. Native sign-in is the login | OpenBot signs the person in; a verified issuer and subject map to one business profile; the server resolves the actor for every private read and write | Stable mapping that survives re-login, no email-only linking, logout clears both sides |
-| B. Supabase Auth is the login | OpenBot accepts Supabase as its sign-in provider (OpenID Connect) so there is still one login | Supabase can act as a provider OpenBot accepts, with the required endpoints and claims; existing Supabase users keep their profiles |
+| B. Supabase Auth is the login | OpenBot accepts Supabase as its sign-in provider (OpenID Connect) so there is still one login | Supabase's provider role is documented but beta. Still to prove: OpenBot can register it, the claims map to the business profile, a consent page is hosted, and existing Supabase users keep their profiles |
 | C. Two logins | Rejected: breaks "one login" and two-user isolation | — |
 
 ## Focused test that settles Option B
 
 Run before choosing B; no production or hosted change. In a throwaway local OpenBot and a local or QA Supabase project:
 
-1. Read Supabase's current documentation for acting as an OpenID Connect or OAuth provider, and OpenBot's for registering a provider ([configuration](../../configuration.md)). Record the pinned versions and whether the needed endpoints, discovery document and claims exist.
-2. Register Supabase as a provider in OpenBot, with its endpoints in `TRUSTED_ORIGINS`, and sign in two test users.
+1. Use a throwaway local or separate test Supabase project, not the QA business database. Enable the OAuth 2.1 server, set a consent page, switch to asymmetric signing keys, and register one confidential client. Record versions and the discovery document.
+2. Register that provider in OpenBot ([configuration](../../configuration.md)), with every host in the discovery document in `TRUSTED_ORIGINS`, and sign in two test users.
 3. **Pass when:** each user signs in once, with no second login; the issuer and subject are stable across a second sign-in and a restart; both map to their own existing business profile; user A cannot read user B's chats or records; logout ends the OpenBot session and the next request is refused.
 4. **Fail when:** any endpoint or claim is missing, sign-in needs a second prompt, or the only link between the two accounts is an email address. Then choose Option A.
 
