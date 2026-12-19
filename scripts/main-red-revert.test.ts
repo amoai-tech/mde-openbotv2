@@ -219,10 +219,10 @@ describe("main-red-revert.yml", () => {
   test("the revert is not merged unless AUTO_MERGE is switched on", () => {
     expect(workflow.env.AUTO_MERGE).toBe("false");
   });
-  // Depot's smallest runner: each job calls the API for seconds (scripts/runner-class.test.ts).
-  test("every job takes Depot's 2-core runner, by its label", () => {
+  // A standard runner: each job calls the API for seconds (scripts/runner-class.test.ts).
+  test("every job takes a standard hosted runner, by its label", () => {
     for (const job of Object.values(workflow.jobs)) {
-      expect(job["runs-on"]).toBe("depot-ubuntu-24.04");
+      expect(job["runs-on"]).toBe("ubuntu-latest");
       expect(job["runs-on"]).not.toMatch(/vars\.|openbot-/);
     }
   });

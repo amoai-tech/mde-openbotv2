@@ -58,7 +58,7 @@ jobs:
   build:
     name: Start the build on Expo
     if: github.repository == 'CopilotKit/OpenBot'
-    runs-on: depot-ubuntu-24.04-4
+    runs-on: ubuntu-latest
     # main-green waits up to 90 minutes for CI at the commit (below): main's browser jobs run in
     # batches, up to 20 minutes after a push, then up to 15 for a handoff, then their own time
     # (scripts/ci-settle.ts). Then 15 minutes for the work.

@@ -141,7 +141,7 @@ if (process.env.FAIL_WEBKIT === "1" && process.env.OPENBOT_APP_ENGINE === "webki
 }
 
 test("changed browser files run side by side as a shard runs them, and gently on a fork's 4 cores", () => {
-  // Depot's 16 cores: eight files at once, four of a file's tests at a time, as ci.yml's lists.
+  // 16 cores: eight files at once, four of a file's tests at a time, as ci.yml's lists.
   expect(browserParallel(16)).toEqual(["--parallel=8", "--max-concurrency=4"]);
   // GitHub's standard runner, a fork's: two files, one test at a time each.
   expect(browserParallel(4)).toEqual(["--parallel=2", "--max-concurrency=1"]);

@@ -392,9 +392,9 @@ describe("guards.yml and guards-sweep.yml", () => {
       issues: "read",
     });
   });
-  test("both run on Depot, by label, never a variable or a self-hosted pool", () => {
+  test("both run on a GitHub-hosted runner, by label, never a variable or a self-hosted pool", () => {
     for (const job of [guardsWf.jobs.guards, sweepWf.jobs.sweep]) {
-      expect(job?.["runs-on"]).toMatch(/'?depot-ubuntu-24\.04(-\d+)?'?/);
+      expect(job?.["runs-on"]).toBe("ubuntu-latest");
       expect(job?.["runs-on"]).not.toMatch(/vars\.|openbot-/);
       expect(job?.["timeout-minutes"]).toBeGreaterThan(0);
     }
