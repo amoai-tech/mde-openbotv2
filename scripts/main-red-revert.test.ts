@@ -242,11 +242,53 @@ test("ruleset settings failure does not trigger a code revert", () => {
       },
     ],
   };
-  const verify = { ...budget, name: "verify" };
-  expect(onlyRulesetFailure([budget, verify])).toBe(true);
-  expect(onlyRulesetFailure([budget, { ...verify, name: "tests" }])).toBe(
-    false,
-  );
+  const verify = {
+    ...budget,
+    name: "verify",
+    steps: [{ name: "Require every check", conclusion: "failure" }],
+  };
+  const evidence = () => [{ message: "Main ruleset is disabled" }];
+  expect(onlyRulesetFailure([budget, verify])).toBe(false);
+  expect(
+    onlyRulesetFailure(
+      [
+        budget,
+        { ...verify, steps: [{ name: "Checkout", conclusion: "failure" }] },
+      ],
+      evidence,
+    ),
+  ).toBe(false);
+  expect(
+    onlyRulesetFailure(
+      [budget, { ...verify, name: "tests", conclusion: "cancelled" }],
+      evidence,
+    ),
+  ).toBe(false);
+  expect(onlyRulesetFailure([budget, verify], evidence)).toBe(true);
+  expect(
+    onlyRulesetFailure([budget, { ...verify, name: "tests" }], evidence),
+  ).toBe(false);
   expect(onlyRulesetFailure([{ ...budget, steps: [] }])).toBe(false);
   expect(onlyRulesetFailure([])).toBe(false);
+});
+
+test("configuration-only history is untested, never green or the first red", () => {
+  const prior = {
+    ...RED,
+    id: -1,
+    head_sha: "a".repeat(40),
+    created_at: new Date(Date.parse(RED.created_at) - 1).toISOString(),
+  };
+  const result = findCulprit(
+    RED,
+    [...runs, prior],
+    [{ sha: prior.head_sha, parents: [] }, ...commits],
+    new Set(),
+    new Set([prior.id]),
+  );
+  expect(result.kind).toBe("suspects");
+  if (result.kind === "suspects") {
+    expect(result.firstRed).toBe(RED.head_sha);
+    expect(result.suspects).toContain(prior.head_sha);
+  }
 });

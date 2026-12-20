@@ -66,6 +66,7 @@ export interface Job {
   name: string;
   conclusion: string | null;
   html_url: string;
+  check_run_url?: string;
   steps?: { name: string; conclusion: string | null }[];
 }
 
@@ -152,6 +153,7 @@ export function findCulprit(
   mainRuns: Run[],
   commits: Commit[],
   timedOut: ReadonlySet<number> = new Set(),
+  configurationOnly: ReadonlySet<number> = new Set(),
 ): Culprit {
   const green = greenBase(red, mainRuns);
   if (!green)
@@ -169,7 +171,11 @@ export function findCulprit(
     );
     if (runs.some((run) => run.conclusion === "success")) return "green";
     if (
-      runs.some((run) => RED.has(run.conclusion ?? "") || timedOut.has(run.id))
+      runs.some(
+        (run) =>
+          (RED.has(run.conclusion ?? "") && !configurationOnly.has(run.id)) ||
+          timedOut.has(run.id),
+      )
     )
       return "red";
     return "untested";
@@ -237,14 +243,30 @@ export function timedOutBetween(
 }
 
 /** Repository settings drift is not evidence that a code commit broke main. */
-export function onlyRulesetFailure(jobs: Job[]): boolean {
-  const failed = failedJobs(jobs);
-  const budget = failed.find((job) => job.name === "budget (cost of a push)");
-  const steps = budget?.steps?.filter((step) => step.conclusion === "failure");
-  return (
-    steps?.length === 1 &&
-    steps[0].name === "The required checks match main's ruleset" &&
-    failed.every((job) => job === budget || job.name === "verify")
+export function onlyRulesetFailure(
+  jobs: Job[],
+  annotations: (job: Job) => Annotation[] = () => [],
+): boolean {
+  const budget = jobs.find((job) => job.name === "budget (cost of a push)");
+  const isolated = (job: Job, step: string) =>
+    job.conclusion === "failure" &&
+    job.steps?.filter((s) => s.conclusion === "failure").length === 1 &&
+    job.steps.some((s) => s.name === step && s.conclusion === "failure");
+  if (!budget || !isolated(budget, "The required checks match main's ruleset"))
+    return false;
+  // Cancelled or otherwise inconclusive jobs may hide independent failures.
+  if (
+    !jobs.every(
+      (job) =>
+        job === budget ||
+        job.conclusion === "success" ||
+        job.conclusion === "skipped" ||
+        (job.name === "verify" && isolated(job, "Require every check")),
+    )
+  )
+    return false;
+  return annotations(budget).some(
+    (annotation) => annotation.message === "Main ruleset is disabled",
   );
 }
 
@@ -423,7 +445,18 @@ async function main() {
   const jobs = api<{ jobs: Job[] }>(
     `${repo}/actions/runs/${red.id}/jobs?filter=latest&per_page=100`,
   ).jobs;
-  if (red.name === "CI" && onlyRulesetFailure(jobs)) {
+  const configurationFailure = (runJobs: Job[]) =>
+    onlyRulesetFailure(runJobs, (job) => {
+      if (!job.check_run_url) return [];
+      try {
+        return api<Annotation[]>(
+          `${job.check_run_url}/annotations?per_page=100`,
+        );
+      } catch {
+        return []; // Missing evidence must not suppress recovery.
+      }
+    });
+  if (red.name === "CI" && configurationFailure(jobs)) {
     console.log(
       "Repository ruleset validation failed; correct settings, not code.",
     );
@@ -447,7 +480,37 @@ async function main() {
           api<Annotation[]>(`${checkRun}/annotations?per_page=100`),
       })
     : new Set<number>();
-  const culprit = findCulprit(red, mainRuns, commits, timedOut);
+  const configurationOnly = new Set<number>();
+  if (green && red.name === "CI") {
+    for (const previous of mainRuns
+      .filter(
+        (run) =>
+          onMain(run) &&
+          run.workflow_id === red.workflow_id &&
+          run.created_at > green.created_at &&
+          run.created_at < red.created_at &&
+          run.status === "completed" &&
+          run.conclusion === "failure",
+      )
+      .slice(0, PROBED_RUNS)) {
+      try {
+        const previousJobs = api<{ jobs: Job[] }>(
+          `${repo}/actions/runs/${previous.id}/jobs?filter=latest&per_page=100`,
+        ).jobs;
+        if (configurationFailure(previousJobs))
+          configurationOnly.add(previous.id);
+      } catch {
+        // Unread runs retain their existing verdict.
+      }
+    }
+  }
+  const culprit = findCulprit(
+    red,
+    mainRuns,
+    commits,
+    timedOut,
+    configurationOnly,
+  );
   console.log(`Culprit: ${JSON.stringify(culprit)}`);
 
   const pullOf = (sha: string): Pull | undefined =>
