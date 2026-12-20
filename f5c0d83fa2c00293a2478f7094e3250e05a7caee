@@ -1,0 +1,16 @@
+.github/workflows/ci.yml
+  h_d6ab5cbf015cfa 2184-2185
+scripts/required-checks.test.ts
+  h_d6ab5cbf015cfa 96-103
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "f5c0d83fa2c00293a2478f7094e3250e05a7caee",
+  "prompts": {},
+  "humans": {
+    "h_d6ab5cbf015cfa": {
+      "author": "amo-tech-ai <it@socialmediaville.ca>"
+    }
+  }
+}
