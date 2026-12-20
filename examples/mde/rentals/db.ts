@@ -45,12 +45,16 @@ export function businessDatabaseConfig(
 
 // MDE-QA shares the Supabase trust anchor with profiles. Rewrap the single-line
 // PEM in memory only. An explicit business override always wins, even if invalid.
+// A PEM pasted into a host's variable form often arrives with literal "\n" sequences (Railway's
+// does), so those become real newlines first.
 function businessCa(env: Record<string, string | undefined>): string {
   const pem = (
     env[BUSINESS_DATABASE_CA_VARIABLE] ??
     env.MDE_PROFILE_CA_PEM ??
     ""
-  ).trim();
+  )
+    .trim()
+    .replaceAll("\\n", "\n");
   if (pem.includes("\n")) return pem;
   const match =
     /^-----BEGIN CERTIFICATE-----([A-Za-z0-9+/=\s]+)-----END CERTIFICATE-----$/.exec(

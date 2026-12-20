@@ -47,6 +47,13 @@ function env(
 }
 
 describe("business database configuration", () => {
+  test("accepts a CA stored with literal backslash-n sequences, as Railway keeps a pasted PEM", () => {
+    const config = businessDatabaseConfig(
+      env(url(), CA.replaceAll("\n", "\\n")),
+    );
+    expect(config.ca).toBe(CA);
+  });
+
   test("reuses the single-line QA CA without overriding a configured business CA", () => {
     const shared = { MDE_PROFILE_CA_PEM: CA.replaceAll("\n", " ") };
     const config = businessDatabaseConfig({
