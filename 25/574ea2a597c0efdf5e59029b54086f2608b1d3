@@ -1,0 +1,20 @@
+scripts/main-red-revert.test.ts
+  h_d6ab5cbf015cfa 272-276
+scripts/main-red-revert.ts
+  h_d6ab5cbf015cfa 285-287
+scripts/required-checks-live.test.ts
+  h_d6ab5cbf015cfa 212,222-226
+scripts/required-checks.ts
+  h_d6ab5cbf015cfa 177-178
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "25574ea2a597c0efdf5e59029b54086f2608b1d3",
+  "prompts": {},
+  "humans": {
+    "h_d6ab5cbf015cfa": {
+      "author": "amo-tech-ai <it@socialmediaville.ca>"
+    }
+  }
+}
