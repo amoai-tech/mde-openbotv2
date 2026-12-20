@@ -2181,8 +2181,8 @@ jobs:
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
-          # "main: required checks".
-          RULESET_ID: "28439267"
+          # MDE V2 repository ruleset "Protect main" (not upstream's ruleset).
+          RULESET_ID: "29977568"
         run: bun scripts/required-checks.ts check
       # On a failure, cancels the run at once (.github/actions/stop-on-failure).
       - if: failure()

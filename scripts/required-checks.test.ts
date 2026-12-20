@@ -93,6 +93,14 @@ describe("a required status posted from outside this repository", () => {
   });
 });
 
+test("main's required-checks audit reads the MDE V2 ruleset, not upstream's", () => {
+  const audit = workflow("ci.yml").jobs.budget?.steps?.find(
+    (step) =>
+      (step as { run?: string }).run === "bun scripts/required-checks.ts check",
+  ) as { env?: { RULESET_ID?: string } } | undefined;
+  expect(audit?.env?.RULESET_ID).toBe("29977568");
+});
+
 describe("every required check runs on every pull request", () => {
   for (const check of REQUIRED)
     test(`"${check.context}" (${check.workflow}: ${check.job})`, () => {
