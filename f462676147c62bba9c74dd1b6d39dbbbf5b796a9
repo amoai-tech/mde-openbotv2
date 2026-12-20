@@ -1,0 +1,14 @@
+scripts/required-checks.test.ts
+  h_d6ab5cbf015cfa 167
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "f462676147c62bba9c74dd1b6d39dbbbf5b796a9",
+  "prompts": {},
+  "humans": {
+    "h_d6ab5cbf015cfa": {
+      "author": "amo-tech-ai <it@socialmediaville.ca>"
+    }
+  }
+}

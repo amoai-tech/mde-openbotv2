@@ -1,0 +1,89 @@
+docs/2-tasks/01-mde-openbot-plan.md
+  s_0a6a2d89cf12bd::t_6009e4ed82ba86 1-193
+"docs/mde/1-tasks/01-MDE V2 — Next steps and faster implementation strategy.md"
+  s_0a6a2d89cf12bd::t_b899f9160a73ab 1-374
+"docs/mde/1-tasks/02-MDE V2 — Best overall implementation strategy.md"
+  s_0a6a2d89cf12bd::t_e31a9893c3ec7a 1-265
+"docs/mde/1-tasks/03-MDE V2 — Next steps in priority order.md"
+  s_0a6a2d89cf12bd::t_9a5886402a3fee 1-216
+"docs/mde/1-tasks/04-MDE OpenBot V2 — Architecture, code and production-readiness audit.md"
+  s_0a6a2d89cf12bd::t_67aff1d9378da8 1-489
+"docs/mde/1-tasks/05-MDE OpenBot V2 — Progress and next steps.md"
+  s_0a6a2d89cf12bd::t_1979496cac8a92 1-309
+"docs/mde/1-tasks/06-MDE OpenBot V2 — Progress, problems and next steps.md"
+  s_0a6a2d89cf12bd::t_0527688a0e9895 1-229
+"docs/mde/1-tasks/07-Ask MDE — Progress, problems and next steps.md"
+  s_0a6a2d89cf12bd::t_d80e71d169d9ef 1-200
+"docs/mde/1-tasks/08-MDE OpenBot V2 — Architecture review and execution checklist.md"
+  s_0a6a2d89cf12bd::t_c596ad018d4010 1-828
+"docs/mde/1-tasks/09-Step-by-step execution.md"
+  s_0a6a2d89cf12bd::t_f3165dc427bb6c 1-126
+"docs/mde/1-tasks/10-Authentication repair execution plan.md"
+  s_0a6a2d89cf12bd::t_90185b9b6f9334 1-269
+"docs/mde/1-tasks/11-Mastra implementation progress review.md"
+  s_0a6a2d89cf12bd::t_056bc62f2cf8df 1-165
+"docs/mde/1-tasks/12-OpenBot — Official architecture and simplified implementation.md"
+  s_0a6a2d89cf12bd::t_d0c59335633708 1-259
+"docs/mde/1-tasks/13-Foundation implementation and execution plan.md"
+  s_0a6a2d89cf12bd::t_c8495ee9926bd4 1-418
+"docs/mde/1-tasks/14-Step 1 — Inspect persisted Ask MDE configuration.md"
+  s_0a6a2d89cf12bd::t_a1b2e80f0145dc 1-126
+"docs/mde/1-tasks/15-SAN-1810 — Ask MDE authentication investigation.md"
+  s_0a6a2d89cf12bd::t_6ea3dc7d9c2115 1-113
+"docs/mde/phase1/02-Did we deviate from the official OpenBot setup.md"
+  s_0a6a2d89cf12bd::t_18ecad31afb407 1-114
+"docs/mde/phase1/03-MDE — Foundation-first architecture.md"
+  s_0a6a2d89cf12bd::t_a95fd4acf1159c 1-190
+"docs/mde/phase1/04-MDE — Foundation execution plan.md"
+  s_0a6a2d89cf12bd::t_83bda08c3095a6 1-343
+"docs/mde/phase1/05-MDE — Native-first planning update completed.md"
+  s_0a6a2d89cf12bd::t_643cf384aba112 1-100
+"docs/mde/phase1/06-MDE — OpenBot-first MVP strategy.md"
+  s_0a6a2d89cf12bd::t_7446755162d9d9 1-243
+"docs/mde/phase1/07-MDE — Native-first planning update completed.md"
+  s_0a6a2d89cf12bd::t_12b8857c57b889 1-100
+"docs/mde/phase1/08-MDE — Adapting the official OpenBot examples.md"
+  s_0a6a2d89cf12bd::t_ab4abe057b278b 1-540
+"docs/mde/phase1/09-MDE Phase 1–5 implementation roadmap.md"
+  s_0a6a2d89cf12bd::t_84256330424552 1-831
+"docs/mde/phase1/10-iPix Native OpenBot Implementation Roadmap.md"
+  s_0a6a2d89cf12bd::t_ef1b1dd34a0e1d 1-770
+docs/tasks/01-github-rulesets.md
+  s_0a6a2d89cf12bd::t_1f06d67cfcebc0 1-190
+docs/tasks/02-upgrade-openbot.md
+  s_0a6a2d89cf12bd::t_b3eda8bdab5af4 1-353
+preserved-from-worktrees/san-1827-mde-v2-tenant/supabase/activation.md
+  s_0a6a2d89cf12bd::t_cb34f6fcdaf8b7 1-497
+preserved-from-worktrees/san-1827-mde-v2-tenant/supabase/drafts/20261130221355_mde_business_identity.sql
+  s_0a6a2d89cf12bd::t_b98b992797ca06 1-139
+preserved-from-worktrees/san-1827-mde-v2-tenant/supabase/drafts/20261201215427_mde_neighborhoods.sql
+  s_0a6a2d89cf12bd::t_245b6075cb3924 1-44
+preserved-from-worktrees/san-1827-mde-v2-tenant/supabase/drafts/20261202024838_mde_rental_catalog.sql
+  s_0a6a2d89cf12bd::t_bf2a800971bc9a 1-140
+preserved-from-worktrees/san-1827-mde-v2-tenant/supabase/drafts/20261202032750_mde_rental_business.sql
+  s_0a6a2d89cf12bd::t_ee188f156b8029 1-259
+preserved-from-worktrees/san-1827-mde-v2-tenant/supabase/drafts/README.md
+  s_0a6a2d89cf12bd::t_e2bfb7e53ecda5 1-150
+preserved-from-worktrees/san-1827-mde-v2-tenant/supabase/import/import_legacy_rental_images.sql
+  s_0a6a2d89cf12bd::t_2bec493132022b 1-94
+preserved-from-worktrees/san-1827-mde-v2-tenant/supabase/import/import_legacy_rentals.sql
+  s_0a6a2d89cf12bd::t_054326ede06d3f 1-141
+preserved-from-worktrees/san-1866-final-verify/supabase/import/bootstrap_mde_owner.sql
+  s_0a6a2d89cf12bd::t_f620425bb13404 1-73
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "724a6800f418457d4d32456c1be3e54560722960",
+  "prompts": {},
+  "sessions": {
+    "s_0a6a2d89cf12bd": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0f0a3527-9ef8-49ba-be3f-7f02a8b5c387",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "amo-tech-ai <it@socialmediaville.ca>"
+    }
+  }
+}

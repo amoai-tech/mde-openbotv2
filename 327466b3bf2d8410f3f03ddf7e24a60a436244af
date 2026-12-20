@@ -1,0 +1,28 @@
+CLAUDE.md
+  s_0a6a2d89cf12bd::t_e55467ac38eb01 7-11
+docs/claude/02-claude-plan.md
+  s_0a6a2d89cf12bd::t_4cd0c3ba538d67 1-90
+.claude/settings.json
+  s_0a6a2d89cf12bd::t_e5553d02f373e6 1-26
+.claude/hooks/trim-test-output.sh
+  s_0a6a2d89cf12bd::t_ae1fe009fd30f0 8
+  s_0a6a2d89cf12bd::t_12c799c6fe7e31 1-7,9-10
+docs/claude/01-claude-features.md
+  s_0a6a2d89cf12bd::t_a0b64657cef22c 1-570
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "327466b3bf2d8410f3f03ddf7e24a60a436244af",
+  "prompts": {},
+  "sessions": {
+    "s_0a6a2d89cf12bd": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0f0a3527-9ef8-49ba-be3f-7f02a8b5c387",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "amo-tech-ai <it@socialmediaville.ca>"
+    }
+  }
+}

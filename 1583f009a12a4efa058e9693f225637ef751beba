@@ -1,0 +1,21 @@
+scripts/security-floor-sign.test.ts
+  s_0a6a2d89cf12bd::t_6bd16ada3ace17 33-46
+scripts/security-floor-sign.ts
+  s_0a6a2d89cf12bd::t_6edccd5ab5989d 134
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "1583f009a12a4efa058e9693f225637ef751beba",
+  "prompts": {},
+  "sessions": {
+    "s_0a6a2d89cf12bd": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0f0a3527-9ef8-49ba-be3f-7f02a8b5c387",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "amo-tech-ai <it@socialmediaville.ca>"
+    }
+  }
+}

@@ -1,0 +1,22 @@
+app/tests/computer-control-pace.test.tsx
+  s_0a6a2d89cf12bd::t_8c0e071235c88d 281-317,319
+  s_0a6a2d89cf12bd::t_0d55de3b3e4983 318,320
+app/src/lib/computers/use-control.ts
+  s_0a6a2d89cf12bd::t_c5eb9fff0e5a76 156-162
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "8c164f9ac4bb54d1fe1e586c04d85115e57abbd8",
+  "prompts": {},
+  "sessions": {
+    "s_0a6a2d89cf12bd": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0f0a3527-9ef8-49ba-be3f-7f02a8b5c387",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "amo-tech-ai <it@socialmediaville.ca>"
+    }
+  }
+}
