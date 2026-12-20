@@ -12,9 +12,10 @@ import {
   beforeEach,
   describe,
   expect,
-  test,
   setDefaultTimeout,
+  test,
 } from "bun:test";
+import { createPublicKey } from "node:crypto";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -25,7 +26,12 @@ import {
 } from "../../shared/management-contract";
 import { ManagementClient } from "../src/client";
 import type { EnrollmentConfig } from "../src/config";
-import { Enrollment, type SecretStore } from "../src/enroll";
+import {
+  checkCredentials,
+  Enrollment,
+  EnrollmentRefused,
+  type SecretStore,
+} from "../src/enroll";
 import { FakeEnrollmentService, FakeOpenBotInternal } from "./fake-enrollment";
 import {
   commonName,
@@ -136,6 +142,26 @@ afterAll(() => {
   enroll.stop();
   rmSync(pki.directory, { recursive: true, force: true });
   rmSync(directory, { recursive: true, force: true });
+});
+
+describe("credential validation", () => {
+  test("requires a private key matching the install certificate", () => {
+    const { cert, key } = pki.client;
+    expect(checkCredentials(cert, key)).toBe(installId);
+    const publicKey = createPublicKey(key)
+      .export({ type: "spki", format: "pem" })
+      .toString();
+    expect(() => checkCredentials(cert, publicKey)).toThrow(EnrollmentRefused);
+    expect(() => checkCredentials(cert, publicKey)).toThrow(
+      "the key is not a PEM private key",
+    );
+    expect(() => checkCredentials(cert, "invalid PEM")).toThrow(
+      "the key is not a PEM private key",
+    );
+    expect(() => checkCredentials(cert, pki.stranger.key)).toThrow(
+      "the certificate is not for this key",
+    );
+  });
 });
 
 describe("self-serve enrollment", () => {

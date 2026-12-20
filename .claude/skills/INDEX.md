@@ -55,10 +55,6 @@ These are coding-agent skills, not the customer skills of Ask MDE (those belong 
 | [break-ui](break-ui/SKILL.md) | Testing UI against worst-case data |
 | [impeccable](impeccable/SKILL.md) | Design critique and polish; the desktop workbench prompts call its commands |
 
-| [mobile-native](mobile-native/SKILL.md) | Mobile web viewport, touch, safe areas and real-device testing |
-| [prototype](prototype/SKILL.md) | Explicitly requested isolated UI variants |
-| [pick-ui-library](pick-ui-library/SKILL.md) | Explicitly requested library selection; reuse installed components first |
-
-Animation, motion, gesture, Swift and Expo skills remain excluded. These three restored skills do not authorize adding motion libraries or replacing native OpenBot components. A plain CSS transition that follows the design system needs no skill.
+Animation, motion, gesture, Swift, Expo, native-mobile, prototyping and UI-library selection skills remain excluded. Reuse native OpenBot components. A plain CSS transition that follows the design system needs no skill.
 
 One edit to the native OpenBot skills: `openbot-copy`'s `description` is now quoted, because its unquoted `: ` made the frontmatter invalid YAML for a strict parser. The words are unchanged. The test in `scripts/skills.test.ts` parses every skill's frontmatter as YAML, so an upstream sync that brings the old line back fails it.
