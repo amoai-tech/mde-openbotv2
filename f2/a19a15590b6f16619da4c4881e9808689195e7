@@ -1,0 +1,23 @@
+app/package.json
+  s_0a6a2d89cf12bd::t_a199950dd42a09 23-24
+bun.lock
+  s_0a6a2d89cf12bd::t_6e2b7746674230 14,35-36,370,374,376,378,380,382,384,390,392,394,396,398,400,402,2842
+package.json
+  s_0a6a2d89cf12bd::t_ae3ebc0f1458a6 43
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "f2a19a15590b6f16619da4c4881e9808689195e7",
+  "prompts": {},
+  "sessions": {
+    "s_0a6a2d89cf12bd": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0f0a3527-9ef8-49ba-be3f-7f02a8b5c387",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "amo-tech-ai <it@socialmediaville.ca>"
+    }
+  }
+}
