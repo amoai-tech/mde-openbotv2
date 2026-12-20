@@ -174,6 +174,8 @@ if (import.meta.main && process.argv[2] === "check") {
     console.log(`::error title=Required checks::${message}`);
     process.exit(1);
   };
+  if (id === "")
+    console.log("::error title=Ruleset configuration::RULESET_ID is missing");
   if (!/^\d+$/.test(id)) fail("RULESET_ID is not set to a ruleset's id.");
   const listed = JSON.parse(readFileSync(join(root, LIST), "utf8")) as Listed;
   const read = <T>(path: string): T => {

@@ -209,7 +209,7 @@ test("a ruleset that is not enforced fails, since main then requires nothing", (
 });
 
 test("missing or empty ruleset ID fails before reading GitHub", () => {
-  for (const id of [undefined, ""]) {
+  for (const id of [undefined, "", "invalid"]) {
     const env = { ...process.env };
     delete env.RULESET_ID;
     if (id !== undefined) env.RULESET_ID = id;
@@ -219,5 +219,10 @@ test("missing or empty ruleset ID fails before reading GitHub", () => {
     );
     expect(run.exitCode).toBe(1);
     expect(run.stdout.toString()).toContain("not set to a ruleset's id");
+    expect(
+      run.stdout
+        .toString()
+        .includes("::error title=Ruleset configuration::RULESET_ID is missing"),
+    ).toBe(id !== "invalid");
   }
 });

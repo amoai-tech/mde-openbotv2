@@ -282,7 +282,9 @@ export function onlyRulesetFailure(
   )
     return false;
   return annotations(budget).some(
-    (annotation) => annotation.message === "Main ruleset is disabled",
+    (annotation) =>
+      annotation.message === "Main ruleset is disabled" ||
+      annotation.message === "RULESET_ID is missing",
   );
 }
 

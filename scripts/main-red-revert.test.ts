@@ -269,6 +269,11 @@ test("ruleset settings failure does not trigger a code revert", () => {
     ),
   ).toBe(false);
   expect(onlyRulesetFailure([budget, verify], evidence)).toBe(true);
+  const missing = () => [{ message: "RULESET_ID is missing" }];
+  expect(onlyRulesetFailure([budget, verify], missing)).toBe(true);
+  expect(
+    onlyRulesetFailure([budget, { ...verify, name: "tests" }], missing),
+  ).toBe(false);
   expect(
     onlyRulesetFailure([budget, verify], () => [
       { message: "RULESET_ID is not set to a ruleset's id." },
