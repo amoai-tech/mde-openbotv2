@@ -2,6 +2,7 @@ import { describe, expect, setDefaultTimeout, test } from "bun:test";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import {
+  attemptJobsPath,
   type Commit,
   decide,
   findCulprit,
@@ -10,6 +11,7 @@ import {
   marker,
   onlyRulesetFailure,
   type Run,
+  recoveryJobs,
   revertBody,
 } from "./main-red-revert";
 
@@ -206,6 +208,7 @@ describe("main-red-revert.yml", () => {
     expect(rerun?.permissions).toEqual({
       contents: "read",
       actions: "write",
+      checks: "read",
       "pull-requests": "read",
       issues: "write",
     });
@@ -213,6 +216,7 @@ describe("main-red-revert.yml", () => {
       contents: "write",
       // Only reads: the revert's checks start from the CI App's push (scripts/bot-prs.test.ts).
       actions: "read",
+      checks: "read",
       "pull-requests": "write",
       issues: "write",
     });
@@ -266,6 +270,11 @@ test("ruleset settings failure does not trigger a code revert", () => {
   ).toBe(false);
   expect(onlyRulesetFailure([budget, verify], evidence)).toBe(true);
   expect(
+    onlyRulesetFailure([budget, verify], () => [
+      { message: "RULESET_ID is not set to a ruleset's id." },
+    ]),
+  ).toBe(false);
+  expect(
     onlyRulesetFailure([budget, { ...verify, name: "tests" }], evidence),
   ).toBe(false);
   expect(onlyRulesetFailure([{ ...budget, steps: [] }])).toBe(false);
@@ -290,5 +299,46 @@ test("configuration-only history is untested, never green or the first red", () 
   if (result.kind === "suspects") {
     expect(result.firstRed).toBe(RED.head_sha);
     expect(result.suspects).toContain(prior.head_sha);
+  }
+});
+
+test("unavailable jobs cannot exempt a failed first attempt from retry", () => {
+  const unavailable = () => {
+    throw new Error("API unavailable");
+  };
+  expect(onlyRulesetFailure(recoveryJobs(unavailable, "rerun"))).toBe(false);
+  expect(decide(RED, runs).action).toBe("rerun");
+  expect(() => recoveryJobs(unavailable, "act")).toThrow("API unavailable");
+});
+
+test("jobs evidence is pinned to the triggering attempt", () => {
+  expect(attemptJobsPath("repos/owner/repo", { ...RED, run_attempt: 2 })).toBe(
+    `repos/owner/repo/actions/runs/${RED.id}/attempts/2/jobs?per_page=100`,
+  );
+});
+
+test("unprobed historical failures remain suspects rather than pinned culprits", () => {
+  const previous = Array.from({ length: 6 }, (_, i) => ({
+    ...RED,
+    id: -100 - i,
+    head_sha: String(i + 1).repeat(40),
+    created_at: new Date(
+      Date.parse(RED.created_at) - 6000 + i * 1000,
+    ).toISOString(),
+  }));
+  const result = findCulprit(
+    RED,
+    [...runs, ...previous],
+    [
+      ...previous.map((run) => ({ sha: run.head_sha, parents: [] })),
+      ...commits,
+    ],
+    new Set(),
+    new Set(previous.map((run) => run.id)),
+  );
+  expect(result.kind).toBe("suspects");
+  if (result.kind === "suspects") {
+    expect(result.firstRed).toBe(RED.head_sha);
+    expect(result.suspects).toContain(previous[0]!.head_sha);
   }
 });

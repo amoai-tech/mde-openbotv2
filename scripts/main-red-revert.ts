@@ -242,6 +242,22 @@ export function timedOutBetween(
   );
 }
 
+/** Read the attempt that triggered recovery, not a newer rerun. */
+export function attemptJobsPath(repo: string, run: Run): string {
+  return `${repo}/actions/runs/${run.id}/attempts/${run.run_attempt ?? 1}/jobs?per_page=100`;
+}
+
+/** A failed lookup cannot establish a settings-only exemption. */
+export function recoveryJobs(read: () => Job[], phase: "rerun" | "act"): Job[] {
+  try {
+    return read();
+  } catch (error) {
+    if (phase !== "rerun") throw error;
+    console.warn("Jobs unavailable; continuing normal retry.");
+    return [];
+  }
+}
+
 /** Repository settings drift is not evidence that a code commit broke main. */
 export function onlyRulesetFailure(
   jobs: Job[],
@@ -442,9 +458,10 @@ async function main() {
   );
   if (decision.action !== phase) return;
 
-  const jobs = api<{ jobs: Job[] }>(
-    `${repo}/actions/runs/${red.id}/jobs?filter=latest&per_page=100`,
-  ).jobs;
+  const jobs = recoveryJobs(
+    () => api<{ jobs: Job[] }>(attemptJobsPath(repo, red)).jobs,
+    phase,
+  );
   const configurationFailure = (runJobs: Job[]) =>
     onlyRulesetFailure(runJobs, (job) => {
       if (!job.check_run_url) return [];
@@ -482,25 +499,29 @@ async function main() {
     : new Set<number>();
   const configurationOnly = new Set<number>();
   if (green && red.name === "CI") {
-    for (const previous of mainRuns
-      .filter(
-        (run) =>
-          onMain(run) &&
-          run.workflow_id === red.workflow_id &&
-          run.created_at > green.created_at &&
-          run.created_at < red.created_at &&
-          run.status === "completed" &&
-          run.conclusion === "failure",
-      )
-      .slice(0, PROBED_RUNS)) {
+    const previousFailures = mainRuns.filter(
+      (run) =>
+        onMain(run) &&
+        run.workflow_id === red.workflow_id &&
+        run.created_at > green.created_at &&
+        run.created_at < red.created_at &&
+        run.status === "completed" &&
+        run.conclusion === "failure",
+    );
+    for (const previous of previousFailures.slice(PROBED_RUNS)) {
+      // Unprobed failures cannot establish a code culprit.
+      configurationOnly.add(previous.id);
+    }
+    for (const previous of previousFailures.slice(0, PROBED_RUNS)) {
       try {
         const previousJobs = api<{ jobs: Job[] }>(
-          `${repo}/actions/runs/${previous.id}/jobs?filter=latest&per_page=100`,
+          attemptJobsPath(repo, previous),
         ).jobs;
         if (configurationFailure(previousJobs))
           configurationOnly.add(previous.id);
       } catch {
-        // Unread runs retain their existing verdict.
+        // Unread failures cannot establish a code culprit.
+        configurationOnly.add(previous.id);
       }
     }
   }
