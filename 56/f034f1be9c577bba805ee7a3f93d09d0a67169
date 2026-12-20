@@ -1,0 +1,18 @@
+.github/workflows/main-red-revert.yml
+  h_d6ab5cbf015cfa 62,110
+scripts/main-red-revert.test.ts
+  h_d6ab5cbf015cfa 5,14,211,219,272-276,304-344
+scripts/main-red-revert.ts
+  h_d6ab5cbf015cfa 245-260,461-464,502-515,518,523-524
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "56f034f1be9c577bba805ee7a3f93d09d0a67169",
+  "prompts": {},
+  "humans": {
+    "h_d6ab5cbf015cfa": {
+      "author": "amo-tech-ai <it@socialmediaville.ca>"
+    }
+  }
+}
