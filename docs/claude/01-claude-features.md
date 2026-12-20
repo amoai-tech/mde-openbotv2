@@ -285,6 +285,8 @@ The ranking prioritizes practical value for iPix Open, MDE Open and AMO AI, rath
 
 ## **1. Next 10 features — ranked 11–20**
 
+These scores use the same practical-value scale but were assigned in a separate pass, so they are not directly comparable with the first table. Read the numbers as the author's estimates, not measurements.
+
 | #  | Feature                    | What it does                                          | Real-world development example                                       | Score      |
 | -- | -------------------------- | ----------------------------------------------------- | -------------------------------------------------------------------- | ---------- |
 | 11 | Agent View                 | Manage multiple coding sessions from one screen       | Monitor agents working on iPix, MDE and AMO simultaneously           | **98/100** |
