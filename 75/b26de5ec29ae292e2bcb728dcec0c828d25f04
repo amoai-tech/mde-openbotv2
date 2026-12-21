@@ -1,0 +1,14 @@
+app/tests/press-at-once.harness.ts
+  h_d6ab5cbf015cfa 276-279
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "75b26de5ec29ae292e2bcb728dcec0c828d25f04",
+  "prompts": {},
+  "humans": {
+    "h_d6ab5cbf015cfa": {
+      "author": "amo-tech-ai <it@socialmediaville.ca>"
+    }
+  }
+}
