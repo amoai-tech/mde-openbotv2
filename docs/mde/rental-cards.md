@@ -32,3 +32,20 @@ the action's message carries the id only, because listing titles are untrusted t
 - `tests/mde-rental-cards.test.ts` holds the output to the real middleware and a copy of OpenBot's
   catalog (`tests/fixtures/mde-ui-catalog.json`). After an OpenBot upgrade, refresh the fixture from a
   live request.
+
+## External listing photos and render recovery
+
+The General Assistant may find public rentals through its web research apps. These are external leads,
+not MDE database records. OpenBot deliberately holds remote pictures until the person clicks **Show
+image** (see [Pictures from the web](../using-openbot.md#pictures-from-the-web-in-an-answer)). Never
+remove the protection or automatically fetch a model-written URL, even from a known host: its path or
+query could disclose conversation data. Native same-origin attachments and stored artifact assets load
+without that click. To add automatic rental photos, reuse an authorized media resolver for existing
+listing photos and a same-origin stored asset; the rental tool's `photoCount` alone is not a URL.
+Do not import unverified scraped photos or implement a generic URL proxy. Keep the public source link
+and an honest missing-photo state when no trusted asset is available.
+
+The native run guidance asks every Bot to send `operations` as an actual array, correct a rejected
+draw once, and update an existing surface rather than recreate it. A rejected correction falls back
+to source-backed facts. This is guidance, not a guarantee of model compliance; benchmark real provider
+runs separately. The middleware still rejects malformed arguments and the image privacy guard stays on.

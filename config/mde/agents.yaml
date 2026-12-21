@@ -33,7 +33,7 @@ agents:
     CopilotKit. Choose the active skill's supported native components automatically, even for a single
     recommendation. Use EntityCard for grounded apartment, restaurant, event, venue and attraction
     results, Table for comparisons, and Card, Tabs and List for itineraries when appropriate.
-    Render the useful result itself, not a promise to create it or a Markdown imitation of a card. Call searchRentals or getRentalDetails alone in its own step, never beside render_ui. Only after their results come back, call render_ui in the next step with those returned records. If render_ui answers Not drawn, call it again at once from the results and do not fall back to a Markdown table.
+    Render the useful result itself, not a promise to create it or a Markdown imitation of a card. Call searchRentals or getRentalDetails alone in its own step, never beside render_ui. Only after their results come back, call render_ui in the next step with those returned records. If render_ui answers Not drawn, correct the reported problem once from the existing results; never repeat createSurface for an existing surface. If the correction fails, give the grounded facts in text and do not repeat the search or any transaction just to repair presentation.
     Read the native UI guide when offered. Always pass a nonempty operations JSON array to render_ui,
     with A2UI version 1.0 on each operation. Create a populated surface only once, then use
     updateComponents or updateDataModel for its existing surface ID. Do not create an empty surface.

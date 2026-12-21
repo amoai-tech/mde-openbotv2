@@ -192,6 +192,22 @@ describe("the validator refuses the shapes the live model wrote", () => {
     updateComponents: { surfaceId: surface, components },
   });
 
+  test("an existing surface rejects recreation but accepts an update", async () => {
+    const created = create([
+      { id: "root", component: "Column", children: ["c"] },
+    ]);
+    const corrected = update([
+      { id: "c", component: "EntityCard", title: "Apartment" },
+    ]);
+    const out = await draw({
+      target: "chat",
+      operations: [created, created, corrected],
+    });
+    expect(out.applied).toBe(2);
+    expect(out.rejected).toHaveLength(1);
+    expect(out.rejected?.[0]?.reason).toContain("already exists");
+  });
+
   test("an unknown EntityCard prop (listingId)", async () => {
     const r = await reasons([
       create([{ id: "root", component: "Column", children: ["c"] }]),

@@ -6,6 +6,8 @@ import {
   useCopilotKit,
 } from "@copilotkit/react-core/v2";
 import { GlobalRegistrator } from "@happy-dom/global-registrator";
+import { readGuide } from "@openbot/shared/bot-guides";
+import { HTML_GUIDE_POINTER } from "@openbot/shared/native-ui-guidance";
 import { QueryClient } from "@tanstack/react-query";
 import { cleanup, render, waitFor } from "@testing-library/react";
 import { generativeUiProviderOptions } from "@/lib/copilot/a2ui";
@@ -16,8 +18,6 @@ import {
 } from "@/lib/copilot/a2ui-guidance";
 import { offerItsOwnTools } from "@/lib/copilot/bot-offer";
 import { GENERATIVE_UI_DESIGN_SKILL } from "@/lib/copilot/generative-ui";
-import { readGuide } from "@openbot/shared/bot-guides";
-import { HTML_GUIDE_POINTER } from "@openbot/shared/native-ui-guidance";
 import { MY_CAPABILITIES_PATH } from "./admin-settings-api";
 import { botGrantsPath, botGrantsResponse } from "./bot-grants-api";
 import { botPath } from "./bots-api";
@@ -210,6 +210,19 @@ test.each([
     // a canvas nobody asked for while this sent "an analysis with several views" there).
     expect(guidanceIn(sent)[0]?.value).toContain(
       'Where the generative UI guide lists a "canvas" target, draw there only when the person asks for the answer on the side or your instructions say to',
+    );
+    // Both built-in and connected agents must receive the recovery rules before drawing.
+    // The General Assistant on development sent stringified operations, then tried to
+    // create an existing surface again, until the run exhausted its step budget.
+    expect(guidanceIn(sent)[0]?.value).toContain(
+      "operations must be a nonempty JSON array, never a string",
+    );
+    expect(guidanceIn(sent)[0]?.value).toContain("already exists");
+    expect(guidanceIn(sent)[0]?.value).toContain(
+      "updateComponents or updateDataModel",
+    );
+    expect(guidanceIn(sent)[0]?.value).toContain(
+      "at most one corrective render_ui call",
     );
     // Never under OpenBot's reserved prefix, which OpenBot's Mastra harness keeps from the model.
     expect(NATIVE_UI_GUIDANCE_DESCRIPTION.startsWith("OpenBot ")).toBe(false);
