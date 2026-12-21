@@ -39,11 +39,18 @@ const fixture = (name: string) =>
 const MAIN = fixture("required-checks.fixture.json");
 /** "main is green": a ruleset nobody can bypass. */
 const NO_BYPASS = fixture("required-checks-no-bypass.fixture.json");
-const OWN = JSON.parse(readFileSync(join(ROOT, LIST), "utf8")) as Listed;
+const FORK = JSON.parse(readFileSync(join(ROOT, LIST), "utf8")) as Listed;
 const work = mkdtempSync(join(tmpdir(), "required-checks-"));
 afterAll(() => rmSync(work, { recursive: true, force: true }));
 
 const SERVER = "server compatibility";
+// Historical upstream scenarios must retain their external check independently of fork configuration.
+const OWN: Listed = {
+  checks: [
+    ...FORK.checks.filter((check) => check.context !== SERVER),
+    { context: SERVER, posted: "server CI", ruleset: SERVER, stops: false },
+  ],
+};
 
 /** A copy of a ruleset requiring these checks, in place of its own. */
 const requiring = (ruleset: Ruleset, contexts: string[]): Ruleset => ({
@@ -225,4 +232,10 @@ test("missing or empty ruleset ID fails before reading GitHub", () => {
         .includes("::error title=Ruleset configuration::RULESET_ID is missing"),
     ).toBe(id !== "invalid");
   }
+});
+
+test("the MDE fork's own required checks match its main ruleset without an external status", () => {
+  expect(FORK.checks.some((check) => check.posted !== undefined)).toBe(false);
+  expect(problems(FORK, MAIN_AFTER, {})).toEqual([]);
+  expect(check(MAIN_AFTER, FORK).exit).toBe(0);
 });
