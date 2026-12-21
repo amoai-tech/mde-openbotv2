@@ -1,0 +1,247 @@
+config/mde/Dockerfile
+  s_0a6a2d89cf12bd::t_0141bde12999cd 18
+  s_0a6a2d89cf12bd::t_5ff3358615397e 21
+  s_0a6a2d89cf12bd::t_8f0c9fd456ae13 22
+  s_0a6a2d89cf12bd::t_864c26d439b9ba 15-17
+  s_0a6a2d89cf12bd::t_cd39e59c92ef0a 19-20
+  s_0a6a2d89cf12bd::t_218b86a704d658 23-25
+  s_0a6a2d89cf12bd::t_a20c1e335db47d 1-14,26
+.dockerignore
+  s_0a6a2d89cf12bd::t_2cc8d74190affe 16-23
+.github/workflows/ci.yml
+  s_0a6a2d89cf12bd::t_5f4224345d90cb 510-514
+agent-mastra/Dockerfile
+  s_0a6a2d89cf12bd::t_2f76bbc11e1b25 21-22
+agent-mastra/bun.lock
+  s_0a6a2d89cf12bd::t_7b278df2da6d78 8-9,38,40,42,44
+agent-mastra/package.json
+  s_0a6a2d89cf12bd::t_7db271bb4dac0b 6-7
+agent-mastra/src/mastra/index.test.ts
+  s_0a6a2d89cf12bd::t_873af1254f077f 259
+agent-mastra/src/mastra/index.ts
+  s_0a6a2d89cf12bd::t_a753ac9ffbf177 15-16,163-167,349-476,492,513-520
+agent-mastra/src/mastra/mde-rentals-native.integration.test.ts
+  s_0a6a2d89cf12bd::t_b11825ef05f93e 1-183
+agent-mastra/src/mastra/mde-tools.test.ts
+  s_0a6a2d89cf12bd::t_5054ec1511be5d 1-347
+agent-mastra/src/mastra/mde-tools.ts
+  s_0a6a2d89cf12bd::t_7afb24ea58aae7 1-169
+agent-mastra/src/mastra/reasoning-carry.ts
+  s_0a6a2d89cf12bd::t_aafad681dfb395 302
+agent-mastra/src/mastra/rental-contract.ts
+  s_0a6a2d89cf12bd::t_6f0c97acf4c1cd 1-455
+config/mde/README.md
+  s_0a6a2d89cf12bd::t_580528e2d63a4a 1-25
+config/mde/agents.yaml
+  s_0a6a2d89cf12bd::t_83e4dcc5d47d84 1-78
+config/mde/brand.yaml
+  s_0a6a2d89cf12bd::t_25775acde4a0d1 1-3
+config/mde/channels.yaml
+  s_0a6a2d89cf12bd::t_de3a05349652da 1
+config/mde/knowledge.yaml
+  s_0a6a2d89cf12bd::t_9801c812180245 1
+config/mde/model.yaml
+  s_0a6a2d89cf12bd::t_b4f7639d209c1e 1-4
+config/mde/skills.yaml
+  s_0a6a2d89cf12bd::t_dd070e5983719d 1-143
+examples/mde/rentals/db.ts
+  s_0a6a2d89cf12bd::t_3dff05ea6d94e9 1-494
+package.json
+  s_0a6a2d89cf12bd::t_bbd019fb3e0357 23
+supabase/.gitignore
+  s_0a6a2d89cf12bd::t_67610b72ff9edc 1-4
+supabase/README.md
+  s_0a6a2d89cf12bd::t_a32f0e1f898ec6 1-330
+supabase/config.toml
+  s_0a6a2d89cf12bd::t_c7fc621789ce40 1-39
+supabase/import/bootstrap_mde_owner.sql
+  s_0a6a2d89cf12bd::t_26ef5cf91b51fd 1-73
+supabase/import/render_rental_import.py
+  s_0a6a2d89cf12bd::t_5938a5bc3b0f81 1-49
+supabase/import/stage_rental_photos.py
+  s_0a6a2d89cf12bd::t_9a135439f592e7 1-232
+supabase/migrations/20261130205557_harden_data_api_default_permissions.sql
+  s_0a6a2d89cf12bd::t_a1b79ea9401bc3 1-5
+supabase/migrations/20261202041647_mde_business_roles.sql
+  s_0a6a2d89cf12bd::t_53c0ad3830d55a 1-34
+supabase/migrations/20261202041853_mde_core_schema.sql
+  s_0a6a2d89cf12bd::t_1681fc646d0377 1-1026
+supabase/migrations/20261202071232_import_legacy_neighborhoods.sql
+  s_0a6a2d89cf12bd::t_b5b73991cf5153 1-54
+supabase/migrations/20261202144000_grant_rental_reader_updated_at.sql
+  s_0a6a2d89cf12bd::t_55b5d6bd2d13b0 1-9
+supabase/migrations/20261202144500_search_rentals_updated_at_and_unknown_neighborhood.sql
+  s_0a6a2d89cf12bd::t_a532eba7f579f7 1-89
+supabase/migrations/20261202202718_reconcile_rental_search_schema.sql
+  s_0a6a2d89cf12bd::t_9073c35ba3971c 1-60
+supabase/migrations/20261205180000_mde_business_runtime_roles.sql
+  s_0a6a2d89cf12bd::t_d9a7d01e6464f9 1-89
+supabase/migrations/20261206003353_add_viewing_transaction.sql
+  s_0a6a2d89cf12bd::t_226f8d78ce579a 1-716
+supabase/migrations/20261207160000_add_actor_profile_resolver.sql
+  s_0a6a2d89cf12bd::t_e2bda28b271a4f 1-25
+supabase/migrations/20261207161000_grant_profile_resolver_read.sql
+  s_0a6a2d89cf12bd::t_44fb5bc8b64cd0 1-8
+supabase/migrations/20261207162000_scope_profile_resolver_policy.sql
+  s_0a6a2d89cf12bd::t_be6b7162c15860 1-6
+supabase/migrations/20261207163000_consolidate_profile_writer_select.sql
+  s_0a6a2d89cf12bd::t_249c358018a61f 1-14
+supabase/migrations/20261207164000_add_actor_resolver_login.sql
+  s_0a6a2d89cf12bd::t_6fbe378bbb25d8 1-18
+supabase/migrations/20261208051203_restrict_profile_runtime_resolver.sql
+  s_0a6a2d89cf12bd::t_d3152e07218ade 1-43
+supabase/migrations/20261208073613_actor_resolver_owner_role.sql
+  s_0a6a2d89cf12bd::t_102d309d617d28 1-15
+supabase/migrations/20261208073713_isolate_actor_resolver_owner.sql
+  s_0a6a2d89cf12bd::t_d5d693df465c02 1-55
+supabase/probes/business_identity.sql
+  s_0a6a2d89cf12bd::t_5dcde3974e2d86 1-87
+supabase/probes/business_rls.sql
+  s_0a6a2d89cf12bd::t_e3e1c43e9a7c29 1-76
+supabase/probes/declarative-platform/_cluster/event_triggers.sql
+  s_0a6a2d89cf12bd::t_ba5eb6a6436de7 1-4
+supabase/probes/declarative-platform/public/functions/rls_auto_enable.sql
+  s_0a6a2d89cf12bd::t_e875b93b29ae29 1-21
+supabase/probes/local_rls_bootstrap.sql
+  s_0a6a2d89cf12bd::t_5859d2d20c685e 1-16
+supabase/probes/neighborhoods.sql
+  s_0a6a2d89cf12bd::t_da8fd4770b9f55 1-103
+supabase/probes/profile_resolver_acl.sql
+  s_0a6a2d89cf12bd::t_e0a0d22cdfa33a 1-125
+supabase/probes/rental_business.sql
+  s_0a6a2d89cf12bd::t_1ca86113b954e4 1-224
+supabase/probes/rental_catalog.sql
+  s_0a6a2d89cf12bd::t_9d57d54db0fc51 1-128
+supabase/probes/rental_viewing.sql
+  s_0a6a2d89cf12bd::t_0d3fb6ad64b511 1-804
+supabase/probes/run_identity_local.sh
+  s_0a6a2d89cf12bd::t_d598fd86e4892a 1-67
+supabase/probes/run_neighborhoods_local.sh
+  s_0a6a2d89cf12bd::t_5b6abe4d2e6a6b 1-120
+supabase/probes/run_rental_reads_local.sh
+  s_0a6a2d89cf12bd::t_97780b1021a033 1-57
+supabase/probes/run_rentals_local.sh
+  s_0a6a2d89cf12bd::t_df84567041d948 1-152
+supabase/probes/run_supabase_rebuild_local.sh
+  s_0a6a2d89cf12bd::t_e7aa6788123dac 1-213
+supabase/probes/run_viewing_local.sh
+  s_0a6a2d89cf12bd::t_71b7533eb55867 1-256
+supabase/probes/security_defaults.sql
+  s_0a6a2d89cf12bd::t_9cf8f6f1eb1c98 1-33
+supabase/probes/test_rental_import_safety.py
+  s_0a6a2d89cf12bd::t_1cc9027024590d 1-156
+supabase/schemas/.pgdelta-export.json
+  s_0a6a2d89cf12bd::t_af892f189cb9c4 1-67
+supabase/schemas/_cluster/default_privileges.sql
+  s_0a6a2d89cf12bd::t_7458786c00fa45 1
+supabase/schemas/_cluster/extensions/pgcrypto.sql
+  s_0a6a2d89cf12bd::t_c362a0f4032961 1-3
+supabase/schemas/_cluster/extensions/uuid-ossp.sql
+  s_0a6a2d89cf12bd::t_a179276a2dec91 1-3
+supabase/schemas/_custom/actor_resolver_owner.sql
+  s_0a6a2d89cf12bd::t_41b3f784a7ee50 1-15
+supabase/schemas/_custom/actor_resolver_roles.sql
+  s_0a6a2d89cf12bd::t_e952fbf7e529cc 1-35
+supabase/schemas/_custom/business_roles.sql
+  s_0a6a2d89cf12bd::t_0b2f6102450872 1-27
+supabase/schemas/_custom/business_runtime_roles.sql
+  s_0a6a2d89cf12bd::t_369151a7e79559 1-89
+supabase/schemas/mde_private/functions/audit_user_role.sql
+  s_0a6a2d89cf12bd::t_7c259a7823761a 1-40
+supabase/schemas/mde_private/functions/business_actor_id.sql
+  s_0a6a2d89cf12bd::t_bf2d3b765f3194 1-18
+supabase/schemas/mde_private/functions/ensure_profile.sql
+  s_0a6a2d89cf12bd::t_ad7e2aa42c3ddd 1-49
+supabase/schemas/mde_private/functions/get_rental_details.sql
+  s_0a6a2d89cf12bd::t_9ad5399287de72 1-44
+supabase/schemas/mde_private/functions/list_my_viewings.sql
+  s_0a6a2d89cf12bd::t_6628b93ff897e5 1-68
+supabase/schemas/mde_private/functions/prevent_role_history_removal.sql
+  s_0a6a2d89cf12bd::t_74a4625ffcf868 1-14
+supabase/schemas/mde_private/functions/request_viewing.sql
+  s_0a6a2d89cf12bd::t_22b10ecd71bd5c 1-143
+supabase/schemas/mde_private/functions/resolve_listing_broker.sql
+  s_0a6a2d89cf12bd::t_e9d3b3b69cb3f8 1-29
+supabase/schemas/mde_private/functions/resolve_listing_broker_owner.sql
+  s_0a6a2d89cf12bd::t_b19f182dee3186 1-12
+supabase/schemas/mde_private/functions/resolve_profile_actor.sql
+  s_0a6a2d89cf12bd::t_c867297e0d3d53 1-35
+supabase/schemas/mde_private/functions/search_rentals.sql
+  s_0a6a2d89cf12bd::t_6e36bb5f1a9eaf 1-66
+supabase/schemas/mde_private/functions/verify_actor_token.sql
+  s_0a6a2d89cf12bd::t_9ae9827f34edaf 1-115
+supabase/schemas/mde_private/functions/verify_actor_token_owner.sql
+  s_0a6a2d89cf12bd::t_057564dcd5ee35 1-9
+supabase/schemas/mde_private/schema.sql
+  s_0a6a2d89cf12bd::t_7d238d88f26ffe 1-7
+supabase/schemas/mde_private/tables/actor_token_keys.sql
+  s_0a6a2d89cf12bd::t_35ffdf06233d4f 1-24
+supabase/schemas/mde_private/tables/profile_issuers.sql
+  s_0a6a2d89cf12bd::t_c97ef40b4d11aa 1-18
+supabase/schemas/mde_private/tables/profile_provision_audit.sql
+  s_0a6a2d89cf12bd::t_e77aec230ff7ad 1-22
+supabase/schemas/mde_private/tables/user_role_events.sql
+  s_0a6a2d89cf12bd::t_17e1599e0b0eb0 1-35
+supabase/schemas/public/adp_wipes.sql
+  s_0a6a2d89cf12bd::t_b4d0dbcce077d2 1-20
+supabase/schemas/public/default_privileges.sql
+  s_0a6a2d89cf12bd::t_edc24e9f7df3c3 1
+supabase/schemas/public/functions/mde_neighborhood_updated_at.sql
+  s_0a6a2d89cf12bd::t_e2d722abf681ff 1-19
+supabase/schemas/public/schema.sql
+  s_0a6a2d89cf12bd::t_fa342618102590 1-37
+supabase/schemas/public/tables/apartments.sql
+  s_0a6a2d89cf12bd::t_92f6d94552c81f 1-105
+supabase/schemas/public/tables/idempotency_keys.sql
+  s_0a6a2d89cf12bd::t_e4c970e0825885 1-63
+supabase/schemas/public/tables/landlord_profiles.sql
+  s_0a6a2d89cf12bd::t_72e1a1c9bda554 1-34
+supabase/schemas/public/tables/leads.sql
+  s_0a6a2d89cf12bd::t_73cfcc7d846c83 1-106
+supabase/schemas/public/tables/neighborhoods.sql
+  s_0a6a2d89cf12bd::t_729a42c878e475 1-93
+supabase/schemas/public/tables/partner_members.sql
+  s_0a6a2d89cf12bd::t_6505edd86c3332 1-41
+supabase/schemas/public/tables/partners.sql
+  s_0a6a2d89cf12bd::t_ccdc6355a63af4 1-49
+supabase/schemas/public/tables/profiles.sql
+  s_0a6a2d89cf12bd::t_e0596e7118f4ab 1-78
+supabase/schemas/public/tables/rental_listing_images.sql
+  s_0a6a2d89cf12bd::t_8f78762d2a4245 1-36
+supabase/schemas/public/tables/rental_listing_sources.sql
+  s_0a6a2d89cf12bd::t_4b3174b24592d4 1-17
+supabase/schemas/public/tables/showings.sql
+  s_0a6a2d89cf12bd::t_51d8354277b404 1-70
+supabase/schemas/public/tables/user_roles.sql
+  s_0a6a2d89cf12bd::t_ec3ce4163d72a5 1-69
+supabase/seed.sql
+  s_0a6a2d89cf12bd::t_75fdc10a1710d2 1-66
+supabase/types/database.types.ts
+  s_0a6a2d89cf12bd::t_fc4e57bffbe0d8 1-956
+tests/fixtures/mde-rental-read-target.ts
+  s_0a6a2d89cf12bd::t_ed9a56764cc535 1-19
+tests/mde-rentals-db.test.ts
+  s_0a6a2d89cf12bd::t_283b453ec91b56 1-247
+tests/mde-rentals-postgres.integration.test.ts
+  s_0a6a2d89cf12bd::t_1560040a3e414b 1-99
+tests/mde-rentals-tools.test.ts
+  s_0a6a2d89cf12bd::t_c56d501108a35f 1-478
+tests/mde-tenant.test.ts
+  s_0a6a2d89cf12bd::t_a1c554476b642d 1-23
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "35ed11e661886a10f527428dde04037b7b99481c",
+  "prompts": {},
+  "sessions": {
+    "s_0a6a2d89cf12bd": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0f0a3527-9ef8-49ba-be3f-7f02a8b5c387",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "amo-tech-ai <it@socialmediaville.ca>"
+    }
+  }
+}
