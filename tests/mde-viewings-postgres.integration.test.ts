@@ -437,17 +437,38 @@ test.skipIf(!resolverUrl || !adminUrl)(
     );
     const widened =
       "mde_private.request_viewing(text, uuid, timestamptz, text, text)";
+    // Each way the resolver capability could quietly gain power must fail closed.
+    const drifts = [
+      {
+        name: "execute on another function",
+        grant: `grant execute on function ${widened} to mde_actor_resolver`,
+        revoke: `revoke execute on function ${widened} from mde_actor_resolver`,
+      },
+      {
+        name: "a table privilege",
+        grant: "grant select on public.profiles to mde_actor_resolver",
+        revoke: "revoke select on public.profiles from mde_actor_resolver",
+      },
+      {
+        name: "a membership in another role",
+        grant: "grant mde_business_reader to mde_actor_resolver",
+        revoke: "revoke mde_business_reader from mde_actor_resolver",
+      },
+    ];
     try {
-      await admin.unsafe(
-        `grant execute on function ${widened} to mde_actor_resolver`,
-      );
-      expect(
-        await code(() => resolver.resolveProfileActor("native-customer-ana")),
-      ).toBe("CONFIGURATION");
+      for (const drift of drifts) {
+        await admin.unsafe(drift.grant);
+        try {
+          expect(
+            await code(() =>
+              resolver.resolveProfileActor("native-customer-ana"),
+            ),
+          ).toBe("CONFIGURATION");
+        } finally {
+          await admin.unsafe(drift.revoke);
+        }
+      }
     } finally {
-      await admin.unsafe(
-        `revoke execute on function ${widened} from mde_actor_resolver`,
-      );
       await resolver.close();
       await admin.close();
     }

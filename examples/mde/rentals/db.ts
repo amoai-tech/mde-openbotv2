@@ -744,9 +744,8 @@ export function createActorResolver(sql: SQL): ActorResolver {
           // Functions are found by catalog OID: a qualified name needs schema USAGE the login lacks.
           const [login] = await tx<{ ok: boolean }[]>`
             with fn as (
-              select p.oid, p.proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace
-              where n.nspname = 'mde_private'
-                and p.proname in ('resolve_profile_actor', 'request_viewing', 'list_my_viewings')
+              select p.oid, n.nspname, p.proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+              where n.nspname in ('public', 'mde_private')
             )
             select session_user = 'mde_actor_resolver_login' and current_user = session_user
               and l.rolcanlogin and not (l.rolinherit or l.rolsuper or l.rolbypassrls or l.rolcreaterole or l.rolcreatedb or l.rolreplication)
@@ -754,9 +753,17 @@ export function createActorResolver(sql: SQL): ActorResolver {
               and exists (select 1 from pg_auth_members m where m.member = l.oid and m.roleid = r.oid and m.set_option and not m.inherit_option and not m.admin_option)
               and (select count(*) from pg_auth_members m where m.member = l.oid) = 1
               and has_schema_privilege(r.oid, 'mde_private', 'USAGE')
-              and (select count(*) from fn where fn.proname = 'resolve_profile_actor' and has_function_privilege(r.oid, fn.oid, 'EXECUTE')) = 1
-              and not exists (select 1 from fn where fn.proname <> 'resolve_profile_actor' and has_function_privilege(r.oid, fn.oid, 'EXECUTE'))
+              and not exists (select 1 from pg_auth_members m where m.member = r.oid)
+              and (select count(*) from fn where fn.nspname = 'mde_private' and fn.proname = 'resolve_profile_actor' and has_function_privilege(r.oid, fn.oid, 'EXECUTE')) = 1
+              and not exists (select 1 from fn where not (fn.nspname = 'mde_private' and fn.proname = 'resolve_profile_actor') and has_function_privilege(r.oid, fn.oid, 'EXECUTE'))
               and not exists (select 1 from fn where has_function_privilege(l.oid, fn.oid, 'EXECUTE'))
+              and not exists (
+                select 1 from pg_class c join pg_namespace n on n.oid = c.relnamespace
+                where n.nspname in ('public', 'mde_private') and c.relkind in ('r', 'p', 'v', 'm', 'f')
+                  and (has_any_column_privilege(l.oid, c.oid, 'SELECT,INSERT,UPDATE,REFERENCES')
+                    or has_table_privilege(l.oid, c.oid, 'DELETE,TRUNCATE,TRIGGER,MAINTAIN')
+                    or has_any_column_privilege(r.oid, c.oid, 'SELECT,INSERT,UPDATE,REFERENCES')
+                    or has_table_privilege(r.oid, c.oid, 'DELETE,TRUNCATE,TRIGGER,MAINTAIN')))
               and not has_schema_privilege(l.oid, 'mde_private', 'CREATE')
               and not has_schema_privilege(r.oid, 'mde_private', 'CREATE') as ok
             from pg_roles l cross join pg_roles r
