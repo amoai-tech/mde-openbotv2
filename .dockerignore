@@ -13,3 +13,11 @@ app/dist
 *.log
 .DS_Store
 assets/*.svg
+**/.env
+**/.env.*
+**/.mastra
+supabase/drafts
+supabase/activation.md
+supabase/import/bootstrap_mde_owner.sql
+supabase/import/import_legacy_rental_images.sql
+supabase/import/import_legacy_rentals.sql

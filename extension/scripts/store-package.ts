@@ -99,7 +99,7 @@ export function readSigningKey(keyPath: string, manifestKey: unknown): string {
     throw new StorePackageError(`${keyPath} is not a private key in PEM form.`);
   }
   const expected = publicKeyFromManifest(manifestKey);
-  const actual = createPublicKey(key);
+  const actual = createPublicKey(key.export({ type: "pkcs8", format: "pem" }));
   if (
     !actual
       .export({ type: "spki", format: "der" })

@@ -256,7 +256,7 @@ test("the bundled Mastra Bot declares and applies run guidance through its nativ
           'assert.equal((await otherAgent.text()).includes("openbot.runGuidance"), false);',
           "const declaration = await app.request(path, { headers });",
           "assert.equal(declaration.status, 200);",
-          'assert.deepEqual(await declaration.json(), { custom: { "openbot.runGuidance": { version: 1 } } });',
+          'assert.deepEqual(await declaration.json(), { custom: { "openbot.runGuidance": { version: 1 }, "openbot.modelGateway": { version: 1 } } });',
           `for (const context of ${JSON.stringify(contexts)}) {`,
           '  const response = await app.request("/api/agents/openbot/generate", {',
           '    method: "POST", headers: { ...headers, "content-type": "application/json" },',

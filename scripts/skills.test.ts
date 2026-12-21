@@ -152,6 +152,42 @@ describe("developer skills", () => {
     ) as { skills: Record<string, unknown> };
     const locked = Object.keys(lock.skills);
     expect(locked.filter((name) => !skills.includes(name))).toEqual([]);
+    // Repository-owned skills and the manually vendored, attributed Emil skill.
+    const allowlisted = [
+      "1password",
+      "copilotkit",
+      "errors",
+      "graphify",
+      "implement",
+      "linear-task",
+      "mastra",
+      "next-task",
+      "openbot",
+      "openbot-copy",
+      "openbot-data-access",
+      "openbot-screen-layout",
+      "praudit",
+      "railway",
+      "review",
+      "supabase",
+      "task-verifier",
+      "tasks",
+      "testing",
+      "break-ui",
+    ];
+    expect(
+      skills.filter(
+        (name) => !locked.includes(name) && !allowlisted.includes(name),
+      ),
+    ).toEqual([]);
+    expect(allowlisted.filter((name) => !skills.includes(name))).toEqual([]);
+    const emilReadme = readFileSync(
+      join(canonical, "EMIL-SKILLS-README.md"),
+      "utf8",
+    );
+    expect(emilReadme).toContain(
+      "MIT licence in `EMIL-SKILLS-LICENSE`:\n\nbreak-ui.",
+    );
     // The skills the attribution file says came from jakubkrehel/skills must be in the lock.
     const readme = readFileSync(
       join(canonical, "JAKUB-SKILLS-README.md"),

@@ -61,18 +61,31 @@ const REQUIRED = ALL.filter(
 
 describe("a required status posted from outside this repository", () => {
   /*
-   * `server compatibility` is posted by the server's own CI after it runs its tests against the pull
-   * request merged onto main. On 12 Dec 2026 two pull requests that changed the shared real-clock
-   * guard merged before it had answered, though CONTRIBUTING.md called it required: the ruleset had
-   * never required it, and the next guard change turned every server change red.
+   * `server compatibility` is posted by the server's own CI, which this fork does not have: no
+   * ruleset requires it and nothing here publishes it, so declaring it only fails the ruleset audit
+   * (SAN-1867). CONTRIBUTING.md must say what the list says, either way. Upstream OpenBot, where the
+   * status is posted, keeps the first form.
    */
-  test("the server's check is required, as CONTRIBUTING.md says", () => {
-    expect(POSTED.map((check) => check.context)).toContain(
-      "server compatibility",
+  test("CONTRIBUTING.md says the server's check is required exactly when the list requires it", () => {
+    const required = POSTED.some(
+      (check) => check.context === "server compatibility",
     );
-    expect(readFileSync(join(ROOT, "CONTRIBUTING.md"), "utf8")).toContain(
-      "`server compatibility` is required on every pull request",
-    );
+    const doc = readFileSync(join(ROOT, "CONTRIBUTING.md"), "utf8");
+    expect(
+      doc.includes("`server compatibility` is required on every pull request"),
+    ).toBe(required);
+    expect(
+      doc.includes("`server compatibility` is not required in this fork"),
+    ).toBe(!required);
+  });
+
+  test("this fork's required checks are the three its rulesets enforce, none posted from outside", () => {
+    expect(ALL.map((check) => check.context).sort()).toEqual([
+      "guards on main's tip",
+      "release note",
+      "verify",
+    ]);
+    expect(POSTED).toEqual([]);
   });
 
   test("each says who posts it, names no workflow or job here, and stops nothing", () => {
@@ -91,6 +104,14 @@ describe("a required status posted from outside this repository", () => {
         stops: false,
       });
   });
+});
+
+test("main's required-checks audit reads the configured repository ruleset", () => {
+  const audit = workflow("ci.yml").jobs.budget?.steps?.find(
+    (step) =>
+      (step as { run?: string }).run === "bun scripts/required-checks.ts check",
+  ) as { env?: { RULESET_ID?: string } } | undefined;
+  expect(audit?.env?.RULESET_ID).toBe(`\${{ vars.RULESET_ID }}`);
 });
 
 describe("every required check runs on every pull request", () => {

@@ -19,6 +19,7 @@ import {
 import { BotOrb } from "@/components/agents/bot-orb";
 import { BotApprovalNotice } from "@/components/approvals/bot-approval-notice";
 import { ConversationAllowances } from "@/components/approvals/conversation-allowances";
+import { FiledApprovals } from "@/components/approvals/filed-approvals";
 import {
   ANSWER_PROMPT,
   answerMessage,
@@ -43,6 +44,7 @@ import {
 } from "@/components/channels/composer/kept-first-message";
 import { ModelPicker } from "@/components/channels/composer/model-picker";
 import { StillWorkingError } from "@/components/channels/composer/queue";
+import { conversationDraftKey } from "@/components/channels/composer/saved-draft";
 import { ConversationIntro } from "@/components/channels/conversation-intro";
 import { ConversationView } from "@/components/channels/conversation-view";
 import { LostBotNotice } from "@/components/channels/lost-bot-notice";
@@ -241,6 +243,8 @@ import {
   useConversationModel,
   usePickerCatalogue,
 } from "@/lib/models/run-model";
+import type { FirstTaskRun } from "@/lib/onboarding/first-task";
+import { sharesOnboardingData } from "@/lib/onboarding/telemetry";
 import { stopIfNeedsCard } from "@/lib/plan/queries";
 import { useSkillCommands } from "@/lib/plugins/skill-commands";
 import {
@@ -929,17 +933,19 @@ export function ChannelChat({
   }, [runtimeAgentId, queries]);
   // What the run says about itself, as every screen showing a run hears it (`run-status.tsx`): the
   // Bot waiting to try its model again, said on the turn's live line, and a turn answered on another
-  // model, said above that answer. Subscribed here, before the join below starts, so a reload's
-  // replay draws a move again. A move that holds for the conversation is read again by the picker,
-  // so it shows the model the next message runs on, and picking any other puts it back.
-  const { reconnecting, fallbacks: modelFallbacks } = useRunStatus(
-    agent,
-    () => {
-      void queryClient.invalidateQueries({
-        queryKey: conversationModelQueryOptions(channel.id).queryKey,
-      });
-    },
-  );
+  // model or without parts of the Bot that didn't load, said above that answer. Subscribed here,
+  // before the join below starts, so a reload's replay draws them again. A move that holds for the
+  // conversation is read again by the picker, so it shows the model the next message runs on, and
+  // picking any other puts it back.
+  const {
+    reconnecting,
+    fallbacks: modelFallbacks,
+    partsNotLoaded,
+  } = useRunStatus(agent, () => {
+    void queryClient.invalidateQueries({
+      queryKey: conversationModelQueryOptions(channel.id).queryKey,
+    });
+  });
 
   /**
    * First-message seed from the compose screen. It is taken once per mount and retained until the
@@ -965,6 +971,7 @@ export function ChannelChat({
       text: pending.text,
       attachments,
       started: pending.id !== undefined,
+      firstTaskRun: pending.firstTaskRun,
     };
   });
   const seed = first?.seed ?? null;
@@ -3053,6 +3060,7 @@ export function ChannelChat({
     trimmed: string,
     attachments: Attachment[],
     sent?: Message,
+    firstTaskRun?: FirstTaskRun,
   ) => {
     // Wait briefly for the runtime agent instance before adding the message.
     if (!isReadyRef.current) {
@@ -3154,6 +3162,7 @@ export function ChannelChat({
      */
 
     const voiceHistory = voiceArchiveContext(priorCalls);
+    const reportOnboarding = firstTaskRun && (await sharesOnboardingData());
     // Older development calls used a system row, which built-in agents discard.
     const previousVoiceContextId = `voice-history:${channel.id}`;
     if (
@@ -3371,7 +3380,17 @@ export function ChannelChat({
           target.agentId,
           voiceHistory,
           () =>
-            whileObserved(target, () => copilotkit.runAgent({ agent: target })),
+            whileObserved(target, () =>
+              copilotkit.runAgent({
+                agent: target,
+                ...(!carriedOn && firstTaskRun
+                  ? { runId: firstTaskRun.runId }
+                  : {}),
+                ...(!carriedOn && reportOnboarding
+                  ? { forwardedProps: { openbotOnboarding: firstTaskRun } }
+                  : {}),
+              }),
+            ),
         );
         const ended = await Promise.race([
           run.then(() => "ran" as const),
@@ -3815,6 +3834,7 @@ export function ChannelChat({
     attachments: Attachment[] = [],
     /** The message to send for `text`, when it is more than the words: an answer to a question. */
     sent?: Message,
+    firstTaskRun?: FirstTaskRun,
   ) => {
     const trimmed = text.trim();
     // A pasted screenshot with no caption is still a message to send: `canSendDraft` already
@@ -3876,7 +3896,7 @@ export function ChannelChat({
     const noLongerOutgoing = () =>
       setOutgoing((drawn) => (drawn?.id === message.id ? null : drawn));
     return duringTurn(async () => {
-      const reply = await deliver(trimmed, attachments, message);
+      const reply = await deliver(trimmed, attachments, message, firstTaskRun);
       /*
        * The person left while this turn was running (holding control of the Bot's browser, say) and the turn went on
        * without this screen. The run-finished subscription that tells the roster what the Bot said went with it, so the
@@ -4435,6 +4455,7 @@ export function ChannelChat({
         pending.text,
         pending.attachments,
         pending.started ? pending.seed : undefined,
+        pending.firstTaskRun,
       )
       .catch(() => undefined);
 
@@ -4772,7 +4793,7 @@ export function ChannelChat({
             // What waits as queued goes once the conversation is free (`askFreeFirst`).
             freeToSend={freeToSend}
             // An unsent reply stays with this conversation when somebody looks at another one.
-            draftKey={`conversation:${channel.id}`}
+            draftKey={conversationDraftKey(channel.id)}
             composerOpening={composerOpenings}
             attachmentLimits={attachmentLimits}
             starterSuggestions={
@@ -4881,6 +4902,13 @@ export function ChannelChat({
                 {/* What the person allowed for this conversation, each with Turn off. */}
                 {channel.active ? (
                   <ConversationAllowances threadId={channel.threadId} />
+                ) : null}
+                {/* What its Bot asked in a run with no conversation of its own (a Chief of Staff's look). */}
+                {channel.active ? (
+                  <FiledApprovals
+                    channelId={channel.id}
+                    threadId={channel.threadId}
+                  />
                 ) : null}
                 {/* What the Bot stopped its own run to ask; the answer is the next run's `resume`. */}
                 <BotApprovalNotice
@@ -5123,6 +5151,7 @@ export function ChannelChat({
             onDismissStopped={stoppedDismissal.dismiss}
             reconnecting={reconnecting ?? unheard}
             modelFallbacks={modelFallbacks}
+            partsNotLoaded={partsNotLoaded}
             /*
              * What the server says this conversation waits on: a Bot its Bot asked, a routine.
              * Hidden while this tab's own turn is going, which already shows itself and would
