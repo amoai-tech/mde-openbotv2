@@ -77,7 +77,20 @@ export const SearchRentalsInputSchema = z
       .max(50)
       .describe("Exact bedroom count; zero means studio.")
       .optional(),
-    furnished: z.boolean().optional(),
+    // Models send "None", "any" or "" for "not stated"; read those as left out, never as unfurnished.
+    furnished: z
+      .preprocess((value) => {
+        if (typeof value !== "string") return value;
+        const said = value.trim().toLowerCase();
+        if (said === "true") return true;
+        if (said === "false") return false;
+        return ["", "none", "null", "any", "either", "unspecified"].includes(
+          said,
+        )
+          ? undefined
+          : value;
+      }, z.boolean().optional())
+      .describe("Only when the person says so. Leave it out when not stated."),
     limit: z.number().int().min(1).max(50).default(20),
   })
   .strict()

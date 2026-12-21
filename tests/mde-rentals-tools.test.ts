@@ -178,6 +178,21 @@ test("legacy PostgreSQL UUIDs map and validate in tool contracts", async () => {
     false,
   );
   expect(SearchRentalsInputSchema.safeParse({ limit: 51 }).success).toBe(false);
+  // A model's "not stated" is left out, never read as unfurnished; a stated value still counts.
+  const furnished = (value: unknown) => {
+    const parsed = SearchRentalsInputSchema.safeParse({ furnished: value });
+    return parsed.success ? { ok: parsed.data.furnished } : "refused";
+  };
+  expect([furnished("None"), furnished(""), furnished("any")]).toEqual([
+    { ok: undefined },
+    { ok: undefined },
+    { ok: undefined },
+  ]);
+  expect([furnished("false"), furnished(true), furnished("maybe")]).toEqual([
+    { ok: false },
+    { ok: true },
+    "refused",
+  ]);
 });
 
 test("known currency survives an unknown price", () => {
