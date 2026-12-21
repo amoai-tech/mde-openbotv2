@@ -13,6 +13,7 @@ docker run --rm -d --name "$name" --publish 127.0.0.1::5432 \
 ready=false
 for _ in $(seq 1 30); do
   if docker exec "$name" pg_isready -q -h 127.0.0.1 -U postgres -d mde_viewing_adapter_qa; then ready=true; break; fi
+  # exact-wait: polls only this probe’s disposable local PostgreSQL container.
   sleep 1
 done
 test "$ready" = true
