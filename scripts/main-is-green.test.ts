@@ -30,6 +30,7 @@ import {
   type StatusCommit,
   stale,
   statusVerdicts,
+  verdicts,
   WATCHED,
   WATCHED_STATUSES,
 } from "./main-is-green";
@@ -553,4 +554,25 @@ describe("one list of watched workflows", () => {
       workflow("main-is-green.yml").jobs.check?.permissions?.statuses,
     ).toBe("read");
   });
+});
+
+test("same-second success wins in the gate and sweep regardless of listing order", () => {
+  const failed: Run = {
+    ...redListing.workflow_runs[0],
+    id: 1,
+    path: ".github/workflows/ci.yml",
+    event: "push",
+    head_branch: "main",
+    status: "completed",
+    conclusion: "failure",
+    head_sha: pull.head.sha,
+  };
+  const passed: Run = { ...failed, id: 2, conclusion: "success" };
+  for (const runs of [
+    [failed, passed],
+    [passed, failed],
+  ]) {
+    expect(verdicts(runs, WATCHED).get("ci.yml")?.id).toBe(2);
+    expect(stale([pull], runs, [])).toEqual([]);
+  }
 });
