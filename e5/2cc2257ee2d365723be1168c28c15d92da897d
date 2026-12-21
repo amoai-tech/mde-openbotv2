@@ -1,0 +1,14 @@
+tests/mde-rentals-postgres.integration.test.ts
+  h_d6ab5cbf015cfa 61
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "e52cc2257ee2d365723be1168c28c15d92da897d",
+  "prompts": {},
+  "humans": {
+    "h_d6ab5cbf015cfa": {
+      "author": "amo-tech-ai <it@socialmediaville.ca>"
+    }
+  }
+}
