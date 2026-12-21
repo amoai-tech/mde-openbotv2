@@ -40,6 +40,7 @@ import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { GH, RATE_LIMITED } from "./gh";
+import { byNewest, isNewer } from "./run-order";
 
 export const CHECK_NAME = "main is green";
 export const CHECK_WORKFLOW = "main-is-green.yml";
@@ -162,9 +163,7 @@ export function verdicts(
 ): Map<string, Run> {
   const files = new Set(watched.map((w) => w.file));
   const out = new Map<string, Run>();
-  const newestFirst = [...runs].sort((a, b) =>
-    b.created_at.localeCompare(a.created_at),
-  );
+  const newestFirst = byNewest(runs);
   for (const run of newestFirst) {
     const file = fileOf(run);
     if (!files.has(file) || out.has(file)) continue;
@@ -224,8 +223,7 @@ export function stale(
   for (const run of runs) {
     if (run.conclusion === "action_required") continue;
     const seen = latest.get(run.head_sha);
-    if (!seen || run.created_at > seen.created_at)
-      latest.set(run.head_sha, run);
+    if (!seen || isNewer(run, seen)) latest.set(run.head_sha, run);
   }
   const out: { pull: Pull; run: Run }[] = [];
   for (const pull of pulls) {
