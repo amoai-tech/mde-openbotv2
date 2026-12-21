@@ -1,0 +1,20 @@
+tests/mde-viewings-tools.test.ts
+  s_0a6a2d89cf12bd::t_eb164425697b6a 24-28
+  s_0a6a2d89cf12bd::t_e5a99f75ffcd95 29-31
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "0a00c23d073138a8f480a591f6b9ce0f8fe7f132",
+  "prompts": {},
+  "sessions": {
+    "s_0a6a2d89cf12bd": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0f0a3527-9ef8-49ba-be3f-7f02a8b5c387",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "amo-tech-ai <it@socialmediaville.ca>"
+    }
+  }
+}
