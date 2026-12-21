@@ -77,7 +77,7 @@ Pick one real task, for example "list unresolved review comments on the latest P
 
 - Experimental: can change or vanish in any release. Do not build team workflow around it; keep the normal path working.
 - Auto mode judges the code text, not what it computes. Keep `deny` rules for secrets and production (Supabase, Railway, Stripe) in place.
-- Hooks that fail silently can let calls through unless `onFailure: block` is set.
+- Malformed hook input or JSON output generation errors exit 2 and block the call. Missing jq intentionally disables trimming without blocking normal Bash commands.
 - The `.env` deny rules cover Claude's file reads only. A shell command such as `cat .env` is not blocked by them; the Bash sandbox or a `PreToolUse` check on Bash is the next layer if you want that.
 - Terminal only: the VS Code panel cannot use it.
 - The 01 file's claim of "98/100" for Code Mode is the author's score, not a benchmark.
