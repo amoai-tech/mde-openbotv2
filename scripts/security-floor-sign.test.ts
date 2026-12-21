@@ -30,6 +30,20 @@ describe("signing a security floor", () => {
     );
   });
 
+  test("derives the original Ed25519 public key from its private PEM", () => {
+    const { privateKey, publicKey } = generateKeyPairSync("ed25519");
+    const pem = privateKey.export({ format: "pem", type: "pkcs8" }).toString();
+    const jwk = publicKey.export({ format: "jwk" });
+    if (!jwk.x) throw new Error("Missing public key");
+    expect(publicKeyOf(pem)).toBe(
+      Buffer.from(jwk.x, "base64url").toString("base64"),
+    );
+    const rsa = generateKeyPairSync("rsa", { modulusLength: 2048 }).privateKey;
+    expect(() =>
+      publicKeyOf(rsa.export({ format: "pem", type: "pkcs8" }).toString()),
+    ).toThrow(/not an Ed25519 key/);
+  });
+
   test("each floor raises the serial and keeps what it doesn't change", () => {
     const next = nextFloor({
       floors: { mobile: "1.1.3" },
