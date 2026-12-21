@@ -1,0 +1,22 @@
+tests/mde-tenant.test.ts
+  s_0a6a2d89cf12bd::t_8f12e034f166db 24-43
+  s_0a6a2d89cf12bd::t_14f03d20210ad0 44-47
+config/mde/agents.yaml
+  s_0a6a2d89cf12bd::t_3cb933ee69b13c 68-76
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "8d2ed16133a6dc34c96be5fc327e0018a3b689d7",
+  "prompts": {},
+  "sessions": {
+    "s_0a6a2d89cf12bd": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0f0a3527-9ef8-49ba-be3f-7f02a8b5c387",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "amo-tech-ai <it@socialmediaville.ca>"
+    }
+  }
+}
