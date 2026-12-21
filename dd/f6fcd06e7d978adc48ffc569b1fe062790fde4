@@ -1,0 +1,28 @@
+app/tests/native-ui-guidance.test.tsx
+  h_d6ab5cbf015cfa 9-10,214-226
+app/tests/web-resources.test.tsx
+  h_d6ab5cbf015cfa 159-179
+config/mde/agents.yaml
+  h_d6ab5cbf015cfa 36
+docs/mde/rental-cards.md
+  h_d6ab5cbf015cfa 35-51
+shared/native-ui-guidance.ts
+  h_d6ab5cbf015cfa 29-31
+shared/tests/__snapshots__/bot-prompt-rendered.test.ts.snap
+  h_d6ab5cbf015cfa 3217-3219
+tests/mde-rental-cards.test.ts
+  h_d6ab5cbf015cfa 195-210
+tests/mde-tenant.test.ts
+  h_d6ab5cbf015cfa 32-35
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "ddf6fcd06e7d978adc48ffc569b1fe062790fde4",
+  "prompts": {},
+  "humans": {
+    "h_d6ab5cbf015cfa": {
+      "author": "amo-tech-ai <it@socialmediaville.ca>"
+    }
+  }
+}
