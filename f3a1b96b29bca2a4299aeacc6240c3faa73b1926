@@ -1,0 +1,21 @@
+agent-mastra/bun.lock
+  s_0a6a2d89cf12bd::t_bc6f0a21ec767f 8-9,38,40,42,44,848-849
+agent-mastra/package.json
+  s_0a6a2d89cf12bd::t_a24460c691e865 6-7
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "f3a1b96b29bca2a4299aeacc6240c3faa73b1926",
+  "prompts": {},
+  "sessions": {
+    "s_0a6a2d89cf12bd": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0f0a3527-9ef8-49ba-be3f-7f02a8b5c387",
+        "model": "unknown"
+      },
+      "human_author": "amo-tech-ai <it@socialmediaville.ca>"
+    }
+  }
+}
