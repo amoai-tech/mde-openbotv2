@@ -20,6 +20,11 @@ for range in $ranges; do
   case "$prefix" in
     ''|0*|*[!0-9]*) fail ;;
   esac
+  # Trust individual, operator-verified proxy addresses only, not subnets.
+  case "${range%/*}" in
+    *:*) [ "$prefix" = 128 ] || fail ;;
+    *) [ "$prefix" = 32 ] || fail ;;
+  esac
   validated="${validated:+$validated }$range"
 done
 [ -n "$validated" ] || fail

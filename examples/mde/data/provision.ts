@@ -51,10 +51,9 @@ async function assertProfileLogin(tx: SQL): Promise<void> {
   }
 }
 
-async function assertProfilePermissions(tx: SQL): Promise<void> {
-  // Membership alone is not sufficient: direct and PUBLIC grants also
-  // confer privileges. Reject unexpected business ACLs for both roles.
-  const [permissions] = await tx`
+// Membership alone is not sufficient: direct and PUBLIC grants also
+// confer privileges. Reject unexpected business ACLs for both roles.
+const PROFILE_PERMISSION_QUERY = `
       with checked_roles as (
         select session_user::regrole::oid as id
         union all select 'mde_profile_runtime'::regrole::oid
@@ -78,7 +77,7 @@ async function assertProfilePermissions(tx: SQL): Promise<void> {
           n.nspname = 'extensions' and c.relkind = 'v'
           and c.relname in ('pg_stat_statements','pg_stat_statements_info')
           and not has_schema_privilege(r.id,n.oid,'USAGE')
-          and not has_any_column_privilege(r.id,c.oid,'INSERT,UPDATE,REFERENCES')
+          and not has_any_column_privilege(r.id,c.oid,'INSERT,UPDATE,REFERENCES,SELECT WITH GRANT OPTION')
           and not has_table_privilege(r.id,c.oid,'DELETE,TRUNCATE,TRIGGER,MAINTAIN,SELECT WITH GRANT OPTION')
           and exists (select 1 from pg_depend d join pg_extension e on e.oid=d.refobjid
             where d.classid='pg_class'::regclass and d.objid=c.oid
@@ -108,6 +107,10 @@ async function assertProfilePermissions(tx: SQL): Promise<void> {
             and not has_function_privilege(session_user,oid,'EXECUTE')
         ) as can_provision
     `;
+
+async function assertProfilePermissions(tx: SQL): Promise<void> {
+  // Static SQL only: no request or environment values are interpolated.
+  const [permissions] = await tx.unsafe(PROFILE_PERMISSION_QUERY);
   if (!permissions?.can_provision || permissions.excessive) {
     throw new Error("Dedicated identity database login required");
   }

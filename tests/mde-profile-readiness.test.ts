@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { serveProfile } from "../examples/mde/data/server";
+import { profileBindAddress, serveProfile } from "../examples/mde/data/server";
 
 test("private readiness rejects overlapping probes and recovers", async () => {
   let calls = 0;
@@ -35,4 +35,12 @@ test("private readiness rejects overlapping probes and recovers", async () => {
     release();
     await server.stop(true);
   }
+});
+
+test("profile bind defaults to loopback and requires explicit wildcard configuration", () => {
+  expect(profileBindAddress({})).toBe("127.0.0.1");
+  expect(profileBindAddress({ MDE_PROFILE_BIND: "::1" })).toBe("::1");
+  expect(profileBindAddress({ MDE_PROFILE_BIND: "::" })).toBe("::");
+  expect(() => profileBindAddress({ MDE_PROFILE_BIND: "0.0.0.0" })).toThrow();
+  expect(() => profileBindAddress({ MDE_PROFILE_BIND: "" })).toThrow();
 });

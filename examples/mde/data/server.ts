@@ -23,7 +23,7 @@ export function serveProfile(
         // Process liveness only; a real profile request proves DB readiness.
         return new Response("ok", { headers: { "Cache-Control": "no-store" } });
       }
-      // Private network only; the ingress never forwards /ready here.
+      // The ingress never forwards /ready; wildcard deployments require verified private networking.
       if (
         request.method === "GET" &&
         new URL(request.url).pathname === "/ready" &&
@@ -68,6 +68,14 @@ function assertDedicatedProfileDatabase(url: URL): void {
   }
 }
 
+export function profileBindAddress(env: NodeJS.ProcessEnv): string {
+  const bind = env.MDE_PROFILE_BIND ?? "127.0.0.1";
+  if (bind !== "127.0.0.1" && bind !== "::1" && bind !== "::") {
+    throw new Error("Invalid MDE profile bind address");
+  }
+  return bind;
+}
+
 export function profileRuntimeConfig(env: NodeJS.ProcessEnv) {
   const origin = new URL(env.MDE_OPENBOT_ORIGIN ?? "");
   const issuer = env.MDE_IDENTITY_ISSUER;
@@ -106,6 +114,7 @@ export function profileRuntimeConfig(env: NodeJS.ProcessEnv) {
     url,
     ca,
     port,
+    bind: profileBindAddress(env),
   };
 }
 
@@ -122,7 +131,7 @@ if (import.meta.main) {
     });
     const server = serveProfile(
       createProfileHandler(config.authority, profileStore(db)),
-      "::",
+      config.bind,
       config.port,
       () => checkProfileReadiness(db),
     );
