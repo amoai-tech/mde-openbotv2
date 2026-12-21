@@ -1,0 +1,16 @@
+scripts/release-cut.sh
+  h_d6ab5cbf015cfa 99-100,106
+scripts/release-cut.test.ts
+  h_d6ab5cbf015cfa 80-81,104-105,122-123,209-221
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "a528e653362c0a9feea4cd004da3bb0973f783c0",
+  "prompts": {},
+  "humans": {
+    "h_d6ab5cbf015cfa": {
+      "author": "amo-tech-ai <it@socialmediaville.ca>"
+    }
+  }
+}
