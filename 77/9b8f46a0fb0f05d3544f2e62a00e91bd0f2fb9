@@ -1,0 +1,19 @@
+docs/mde/nvidia-integration-plan.md
+  s_0a6a2d89cf12bd::t_c72055dfe082a0 48-52,60
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "779b8f46a0fb0f05d3544f2e62a00e91bd0f2fb9",
+  "prompts": {},
+  "sessions": {
+    "s_0a6a2d89cf12bd": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0f0a3527-9ef8-49ba-be3f-7f02a8b5c387",
+        "model": "unknown"
+      },
+      "human_author": "amo-tech-ai <it@socialmediaville.ca>"
+    }
+  }
+}
