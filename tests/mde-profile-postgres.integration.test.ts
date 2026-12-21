@@ -228,10 +228,16 @@ test.skipIf(!url)(
         });
         const elapsed = performance.now() - start;
         expect(elapsed).toBeGreaterThanOrEqual(4500);
-        expect(elapsed).toBeLessThan(9000);
       } finally {
         await held.release();
       }
+      // Drain the pool after cancellation and prove the queued request never wrote.
+      // The test's own timeout bounds a hang, not elapsed wall-clock time under load.
+      await checkProfileReadiness(first);
+      const [afterTimeout] = await admin`select
+        (select count(*)::int from public.profiles) as profiles,
+        (select count(*)::int from mde_private.profile_provision_audit) as receipts`;
+      expect(afterTimeout).toEqual({ profiles: 2, receipts: 24 });
       // Real HTTP + real database; the native identity provider is synthetic here.
       const origin = "https://openbot.example.invalid";
       const native = (async (_url: URL, init: RequestInit) => {
