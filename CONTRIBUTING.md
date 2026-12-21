@@ -31,7 +31,7 @@ the app's screens and the words and roles its tests find them by, the design tok
 package list and lockfile): the server's side changes first, in a way that works with both the old
 and the new, and this repository's change follows.
 
-- **The check.** `server compatibility` is required on every pull request. Within a few minutes of
+- **The check.** `server compatibility` is not required in this fork: it is posted by the server's own CI, which MDE does not have, and the three checks in `.github/required-checks.json` are what merges. Where a server does publish it, the check is required on every pull request. Within a few minutes of
   each push, the server's own checks run against the pull request's merge with `main`, which is what
   merges, and the answer appears as this status on the head. It runs every server check that reads
   what you changed, the API description included: a change that reaches nothing the server reads
