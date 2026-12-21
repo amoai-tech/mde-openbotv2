@@ -113,7 +113,9 @@ export function ShareText({
         <button
           aria-expanded={false}
           className="font-medium text-muted-foreground text-xs hover:text-foreground"
-          onClick={() => setShown(true)}
+          onClick={() => {
+            setShown(true);
+          }}
           type="button"
         >
           Show the instructions
