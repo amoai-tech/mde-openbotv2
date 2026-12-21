@@ -1,0 +1,20 @@
+supabase/activation.md
+  h_d6ab5cbf015cfa 12-18
+supabase/probes/profile_resolver_acl.sql
+  h_d6ab5cbf015cfa 3-16
+supabase/probes/rental_catalog.sql
+  h_d6ab5cbf015cfa 88-91
+supabase/probes/run_neighborhoods_local.sh
+  h_d6ab5cbf015cfa 62-72
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "8731b75e127e28c91603a808e0e7278d4f89356a",
+  "prompts": {},
+  "humans": {
+    "h_d6ab5cbf015cfa": {
+      "author": "amo-tech-ai <it@socialmediaville.ca>"
+    }
+  }
+}
