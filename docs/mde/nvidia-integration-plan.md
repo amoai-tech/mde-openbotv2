@@ -45,6 +45,11 @@ Direct inference example, run inside an authorized 1Password-injected environmen
 ```bash
 python3 - <<'PY'
 import json, os, urllib.request
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+opener = urllib.request.build_opener(NoRedirect())
 req = urllib.request.Request(
     "https://integrate.api.nvidia.com/v1/chat/completions",
     data=json.dumps({"model":"nvidia/nemotron-3.5-lightning-30b-a3b",
@@ -52,7 +57,7 @@ req = urllib.request.Request(
                      "max_tokens":256}).encode(),
     headers={"Authorization":"Bearer "+os.environ["NVIDIA_API_KEY"],
              "Content-Type":"application/json"})
-with urllib.request.urlopen(req, timeout=60) as response:
+with opener.open(req, timeout=60) as response:
     result = json.load(response)
     assert result["choices"][0]["message"]["content"].strip()
     print("HTTP", response.status, "model", result.get("model"))
