@@ -3,6 +3,8 @@
 Status: prelaunch development; proposed execution guide, not runtime acceptance.
 Owner: [SAN-1827](https://linear.app/amo100/issue/SAN-1827). Linear remains authoritative; existing feature issues own delivery. Work in the V2 repository checkout; inspect existing worktrees first. Inspect existing worktrees and changes before implementation. Preserve old Open-mde, MDE and Fintech deployments.
 
+The current detailed execution sequence is [Phase 1](phase-1.md); the [master roadmap](roadmap.md) defines later phases. The earlier delivery table below is reference scope, not a competing sequence.
+
 ## 1. Goal and architecture
 
 Deliver one branded workspace, one Ask MDE assistant and ten planned shared customer skills, with only implemented skills enabled. Start with real rental search, then viewing and broker response. Reuse native OpenBot v1.2.25, managed Mastra, existing Supabase business data, CopilotKit Intelligence (unique V2 deployment ID), Google Maps and Stripe. Verify actual pins in manifests and lockfiles; no second runtime, database rebuild or wholesale legacy UI copy.
