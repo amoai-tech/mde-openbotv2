@@ -3,8 +3,8 @@
   "private": true,
   "type": "module",
   "dependencies": {
-    "@ai-sdk/anthropic": "4.0.96",
-    "@ai-sdk/openai": "4.0.108",
+    "@ai-sdk/anthropic": "*",
+    "@ai-sdk/openai": "*",
     "@mastra/core": "*",
     "mastra": "*"
   },
