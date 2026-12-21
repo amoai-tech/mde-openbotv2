@@ -85,3 +85,24 @@ test("missing jq leaves Bash unchanged", () => {
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test("jq output generation failure blocks the hook", () => {
+  const dir = mkdtempSync(join(tmpdir(), "claude-broken-jq-"));
+  try {
+    writeFileSync(
+      join(dir, "jq"),
+      '#!/bin/bash\nif [[ "$1" == "-er" ]]; then echo "bun test"; else exit 1; fi\n',
+      { mode: 0o700 },
+    );
+    const result = spawnSync("bash", [hook], {
+      input: '{"tool_input":{"command":"bun test"}}',
+      encoding: "utf8",
+      env: { ...process.env, PATH: `${dir}:${process.env.PATH}` },
+    });
+    expect(result.status).toBe(2);
+    expect(result.stdout).toBe("");
+    expect(result.stderr).toContain("Cannot generate Bash hook output");
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
