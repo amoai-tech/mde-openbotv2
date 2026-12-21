@@ -96,13 +96,14 @@ while :; do
     CLOSED) fail "The release PR was closed without merging: https://github.com/$repo/pull/$pr" ;;
   esac
   # Exit status 8 is "checks still pending", which is an answer here, not a failure.
-  checks="$("${gh[@]}" pr checks "$pr" -R "$repo" --json name,bucket --jq '([.[] | select(.name == "release freeze" and .bucket == "pass")] | length | tostring) + " " + ([.[].bucket] | unique | join(","))' || true)"
+  check_status=0
+  checks="$("${gh[@]}" pr checks "$pr" -R "$repo" --json name,bucket --jq '([.[] | select(.name == "release freeze" and .bucket == "pass")] | length | tostring) + " " + ([.[].bucket] | unique | join(","))')" || check_status=$?
   freeze="${checks%% *}"
   buckets="${checks#* }"
   case ",$buckets," in
     *,fail,* | *,cancel,*) fail "A check on the release PR failed: https://github.com/$repo/pull/$pr/checks" ;;
   esac
-  if [ "$freeze" != 0 ] && [[ ",$buckets," != *,pending,* ]]; then
+  if [ "$check_status" = 0 ] && [[ "$freeze" =~ ^[1-9][0-9]*$ ]] && [[ "$buckets" =~ ^(pass|skipping)(,(pass|skipping))*$ ]]; then
     green=$((green + 1))
   else
     green=0

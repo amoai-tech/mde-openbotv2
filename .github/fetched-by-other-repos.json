@@ -29,7 +29,12 @@
         "bun scripts/main-is-green.ts check <pull request>",
         "bun scripts/main-is-green.ts sweep"
       ],
-      "files": ["scripts/main-is-green.ts", "scripts/gh.ts", "scripts/gh.sh"]
+      "files": [
+        "scripts/main-is-green.ts",
+        "scripts/run-order.ts",
+        "scripts/gh.ts",
+        "scripts/gh.sh"
+      ]
     },
     {
       "name": "stop-run",

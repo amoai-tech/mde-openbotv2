@@ -508,8 +508,8 @@ async function main() {
       (run) =>
         onMain(run) &&
         run.workflow_id === red.workflow_id &&
-        run.created_at > green.created_at &&
-        run.created_at < red.created_at &&
+        isNewer(run, green) &&
+        isNewer(red, run) &&
         run.status === "completed" &&
         run.conclusion === "failure",
     );
