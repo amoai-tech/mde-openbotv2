@@ -47,6 +47,12 @@ describe("decide, on CI's real runs on main", () => {
   test("a red run that a newer push run passed after is left alone: main is green again", () => {
     expect(decide({ ...FLAKE, run_attempt: 2 }, runs).action).toBe("ignore");
   });
+  test("a newer successful run in the same second prevents an obsolete revert", () => {
+    const red = { ...RED, run_attempt: 2 };
+    const green = { ...red, id: red.id + 1, conclusion: "success" };
+    expect(decide(red, [green, red]).action).toBe("ignore");
+    expect(decide(red, [{ ...green, id: red.id - 1 }, red]).action).toBe("act");
+  });
   test("cancelled, superseded and passing runs, and runs off main, are left alone", () => {
     expect(decide({ ...RED, conclusion: "cancelled" }, runs).action).toBe(
       "ignore",
