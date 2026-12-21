@@ -71,6 +71,7 @@ jobs:
           persist-credentials: false
           sparse-checkout: |
             scripts/main-red-revert.ts
+            scripts/run-order.ts
             scripts/timed-out.ts
             scripts/gh.ts
             scripts/gh.sh
