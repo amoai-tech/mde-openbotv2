@@ -1,0 +1,30 @@
+examples/mde/data/Caddyfile
+  h_d6ab5cbf015cfa 1-47
+examples/mde/data/Ingress.Dockerfile
+  h_d6ab5cbf015cfa 1-8
+examples/mde/data/identity.ts
+  h_d6ab5cbf015cfa 1-137
+examples/mde/data/ingress-entrypoint.sh
+  h_d6ab5cbf015cfa 1-30
+examples/mde/data/profile-http.ts
+  h_d6ab5cbf015cfa 1-171
+examples/mde/data/profile-limits.ts
+  h_d6ab5cbf015cfa 1-59
+examples/mde/data/provision.ts
+  h_d6ab5cbf015cfa 1-164
+examples/mde/data/server.ts
+  h_d6ab5cbf015cfa 1-135
+tests/mde-profile-postgres.integration.test.ts
+  h_d6ab5cbf015cfa 1-659
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "716bf8d6e0b3ee1b3e06b6d1d976b9c49fa269d4",
+  "prompts": {},
+  "humans": {
+    "h_d6ab5cbf015cfa": {
+      "author": "amo-tech-ai <it@socialmediaville.ca>"
+    }
+  }
+}
