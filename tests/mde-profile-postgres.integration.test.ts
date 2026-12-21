@@ -125,6 +125,20 @@ test.skipIf(!url)(
         await admin`drop schema qa_extra cascade`;
       }
       await checkProfileReadiness(first);
+      // Hosted monitoring views have PUBLIC SELECT but no schema USAGE.
+      await admin`create schema if not exists extensions`;
+      await admin`create extension pg_stat_statements with schema extensions`;
+      try {
+        await checkProfileReadiness(first);
+        await admin`grant usage on schema extensions to mde_profile_runtime`;
+        await expect(checkProfileReadiness(first)).rejects.toThrow(
+          "Dedicated identity database login required",
+        );
+      } finally {
+        await admin`revoke usage on schema extensions from mde_profile_runtime`;
+        await admin`drop extension pg_stat_statements`;
+      }
+      await checkProfileReadiness(first);
       // Metadata drift must deny both readiness and writes even with unchanged EXECUTE.
       const metadataDrift = [
         {

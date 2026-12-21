@@ -74,7 +74,17 @@ async function assertProfilePermissions(tx: SQL): Promise<void> {
       select exists (
         select 1 from checked_roles r cross join pg_class c
         join pg_namespace n on n.oid = c.relnamespace
-        where n.nspname not in ('pg_catalog','information_schema') and n.nspname !~ '^pg_' and (
+        where n.nspname not in ('pg_catalog','information_schema') and n.nspname !~ '^pg_' and not (
+          n.nspname = 'extensions' and c.relkind = 'v'
+          and c.relname in ('pg_stat_statements','pg_stat_statements_info')
+          and not has_schema_privilege(r.id,n.oid,'USAGE')
+          and not has_any_column_privilege(r.id,c.oid,'INSERT,UPDATE,REFERENCES')
+          and not has_table_privilege(r.id,c.oid,'DELETE,TRUNCATE,TRIGGER,MAINTAIN,SELECT WITH GRANT OPTION')
+          and exists (select 1 from pg_depend d join pg_extension e on e.oid=d.refobjid
+            where d.classid='pg_class'::regclass and d.objid=c.oid
+              and d.refclassid='pg_extension'::regclass and d.deptype='e'
+              and e.extname='pg_stat_statements')
+        ) and (
           (c.relkind in ('r','p','v','m','f') and (
             has_any_column_privilege(r.id,c.oid,'SELECT,INSERT,UPDATE,REFERENCES')
             or has_table_privilege(r.id,c.oid,'DELETE,TRUNCATE,TRIGGER,MAINTAIN')
