@@ -71,7 +71,7 @@ Direct inference example, run inside an authorized 1Password-injected environmen
 
 ```bash
 python3 - <<'PY'
-import json, os, urllib.request
+import http.client, json, os, urllib.error, urllib.request
 class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         return None
@@ -84,12 +84,27 @@ req = urllib.request.Request(
                      "max_tokens":256}).encode(),
     headers={"Authorization":"Bearer "+os.environ["NVIDIA_API_KEY"],
              "Content-Type":"application/json"})
-with opener.open(req, timeout=60) as response:
-    result = json.load(response)
-    assert result["choices"][0]["message"]["content"].strip()
-    print("HTTP", response.status, "model", result.get("model"))
+try:
+    with opener.open(req, timeout=60) as response:
+        result = json.load(response)
+        content = result["choices"][0]["message"]["content"]
+        if not isinstance(content, str) or not content.strip():
+            raise ValueError("Empty completion")
+        print("HTTP", response.status, "completion received")
+except urllib.error.HTTPError as exc:
+    status = exc.code
+    exc.close()
+    if 300 <= status < 400:
+        raise SystemExit(f"HTTP {status}: redirect refused; verify endpoint") from None
+    raise SystemExit(f"HTTP {status}: provider request failed") from None
+except (urllib.error.URLError, OSError, http.client.HTTPException):
+    raise SystemExit("Provider connection or response read failed") from None
+except (ValueError, KeyError, IndexError, TypeError):
+    raise SystemExit("Invalid or empty provider completion") from None
 PY
 ```
+
+The probe deliberately refuses redirects and reports only sanitized status or failure categories. See [Python redirect handling](https://docs.python.org/3/library/urllib.request.html#urllib.request.HTTPRedirectHandler). Do not log response bodies, redirect destinations or credentials. Validate with a local HTTP fixture before using a live key.
 
 Repeat with streaming enabled and assert real incremental events and completion. Test tool calling with a deterministic typed tool, validate arguments, return a tool result with matching call ID, and assert the final answer uses that result. Check actual model support for reasoning and structured output; do not assume all optional parameters work. Verify managed endpoint authentication separately from provider authentication; trace redacted status and header presence, never values.
 
