@@ -29,4 +29,8 @@ test("Ask MDE is told to pass the rental tools' renderUi to render_ui unchanged"
   const prompt: string = load("agents").agents[0].system_prompt;
   expect(prompt).toContain("renderUi field exactly as it is");
   expect(prompt).toContain("render_ui alone in its own step");
+  // When a draw is refused or unavailable, the answer is still the grounded facts in text.
+  expect(prompt).toContain(
+    "If render_ui is unavailable or rejected, give a concise source-backed text answer",
+  );
 });

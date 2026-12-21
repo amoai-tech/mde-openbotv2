@@ -70,6 +70,6 @@ Pinned README/configuration and framework/research documents reviewed; release n
 | Channels | 4 | Supported channel, identity, opt-out and retry |
 | Computers | 5 | Per-user isolation before enabling |
 
-See [examples adaptation](examples-adaptation.md) and [roadmap](roadmap.md). Verify licensing, actual pinned configuration and runtime support for every enabled capability.
+Rental cards: [how Ask MDE draws them](rental-cards.md). See [examples adaptation](examples-adaptation.md) and [roadmap](roadmap.md). Verify licensing, actual pinned configuration and runtime support for every enabled capability.
 
 See [official feature and release review](official-feature-review.md) for native capability reuse, release candidates and phase-specific acceptance. The pinned baseline remains unchanged.

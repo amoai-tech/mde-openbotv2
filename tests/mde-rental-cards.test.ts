@@ -1,12 +1,19 @@
 import { describe, expect, test } from "bun:test";
 import { GenerativeUIMiddleware } from "@copilotkit/runtime/v2";
-import { Observable } from "rxjs";
 import {
   type CardListing,
   type RenderUi,
   rentalRenderUi,
 } from "../agent-mastra/src/mastra/rental-cards";
 import catalog from "./fixtures/mde-ui-catalog.json";
+
+// rxjs is the runtime's own dependency, so it is resolved from the runtime, as the runtime does.
+const { Observable } = (await import(
+  Bun.resolveSync(
+    "rxjs",
+    Bun.resolveSync("@copilotkit/runtime/v2", import.meta.dir),
+  )
+)) as typeof import("rxjs");
 
 // OpenBot's own catalog for the chat target: Grid, Column and EntityCard, verbatim from a live
 // v1.3.1 request. A catalog change on upgrade shows here first.
