@@ -13,7 +13,7 @@ Use separate feature-sized worktrees under /home/sk/mde-open-wt/. Inspect actual
 | Step | Existing task | Depends on | Implementation and acceptance |
 | --- | --- | --- | --- |
 | 1 | [SAN-1871](https://linear.app/amo100/issue/SAN-1871) | None | Verify NVIDIA_API_KEY via 1Password, model catalogue and real chat completion; no secret output. |
-| 2 | SAN-1871 | 1 | Configure native OpenBot provider using supported settings below; real General Assistant response and streaming, no provider error. |
+| 2 | [SAN-1871](https://linear.app/amo100/issue/SAN-1871) | 1 | Configure native OpenBot provider using supported settings below; real General Assistant response and streaming, no provider error. |
 | 3 | [SAN-1883](https://linear.app/amo100/issue/SAN-1883) | 1 | Verify standalone official managed Mastra template, resolved SDK versions and NVIDIA inference; deterministic tool call and continuation. |
 | 4 | [SAN-1884](https://linear.app/amo100/issue/SAN-1884) | 2,3 | Connect managed Mastra through native configuration; valid token succeeds, absent/wrong token denied; actual OpenBot chat succeeds without 401. |
 | 5 | [SAN-1885](https://linear.app/amo100/issue/SAN-1885) | 4 | Verify AG-UI guidance exactly once per run, tool-result continuation, streaming, Stop/Retry and native renderer. |
@@ -38,7 +38,7 @@ Candidate configuration from previous MDE tests, not an assertion about current 
 | MANAGED_AGENT_AG_UI_URL | Private managed endpoint, only where documented for selected bot |
 | TENANT_PACKAGE_DIR | Existing native tenant configuration |
 
-Compare Mastra's documented NVIDIA model-router provider with the existing OpenAI-compatible provider in agent-mastra/src/mastra/index.ts. Prefer the existing supported compatible path for the first integrated proof; use native NVIDIA routing only if the installed Mastra version supports the exact model and preserves OpenBot's guidance, authentication and model-call policy. Do not install a second SDK or invent a provider identifier. Verify package.json, bun.lock, agent-mastra/package.json, config/mde/agents.yaml (candidate tenant from PR #2), and upstream examples/fintech. Preserve upstream examples. Do not blindly configure PICKED_HARNESS_URL or substitute a Bearer bot key for the managed x-openbot-agent-token contract.
+Compare Mastra's documented NVIDIA model-router provider with the existing OpenAI-compatible provider in agent-mastra/src/mastra/index.ts. Prefer the existing supported compatible path for the first integrated proof; use native NVIDIA routing only if the installed Mastra version supports the exact model and preserves OpenBot's guidance, authentication and model-call policy. Do not install a second SDK or invent a provider identifier. Verify package.json, bun.lock, agent-mastra/package.json, config/mde/agents.yaml (tracked on main after PR #16), and upstream examples/fintech. Preserve upstream examples. Do not blindly configure PICKED_HARNESS_URL or substitute a Bearer bot key for the managed x-openbot-agent-token contract.
 
 Direct inference example, run inside an authorized 1Password-injected environment with shell tracing off; never print credentials:
 
@@ -65,7 +65,7 @@ Repeat with streaming enabled and assert real incremental events and completion.
 
 Read official deployment docs and existing Railway plan. Verify exact source/image, resolved versions, health, private endpoint and operational volume. Preserve existing storage and credentials. Run focused repository tests, lint/typecheck, frozen install and Docker build using commands verified in package scripts; use `git diff --check` and `bun install --frozen-lockfile` in the approved implementation worktree. Record exact commands, exit codes and expected assertions. Run required CI once after focused checks; deploy only with owner approval. Test live browser at desktop and 390px, including refresh, Stop/Retry and approved restart. No production changes.
 
-## 3. Advanced features (P1/P2, after core)
+## 3. Core safety and advanced features (P0–P2)
 
 | Feature | Priority | Implementation and proof | MDE example |
 | --- | --- | --- | --- |
@@ -81,7 +81,7 @@ Read official deployment docs and existing Railway plan. Verify exact source/ima
 | Embeddings/reranking | P2 | SAN-1893 / SAN-1814; verify separate NVIDIA model, vector dimensions and ranking quality; structured fallback | Semantic apartment search |
 | Security/isolation | P0 core, P1 hardening | Server-side roles, RLS, separate sessions and negative tests | No cross-user saved places |
 
-All advanced capabilities are candidates until verified against the exact model and runtime. No business approval gates during development; security and truthful records remain mandatory.
+Cancellation/recovery and security/isolation are mandatory core acceptance checks; their additional hardening follows core. All advanced capabilities are candidates until verified against the exact model and runtime. No business approval gates during development; security and truthful records remain mandatory.
 
 ## 4. Architecture
 

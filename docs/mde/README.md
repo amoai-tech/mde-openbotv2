@@ -37,6 +37,7 @@ These docs distinguish current V2 state from the proposed Phase 1–5 roadmap. H
 
 | Document | State |
 | --- | --- |
+| nvidia-integration-plan.md | Proposed; documentation only |
 | plan.md, railway-deployment-plan.md | Proposed; no runtime acceptance claimed |
 | agent-rules.md, file-structure.md, architecture.md, acceptance.md | Foundation (this change) |
 | decisions/0001-identity.md | **Open**: owner decision needed under [SAN-1719](https://linear.app/amo100/issue/SAN-1719) |
