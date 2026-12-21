@@ -1,0 +1,14 @@
+scripts/required-checks-live.test.ts
+  h_d6ab5cbf015cfa 42,47-53,236-241
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "754f63bafb5e539db7ef7e0cd631c2017366ea47",
+  "prompts": {},
+  "humans": {
+    "h_d6ab5cbf015cfa": {
+      "author": "amo-tech-ai <it@socialmediaville.ca>"
+    }
+  }
+}
