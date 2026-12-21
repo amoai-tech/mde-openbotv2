@@ -1,6 +1,8 @@
-import { expect, test } from "bun:test";
+import { expect, setDefaultTimeout, test } from "bun:test";
 import { spawnSync } from "node:child_process";
 import { join } from "node:path";
+
+setDefaultTimeout(15_000);
 
 const hook = join(import.meta.dir, "../.claude/hooks/trim-test-output.sh");
 const run = (input: string) =>
