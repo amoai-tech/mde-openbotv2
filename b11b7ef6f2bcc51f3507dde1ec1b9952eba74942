@@ -1,0 +1,83 @@
+.github/database-guard
+  s_0a6a2d89cf12bd::t_c56a295d09863a 1-2
+.github/workflows/publish-release.yml
+  s_0a6a2d89cf12bd::t_bb36427f7b7cb2 4-5,7-10,106-112,147-153,157,992-994,1139-1141
+.github/workflows/release-freeze-check.yml
+  s_0a6a2d89cf12bd::t_9dd3c16de52ad9 3-6,12-14,52-54
+.github/workflows/release-freeze.yml
+  s_0a6a2d89cf12bd::t_db4b2e70ef9735 3-5,7-13,18,21-23,29,46,82
+.github/workflows/release.yml
+  s_0a6a2d89cf12bd::t_23ab3d38bc529c 14-17,25,67,77-78,85-86,89-90,92,110-123,185-188,190-196,198,202-203,237,298-300,302-305,312,315,339-341,350-393,424-425
+.openbot-upstream.json
+  s_0a6a2d89cf12bd::t_cb82788222ba2a 3
+agent-langgraph-ts/Dockerfile
+  s_0a6a2d89cf12bd::t_779fb8d01af7ed 3
+backend-images.env
+  s_0a6a2d89cf12bd::t_1d30603b0a8d8a 20
+desktop/intelligence-cli.json
+  s_0a6a2d89cf12bd::t_8475dd52200ecb 4,6-8
+desktop/scripts/cli-bundle.test.ts
+  s_0a6a2d89cf12bd::t_20518bb264630a 140-150,155,164-166
+desktop/src-tauri/Cargo.lock
+  s_0a6a2d89cf12bd::t_278a3283bd663a 3186
+desktop/src-tauri/Cargo.toml
+  s_0a6a2d89cf12bd::t_5074cb95857cd7 3
+docs/approvals.md
+  s_0a6a2d89cf12bd::t_c680437fe9dd43 17-18,163-164,258-270,288-291
+docs/deployment.md
+  s_0a6a2d89cf12bd::t_02e08e0b983909 308
+docs/managed-upgrades.md
+  s_0a6a2d89cf12bd::t_e1f7e34ba381b9 15-19,39-40,138
+docs/proactivity.md
+  s_0a6a2d89cf12bd::t_223b5b1074927b 292-295
+docs/releasing.md
+  s_0a6a2d89cf12bd::t_46fdca8f2143c7 6-9,30-42,52-61,86-121,485,563,565-567,695-699,773-774,780-782,1240-1243,1247-1252,1307-1309
+package.json
+  s_0a6a2d89cf12bd::t_8d27855f73b3f6 3
+release-policy.json
+  s_0a6a2d89cf12bd::t_b6aa60096493fd 3,9-45,51-99
+scripts/bot-prs.test.ts
+  s_0a6a2d89cf12bd::t_54c838a4c70b2e 40-48,244-246
+scripts/github-requests.test.ts
+  s_0a6a2d89cf12bd::t_1cdfacd0f2cdbe 14-15,96-100,103,105-109,111-114
+scripts/release-classify.test.ts
+  s_0a6a2d89cf12bd::t_8b5174787ba6cc 38-43,188-191,193-197,203,251-253,257-262,286,292,299
+scripts/release-classify.ts
+  s_0a6a2d89cf12bd::t_b176ee0c196798 86-91,93-99,102
+scripts/release-cut.sh
+  s_0a6a2d89cf12bd::t_d8970f266ffb1d 3-4,6-16,18-19,21,24,26,30,34-38,48-53,56-60,65,72,76-82,87,89-90,99-105,111-114,116,118
+scripts/release-cut.test.ts
+  s_0a6a2d89cf12bd::t_144d0a8646b1d2 2-3,7-13,35-36,38-39,49,51,54,56,68-71,74-75,80-88,90,96-102,117-125,130,154-155,157-159,170-179,181,185-186,188-207,211,221
+scripts/release-freeze.test.ts
+  s_0a6a2d89cf12bd::t_94ae69a466eeb3 2-3,5-8,10-15,267-268,458-463,465-480,484,486-491,493,495-499,503,505-507,509,514-517,519,546-551,558-559,713,716-718,728-729,734,742,751-752,802,834-835,858,865-871,880,884,886-891
+scripts/release-freeze.ts
+  s_0a6a2d89cf12bd::t_9104cf67fc800c 3-6,8-10,12-14,388-393,398,400,493,508-511,518-520,523,525,527-533,535,537,539,542,544,548,552
+scripts/release-make-latest.sh
+  s_0a6a2d89cf12bd::t_10d72144c24a06 191-193,195
+scripts/release-never-main.test.ts
+  s_0a6a2d89cf12bd::t_d2eb9f09c8b2d9 1-148
+scripts/release-prepare.test.ts
+  s_0a6a2d89cf12bd::t_310542cc3070e0 121-122,415
+scripts/release-prepare.ts
+  s_0a6a2d89cf12bd::t_12b8e5ae769c87 252-254
+scripts/release-refs.test.ts
+  s_0a6a2d89cf12bd::t_34319433e8f452 320-322,365-366,458-482
+scripts/release-refs.ts
+  s_0a6a2d89cf12bd::t_a59f5f538217b7 40,42-45,101,109-110,115-129
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "b11b7ef6f2bcc51f3507dde1ec1b9952eba74942",
+  "prompts": {},
+  "sessions": {
+    "s_0a6a2d89cf12bd": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0f0a3527-9ef8-49ba-be3f-7f02a8b5c387",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "amo-tech-ai <it@socialmediaville.ca>"
+    }
+  }
+}
