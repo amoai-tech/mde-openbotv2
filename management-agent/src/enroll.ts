@@ -169,7 +169,9 @@ export function checkCredentials(cert: string, key: string): string {
     throw new EnrollmentRefused("the certificate is not an install's");
   let ours: Buffer;
   try {
-    ours = createPublicKey(createPrivateKey(key)).export({
+    // Reject public-only PEMs before deriving the public half.
+    createPrivateKey(key);
+    ours = createPublicKey(key).export({
       type: "spki",
       format: "der",
     });

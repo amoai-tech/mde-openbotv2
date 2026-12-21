@@ -80,7 +80,7 @@ export function newest<T extends Ordered>(runs: readonly T[]): T | undefined {
 }
 
 /** `.github/workflows/ci.yml@refs/heads/main` -> `.github/workflows/ci.yml`. */
-const pathOf = (run: OrderedRun) => (run.path ?? "").split("@")[0];
+const pathOf = (run: OrderedRun) => (run.path ?? "").split("@")[0] ?? "";
 
 /** Whether two runs are of one workflow: by its id when both carry it, else its file, else its name. */
 export function sameWorkflow(a: OrderedRun, b: OrderedRun): boolean {

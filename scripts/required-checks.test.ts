@@ -106,6 +106,14 @@ describe("a required status posted from outside this repository", () => {
   });
 });
 
+test("main's required-checks audit reads the configured repository ruleset", () => {
+  const audit = workflow("ci.yml").jobs.budget?.steps?.find(
+    (step) =>
+      (step as { run?: string }).run === "bun scripts/required-checks.ts check",
+  ) as { env?: { RULESET_ID?: string } } | undefined;
+  expect(audit?.env?.RULESET_ID).toBe(`\${{ vars.RULESET_ID }}`);
+});
+
 describe("every required check runs on every pull request", () => {
   for (const check of REQUIRED)
     test(`"${check.context}" (${check.workflow}: ${check.job})`, () => {

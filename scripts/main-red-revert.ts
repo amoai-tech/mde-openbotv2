@@ -31,7 +31,7 @@
  */
 import { appendFileSync, existsSync, readFileSync } from "node:fs";
 import { GH } from "./gh";
-import { isNewer, newerFirst } from "./run-order";
+import { byNewest, isNewer, newest } from "./run-order";
 import {
   type Annotation,
   type ListedJob,
@@ -123,15 +123,15 @@ export function decide(run: Run, mainRuns: Run[]): Decision {
 
 /** The last push run on main of the workflow that passed, before the red one. */
 export function greenBase(red: Run, mainRuns: Run[]): Run | undefined {
-  return mainRuns
-    .filter(
+  return newest(
+    mainRuns.filter(
       (run) =>
         onMain(run) &&
         run.workflow_id === red.workflow_id &&
         isNewer(red, run) &&
         run.conclusion === "success",
-    )
-    .sort(newerFirst)[0];
+    ),
+  );
 }
 
 export type Culprit =
@@ -222,9 +222,11 @@ export function timedOutBetween(
     annotations: (checkRun: string) => Annotation[];
   },
 ): Set<number> {
-  const runs = mainRuns
-    .filter((run) => onMain(run) && run.workflow_id === red.workflow_id)
-    .sort(newerFirst);
+  const runs = byNewest(
+    mainRuns.filter(
+      (run) => onMain(run) && run.workflow_id === red.workflow_id,
+    ),
+  );
   const between = runs
     .filter(
       (run) =>
@@ -632,7 +634,19 @@ async function main() {
           "user.email",
           "41898282+github-actions[bot]@users.noreply.github.com",
         ]);
-        git(["fetch", "--quiet", "--depth=100", "origin", "main"]);
+        // Through scripts/retry.sh: one stalled connection to github.com must not cost the revert.
+        const fetched = run([
+          "bash",
+          `${import.meta.dir}/retry.sh`,
+          "git",
+          "fetch",
+          "--quiet",
+          "--depth=100",
+          "origin",
+          "main",
+        ]);
+        if (!fetched.ok)
+          throw new Error(`Could not fetch origin/main: ${fetched.out}`);
         git(["checkout", "--quiet", "-B", branch, "origin/main"]);
         git([
           "revert",

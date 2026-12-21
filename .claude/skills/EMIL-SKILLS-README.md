@@ -5,7 +5,7 @@ These skills come from [emilkowalski/skills](https://github.com/emilkowalski/ski
 
 break-ui.
 
-Only `break-ui` is kept. The animation, motion, gesture, Swift, Expo, native-mobile and prototyping skills from the same
+Only `break-ui` is kept. It is manually vendored and explicitly allowlisted in `scripts/skills.test.ts` rather than installed through the skill lockfile. The animation, motion, gesture, Swift, Expo, native-mobile, prototyping and UI-library selection skills from the same
 source were removed because OpenBot does not use them. It is copied as it is, apart from one edit: its pointers to the removed
 sibling skills were reworded. Where one disagrees with OpenBot's own rules
 ([docs/design-system.md](../../docs/design-system.md), [docs/app-guidelines.md](../../docs/app-guidelines.md),
