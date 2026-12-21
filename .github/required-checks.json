@@ -17,12 +17,6 @@
       "workflow": "release-note.yml",
       "job": "release-note",
       "stops": false
-    },
-    {
-      "context": "server compatibility",
-      "posted": "By the server's own CI, within minutes of each push: its tests, run against the pull request merged onto main (CONTRIBUTING.md, \"Changes the server must serve\").",
-      "ruleset": "server compatibility",
-      "stops": false
     }
   ]
 }
