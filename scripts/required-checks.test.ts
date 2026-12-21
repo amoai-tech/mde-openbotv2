@@ -93,12 +93,12 @@ describe("a required status posted from outside this repository", () => {
   });
 });
 
-test("main's required-checks audit reads the MDE V2 ruleset, not upstream's", () => {
+test("main's required-checks audit reads the configured repository ruleset", () => {
   const audit = workflow("ci.yml").jobs.budget?.steps?.find(
     (step) =>
       (step as { run?: string }).run === "bun scripts/required-checks.ts check",
   ) as { env?: { RULESET_ID?: string } } | undefined;
-  expect(audit?.env?.RULESET_ID).toBe("29977568");
+  expect(audit?.env?.RULESET_ID).toBe(`\${{ vars.RULESET_ID }}`);
 });
 
 describe("every required check runs on every pull request", () => {
@@ -168,4 +168,10 @@ describe("every required check runs on every pull request", () => {
     );
     expect(String(freeze?.if)).toContain("github.event_name == 'pull_request'");
   });
+});
+
+test("main ruleset validation uses the repository's configured ruleset", () => {
+  const ci = readFileSync(join(WORKFLOWS, "ci.yml"), "utf8");
+  expect(ci).toContain(`RULESET_ID: \${{ vars.RULESET_ID }}`);
+  expect(ci).not.toMatch(/RULESET_ID:\s*["']?\d+/);
 });
