@@ -1,0 +1,18 @@
+examples/mde/data/provision.ts
+  h_d6ab5cbf015cfa 77,85,89-90
+examples/mde/data/server.ts
+  h_d6ab5cbf015cfa 12,33-36,42-43
+tests/mde-profile-postgres.integration.test.ts
+  h_d6ab5cbf015cfa 14-49,145-163
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "6bd2dcc52499f64a12215dbee87c79d06f383c4f",
+  "prompts": {},
+  "humans": {
+    "h_d6ab5cbf015cfa": {
+      "author": "amo-tech-ai <it@socialmediaville.ca>"
+    }
+  }
+}
