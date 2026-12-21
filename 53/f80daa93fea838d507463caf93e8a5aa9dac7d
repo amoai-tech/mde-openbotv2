@@ -1,0 +1,21 @@
+scripts/required-checks.test.ts
+  s_0a6a2d89cf12bd::t_209e3865d9f1f1 64-67,69-71,73-88
+CONTRIBUTING.md
+  s_0a6a2d89cf12bd::t_9f8b4503d7fa49 34
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "53f80daa93fea838d507463caf93e8a5aa9dac7d",
+  "prompts": {},
+  "sessions": {
+    "s_0a6a2d89cf12bd": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0f0a3527-9ef8-49ba-be3f-7f02a8b5c387",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "amo-tech-ai <it@socialmediaville.ca>"
+    }
+  }
+}
