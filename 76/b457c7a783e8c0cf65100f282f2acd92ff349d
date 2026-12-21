@@ -1,0 +1,14 @@
+tests/mde-profile-readiness.test.ts
+  h_d6ab5cbf015cfa 1-38
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "76b457c7a783e8c0cf65100f282f2acd92ff349d",
+  "prompts": {},
+  "humans": {
+    "h_d6ab5cbf015cfa": {
+      "author": "amo-tech-ai <it@socialmediaville.ca>"
+    }
+  }
+}
