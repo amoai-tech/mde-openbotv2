@@ -133,9 +133,17 @@ describe("rental row mapping", () => {
 
   test("malformed required titles produce a controlled rental error", () => {
     for (const title of [null, undefined, 42]) {
-      expect(() =>
-        mapRentalRow(rentalRow({ title: title as unknown as string })),
-      ).toThrow(new RentalError("UNAVAILABLE"));
+      const run = () =>
+        mapRentalRow(rentalRow({ title: title as unknown as string }));
+      expect(run).toThrow(RentalError);
+      try {
+        run();
+      } catch (error) {
+        expect(error).toMatchObject({
+          code: "UNAVAILABLE",
+          message: new RentalError("UNAVAILABLE").message,
+        });
+      }
     }
   });
 

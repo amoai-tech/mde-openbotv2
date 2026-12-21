@@ -21,6 +21,7 @@ for _ in $(seq 1 30); do
     ready=true
     break
   fi
+  # exact-wait: polls only this probe’s disposable local PostgreSQL container.
   sleep 1
 done
 test "$ready" = true
@@ -229,6 +230,7 @@ for _ in $(seq 1 20); do
     session_seen=true
     break
   fi
+  # exact-wait: observes this probe’s own local database session before revocation.
   sleep 0.5
 done
 test "$session_seen" = true

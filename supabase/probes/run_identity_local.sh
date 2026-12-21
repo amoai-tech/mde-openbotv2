@@ -17,6 +17,7 @@ for _ in $(seq 1 30); do
     ready=true
     break
   fi
+  # exact-wait: polls only this probe’s disposable local PostgreSQL container.
   sleep 1
 done
 if [[ "$ready" != true ]]; then

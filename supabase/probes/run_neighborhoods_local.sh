@@ -13,6 +13,7 @@ trap 'docker stop "$name" >/dev/null 2>&1 || true' EXIT
 ready=false
 for _ in $(seq 1 30); do
   if docker exec "$name" pg_isready -q -h 127.0.0.1 -U postgres -d mde_neighborhoods_qa; then ready=true; break; fi
+  # exact-wait: polls only this probe’s disposable local PostgreSQL container.
   sleep 1
 done
 test "$ready" = true
