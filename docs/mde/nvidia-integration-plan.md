@@ -8,7 +8,7 @@ Get NVIDIA Nemotron working reliably with native OpenBot and managed Mastra befo
 
 ## 2. Core implementation (P0)
 
-Use separate feature-sized worktrees under /home/sk/mde-open-wt/. Inspect actual code and pinned documentation before changing anything. Keep General Assistant as a control. Use the existing private Mastra service, not another runtime.
+Use separate feature-sized worktrees under an operator-configured writable directory, following the local MDE worktree policy. Inspect actual code and pinned documentation before changing anything. Keep General Assistant as a control. Use the existing private Mastra service, not another runtime.
 
 | Step | Existing task | Depends on | Implementation and acceptance |
 | --- | --- | --- | --- |
