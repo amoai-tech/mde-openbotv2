@@ -1,0 +1,14 @@
+app/src/components/approvals/share-details.tsx
+  h_d6ab5cbf015cfa 116-118
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "ee1ffa418bf5d147892de40e5eb722719ee14aeb",
+  "prompts": {},
+  "humans": {
+    "h_d6ab5cbf015cfa": {
+      "author": "amo-tech-ai <it@socialmediaville.ca>"
+    }
+  }
+}
