@@ -77,6 +77,8 @@ if (a === "pr" && b === "merge") {
 }
 if (a === "pr" && b === "checks") {
   s.checkLooks = (s.checkLooks ?? 0) + 1;
+  if (s.checkLooks <= (s.unavailable ?? 0)) out(undefined, 1);
+  if (s.checkLooks <= (s.unavailable ?? 0) + (s.empty ?? 0)) out([]);
   const done = s.checkLooks > s.checksPending;
   const bucket = done ? "pass" : "pending";
   const value = [
@@ -99,6 +101,8 @@ function cut(
     runConclusion?: string;
     base?: string;
     failing?: string;
+    unavailable?: number;
+    empty?: number;
   },
 ) {
   const dir = mkdtempSync(join(tmpdir(), "release-cut-"));
@@ -115,6 +119,8 @@ function cut(
       runConclusion: state.runConclusion ?? "success",
       checksPending: state.checksPending,
       failing: state.failing,
+      unavailable: state.unavailable,
+      empty: state.empty,
       pr: {
         number: 3600,
         open: false,
@@ -198,6 +204,19 @@ describe("one command cuts a stable release onto its release branch and merges i
     expect(result.status).toBe(1);
     expect(result.out).toContain("nothing is released from main");
     expect(merges(result.calls)).toEqual([]);
+  });
+
+  test("failed or empty check reads never count toward the green streak", () => {
+    const result = cut(["patch"], {
+      checksPending: 0,
+      unavailable: 3,
+      empty: 3,
+    });
+    expect(result.status).toBe(0);
+    expect(merges(result.calls)).toHaveLength(1);
+    expect(
+      result.calls.filter((call) => call.startsWith("pr checks")),
+    ).toHaveLength(9);
   });
 
   test("a failed check stops it, before anything is merged", () => {
