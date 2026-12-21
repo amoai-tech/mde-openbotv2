@@ -1,5 +1,4 @@
 import { describe, expect, test } from "bun:test";
-import { RequestContext } from "@mastra/core/request-context";
 import type { ToolExecutionContext } from "@mastra/core/tools";
 import {
   createMdeViewingToolDefinitions,
@@ -21,6 +20,14 @@ import {
   type ViewingReceiptRow,
   type ViewingRow,
 } from "../examples/mde/rentals/db";
+
+// @mastra/core is installed under agent-mastra, not at the repo root where CI runs this file.
+const { RequestContext } = (await import(
+  Bun.resolveSync(
+    "@mastra/core/request-context",
+    `${import.meta.dir}/../agent-mastra`,
+  )
+)) as typeof import("@mastra/core/request-context");
 
 const LISTING = "dddddddd-dddd-4ddd-8ddd-dddddddddddd";
 const KEY = "rv:ana-friday-2pm";
