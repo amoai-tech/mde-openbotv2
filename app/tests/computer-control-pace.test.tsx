@@ -278,6 +278,46 @@ test("a wheel nobody touches is asked about less and less often, and a change br
   }
 }, 60_000);
 
+test("a computer that cannot be reached is asked about less and less often, and its return brings the pace back", async () => {
+  jest.useFakeTimers();
+  const draw = jest.spyOn(Math, "random").mockReturnValue(0.9999999);
+  try {
+    serve();
+    let reachable = false;
+    const answer = globalThis.fetch;
+    globalThis.fetch = (async (
+      input: RequestInfo | URL,
+      init?: RequestInit,
+    ) => {
+      const path = new URL(String(input), "http://openbot.test").pathname;
+      if (!reachable && CONTROL.test(path)) {
+        reads += 1;
+        return Response.json(
+          { code: "SERVICE_UNAVAILABLE", status: 503 },
+          { status: 503 },
+        );
+      }
+      return answer(input, init);
+    }) as typeof fetch;
+    render(<Probe computerId="unreachable" />);
+
+    // Sixty seconds of 503s: a handful of reads, where it was sixty.
+    expect(await readsIn(60_000)).toBeLessThanOrEqual(12);
+    // At the slowest, one read every ten seconds.
+    expect(await readsIn(20_000)).toBeLessThanOrEqual(2);
+
+    // The computer is back: the next read sees it, and the reads are a second apart again.
+    reachable = true;
+    const before = reads;
+    for (let waited = 0; reads === before && waited < 11_000; waited += 100)
+      await pass(100);
+    expect(reads).toBeGreaterThan(before);
+    expect(await readsIn(5_000)).toBeGreaterThanOrEqual(3);
+  } finally {
+    draw.mockRestore();
+  }
+}, 120_000);
+
 test("anything the person presses brings the pace back", async () => {
   jest.useFakeTimers();
   serve();
