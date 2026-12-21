@@ -24,6 +24,8 @@ describe.each([["where push registers", "push-everywhere.check.ts"]])(
       expect({
         exit: run.exitCode,
         failures: report.match(/\(fail\).*/g) ?? [],
+        // On a failure, the check's own output rides in the diff: a CI log otherwise shows only its names.
+        ...(run.exitCode === 0 ? {} : { report: report.slice(-6000) }),
       }).toEqual({ exit: 0, failures: [] });
       expect(report).toMatch(/ 0 fail/);
     }, 60_000);
