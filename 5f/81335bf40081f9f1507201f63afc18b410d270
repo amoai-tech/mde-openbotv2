@@ -1,0 +1,16 @@
+agent-mastra/bun.lock
+  h_d6ab5cbf015cfa 8-9,38,40,42,44
+agent-mastra/package.json
+  h_d6ab5cbf015cfa 6-7
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "5f81335bf40081f9f1507201f63afc18b410d270",
+  "prompts": {},
+  "humans": {
+    "h_d6ab5cbf015cfa": {
+      "author": "amo-tech-ai <it@socialmediaville.ca>"
+    }
+  }
+}
