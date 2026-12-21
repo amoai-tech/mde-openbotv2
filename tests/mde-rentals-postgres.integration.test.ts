@@ -58,7 +58,7 @@ async function verifyRead(service: RentalTools) {
     await service.getRentalDetails({
       listingId: "99999999-9999-4999-8999-999999999999",
     }),
-  ).toEqual({ found: false, listing: null });
+  ).toEqual({ found: false, listing: null, renderUi: null });
 }
 
 test.skipIf(!url)(

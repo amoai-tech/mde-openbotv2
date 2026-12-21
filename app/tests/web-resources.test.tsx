@@ -156,6 +156,27 @@ describe("a Mermaid diagram's source", () => {
   });
 });
 
+test("an external rental photo is held, but a stored same-origin rental photo is drawn", async () => {
+  const view = render(
+    <BotMarkdown>
+      {
+        "![External apartment](https://image.getvico.com/example.jpg)\n\n![Stored apartment](/api/attachments/rental-photo.jpg)"
+      }
+    </BotMarkdown>,
+  );
+  await waitFor(() => {
+    expect(view.getAllByRole("button", { name: "Show image" })).toHaveLength(1);
+  });
+  expect(
+    view.getByRole("img", { name: "Stored apartment" }).getAttribute("src"),
+  ).toBe("/api/attachments/rental-photo.jpg");
+  expect(
+    [...view.container.querySelectorAll("img")].some((img) =>
+      img.getAttribute("src")?.includes("image.getvico.com"),
+    ),
+  ).toBe(false);
+});
+
 test("a reply's picture from another host is Show image, with no address to load", async () => {
   const view = render(
     <BotMarkdown>
