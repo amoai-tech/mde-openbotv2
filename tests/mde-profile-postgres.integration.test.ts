@@ -11,6 +11,42 @@ import {
 } from "../examples/mde/data/provision";
 import { serveProfile } from "../examples/mde/data/server";
 
+test("private readiness rejects overlapping probes and recovers", async () => {
+  let calls = 0;
+  let release!: () => void;
+  let entered!: () => void;
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  const started = new Promise<void>((resolve) => {
+    entered = resolve;
+  });
+  const server = serveProfile(
+    async () => new Response(null, { status: 404 }),
+    "127.0.0.1",
+    0,
+    async () => {
+      calls++;
+      entered();
+      await gate;
+    },
+  );
+  try {
+    const url = new URL("/ready", server.url);
+    const first = fetch(url);
+    await started;
+    expect((await fetch(url)).status).toBe(503);
+    expect(calls).toBe(1);
+    release();
+    expect((await first).status).toBe(200);
+    expect((await fetch(url)).status).toBe(200);
+    expect(calls).toBe(2);
+  } finally {
+    release();
+    await server.stop(true);
+  }
+});
+
 const url = process.env.MDE_PROFILE_QA_URL;
 
 test.skipIf(!url)(
@@ -106,6 +142,25 @@ test.skipIf(!url)(
       } finally {
         await admin`revoke select (id) on public.profiles from mde_profile_runtime`;
       }
+      // A grant outside the two business schemas must not escape the audit.
+      await admin`create schema qa_extra`;
+      try {
+        await admin`create table qa_extra.records (id integer)`;
+        await admin`grant select on qa_extra.records to mde_profile_runtime`;
+        await expect(checkProfileReadiness(first)).rejects.toThrow(
+          "Dedicated identity database login required",
+        );
+        await admin`revoke select on qa_extra.records from mde_profile_runtime`;
+        await admin`create function qa_extra.read_record() returns integer language sql as 'select 1'`;
+        await admin`grant usage on schema qa_extra to mde_profile_runtime`;
+        await admin`grant execute on function qa_extra.read_record() to mde_profile_runtime`;
+        await expect(checkProfileReadiness(first)).rejects.toThrow(
+          "Dedicated identity database login required",
+        );
+      } finally {
+        await admin`drop schema qa_extra cascade`;
+      }
+      await checkProfileReadiness(first);
       // Metadata drift must deny both readiness and writes even with unchanged EXECUTE.
       const metadataDrift = [
         {

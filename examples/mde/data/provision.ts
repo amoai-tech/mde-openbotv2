@@ -74,7 +74,7 @@ async function assertProfilePermissions(tx: SQL): Promise<void> {
       select exists (
         select 1 from checked_roles r cross join pg_class c
         join pg_namespace n on n.oid = c.relnamespace
-        where n.nspname in ('public','mde_private') and (
+        where n.nspname not in ('pg_catalog','information_schema') and n.nspname !~ '^pg_' and (
           (c.relkind in ('r','p','v','m','f') and (
             has_any_column_privilege(r.id,c.oid,'SELECT,INSERT,UPDATE,REFERENCES')
             or has_table_privilege(r.id,c.oid,'DELETE,TRUNCATE,TRIGGER,MAINTAIN')
@@ -82,11 +82,12 @@ async function assertProfilePermissions(tx: SQL): Promise<void> {
         )
       ) or exists (
         select 1 from checked_roles r cross join pg_namespace n
-        where n.nspname in ('public','mde_private') and has_schema_privilege(r.id,n.oid,'CREATE')
+        where n.nspname not in ('pg_catalog','information_schema') and n.nspname !~ '^pg_' and has_schema_privilege(r.id,n.oid,'CREATE')
       ) or exists (
         select 1 from checked_roles r cross join pg_proc p
         join pg_namespace n on n.oid = p.pronamespace
-        where n.nspname in ('public','mde_private')
+        where n.nspname not in ('pg_catalog','information_schema') and n.nspname !~ '^pg_'
+          and has_schema_privilege(r.id,n.oid,'USAGE')
           and p.oid not in (select oid from expected_rpc) and has_function_privilege(r.id,p.oid,'EXECUTE')
       ) as excessive,
       has_schema_privilege('mde_profile_runtime','mde_private','USAGE')

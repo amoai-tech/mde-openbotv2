@@ -9,6 +9,7 @@ export function serveProfile(
   port: number,
   readiness?: () => Promise<void>,
 ) {
+  let checkingReadiness = false;
   return Bun.serve({
     hostname,
     port,
@@ -29,11 +30,17 @@ export function serveProfile(
         readiness
       ) {
         const headers = { "Cache-Control": "no-store" };
+        if (checkingReadiness) {
+          return new Response("unavailable", { status: 503, headers });
+        }
+        checkingReadiness = true;
         try {
           await readiness();
           return new Response("ok", { headers });
         } catch {
           return new Response("unavailable", { status: 503, headers });
+        } finally {
+          checkingReadiness = false;
         }
       }
       if (new URL(request.url).pathname !== PROFILE_PATH) {
