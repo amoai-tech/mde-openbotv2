@@ -706,7 +706,7 @@ export function createViewingTools<Context>({
         notes: proposal.notes,
         requestKey: proposal.requestKey,
       });
-      // A response rejected after the adapter returns requires checking history, never an automatic retry.
+      // An unknown outcome is resolved by retrying with the same requestKey (the stored receipt comes back); history cannot prove which request was saved.
       const stored = new Date(row.scheduled_at);
       const parsed = RequestViewingOutputSchema.safeParse({
         status: row.status,

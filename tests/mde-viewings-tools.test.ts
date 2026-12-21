@@ -340,7 +340,7 @@ describe("requestViewing: receipt, replay and conflict", () => {
     expect(t.database.viewings).toHaveLength(3);
   });
 
-  test("a lost response is an unknown outcome, readable back and retryable with the same key", async () => {
+  test("a lost response is an unknown outcome that the same key resolves to the stored receipt", async () => {
     const t = setup();
     t.authority.approve("ana", proposal);
     t.database.loseNextResponse = true;
@@ -487,4 +487,24 @@ test("incomplete cursors fail before reserving a database connection", async () 
     ).toBe("INVALID_INPUT");
   }
   expect(reservations).toBe(0);
+});
+
+describe("viewing tool instructions", () => {
+  test("an unknown outcome is resolved by retrying the same key, and history is not proof", () => {
+    const { requestViewingTool, listMyViewingsTool } =
+      createMdeViewingToolDefinitions(
+        {} as never, // descriptions only: nothing is called
+        {} as never,
+      );
+    expect(requestViewingTool.description).toContain(
+      "retry with the same requestKey",
+    );
+    expect(requestViewingTool.description).toContain(
+      "cannot prove that this exact request was saved",
+    );
+    expect(listMyViewingsTool.description).toContain("not proof");
+    expect(requestViewingTool.description).not.toContain(
+      "call listMyViewings or retry",
+    );
+  });
 });

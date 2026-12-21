@@ -192,7 +192,8 @@ export function createMdeViewingToolDefinitions(
       "this exact proposal: the selected listing id from searchRentals, the date and time with its UTC offset, " +
       "and any note. Use one stable requestKey per proposal and reuse it unchanged to retry. " +
       "Success means the viewing was requested and saved, status `requested`; it is never confirmed by the broker. " +
-      "If the outcome is unknown, do not say it failed: call listMyViewings or retry with the same requestKey. " +
+      "If the outcome is unknown, do not say it failed or that it worked: retry with the same requestKey, which returns the stored receipt if it was saved and saves it once if not. " +
+      "listMyViewings cannot prove that this exact request was saved. " +
       "A changed time, listing or note needs a new proposal, a new approval and a new requestKey.",
     inputSchema: RequestViewingInputSchema,
     outputSchema: RequestViewingOutputSchema,
@@ -206,6 +207,7 @@ export function createMdeViewingToolDefinitions(
     description:
       "List the signed-in customer's own viewing requests, newest first, with status and time. " +
       "Pass `nextCursor` back as `cursor` for older ones. `empty: true` on the first page means they have none; an empty later page only means there are no older ones. " +
+      "This is a record of the customer's viewings, not proof that one specific approved request was saved: to resolve an unknown outcome, retry requestViewing with the same requestKey. " +
       "Never list or infer anyone else's viewings.",
     inputSchema: ListMyViewingsInputSchema,
     outputSchema: ListMyViewingsOutputSchema,
