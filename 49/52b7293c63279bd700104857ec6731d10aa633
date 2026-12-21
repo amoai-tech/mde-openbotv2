@@ -1,0 +1,22 @@
+examples/mde/rentals/db.ts
+  s_0a6a2d89cf12bd::t_6228488a516c6e 747-748
+  s_0a6a2d89cf12bd::t_82a1011badae39 756-758,760-766
+tests/mde-viewings-postgres.integration.test.ts
+  s_0a6a2d89cf12bd::t_4454ad0c53526e 440-457,459-470
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "4952b7293c63279bd700104857ec6731d10aa633",
+  "prompts": {},
+  "sessions": {
+    "s_0a6a2d89cf12bd": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0f0a3527-9ef8-49ba-be3f-7f02a8b5c387",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "amo-tech-ai <it@socialmediaville.ca>"
+    }
+  }
+}
