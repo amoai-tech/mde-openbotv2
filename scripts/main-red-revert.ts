@@ -31,6 +31,7 @@
  */
 import { appendFileSync, existsSync, readFileSync } from "node:fs";
 import { GH } from "./gh";
+import { isNewer, newerFirst } from "./run-order";
 import {
   type Annotation,
   type ListedJob,
@@ -101,7 +102,7 @@ export function decide(run: Run, mainRuns: Run[]): Decision {
     (other) =>
       onMain(other) &&
       other.workflow_id === run.workflow_id &&
-      other.created_at > run.created_at &&
+      isNewer(other, run) &&
       other.conclusion === "success",
   );
   if (greenSince)
@@ -127,10 +128,10 @@ export function greenBase(red: Run, mainRuns: Run[]): Run | undefined {
       (run) =>
         onMain(run) &&
         run.workflow_id === red.workflow_id &&
-        run.created_at < red.created_at &&
+        isNewer(red, run) &&
         run.conclusion === "success",
     )
-    .sort((a, b) => b.created_at.localeCompare(a.created_at))[0];
+    .sort(newerFirst)[0];
 }
 
 export type Culprit =
@@ -223,12 +224,12 @@ export function timedOutBetween(
 ): Set<number> {
   const runs = mainRuns
     .filter((run) => onMain(run) && run.workflow_id === red.workflow_id)
-    .sort((a, b) => b.created_at.localeCompare(a.created_at));
+    .sort(newerFirst);
   const between = runs
     .filter(
       (run) =>
-        run.created_at < red.created_at &&
-        (!green || run.created_at > green.created_at) &&
+        isNewer(red, run) &&
+        (!green || isNewer(run, green)) &&
         run.status === "completed" &&
         run.conclusion === "cancelled" &&
         // Replaced while it waited: it never started, so it has no jobs to read.
@@ -505,8 +506,8 @@ async function main() {
       (run) =>
         onMain(run) &&
         run.workflow_id === red.workflow_id &&
-        run.created_at > green.created_at &&
-        run.created_at < red.created_at &&
+        isNewer(run, green) &&
+        isNewer(red, run) &&
         run.status === "completed" &&
         run.conclusion === "failure",
     );
