@@ -61,7 +61,7 @@ class ImportSafety(unittest.TestCase):
                 with self.subTest(code=code, location=location):
                     handler = FakeHTTPS(code, location)
                     with patch.object(stage.urllib.request, "build_opener",
-                                      side_effect=lambda *handlers: build(*handlers, handler)):
+                                      side_effect=lambda *handlers, handler=handler: build(*handlers, handler)):
                         result = stage.request(stage.LEGACY + "/storage/v1/object/test",
                                                "GET", {"Authorization": "Bearer synthetic",
                                                        "apikey": "synthetic"})
