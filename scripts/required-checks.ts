@@ -174,6 +174,8 @@ if (import.meta.main && process.argv[2] === "check") {
     console.log(`::error title=Required checks::${message}`);
     process.exit(1);
   };
+  if (id === "")
+    console.log("::error title=Ruleset configuration::RULESET_ID is missing");
   if (!/^\d+$/.test(id)) fail("RULESET_ID is not set to a ruleset's id.");
   const listed = JSON.parse(readFileSync(join(root, LIST), "utf8")) as Listed;
   const read = <T>(path: string): T => {
@@ -200,7 +202,15 @@ if (import.meta.main && process.argv[2] === "check") {
     }
   }
   const found = problems(listed, main, named);
-  if (found.length) fail(found.join(" "));
+  if (found.length) {
+    // Only a disabled main ruleset is unambiguously repository configuration.
+    // Missing named rulesets and declaration mismatches can originate in code.
+    if (main.enforcement === "disabled" && found.length === 1)
+      console.log(
+        "::error title=Ruleset configuration::Main ruleset is disabled",
+      );
+    fail(found.join(" "));
+  }
   console.log(
     `${LIST} matches ruleset ${id}${names.length ? ` and ${names.map((name) => `"${name}"`).join(", ")}` : ""}: ${listed.checks.map((check) => check.context).join(", ")}.`,
   );
