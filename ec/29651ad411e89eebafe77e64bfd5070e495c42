@@ -1,0 +1,21 @@
+.claude/hooks/trim-test-output.sh
+  s_0a6a2d89cf12bd::t_11edc24f484be0 5,11-12,14
+docs/claude/02-claude-plan.md
+  s_0a6a2d89cf12bd::t_5bf6fd6d6858c2 80
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "ec29651ad411e89eebafe77e64bfd5070e495c42",
+  "prompts": {},
+  "sessions": {
+    "s_0a6a2d89cf12bd": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0f0a3527-9ef8-49ba-be3f-7f02a8b5c387",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "amo-tech-ai <it@socialmediaville.ca>"
+    }
+  }
+}
