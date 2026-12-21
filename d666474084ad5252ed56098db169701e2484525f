@@ -1,0 +1,21 @@
+agent-mastra/src/mastra/index.test.ts
+  s_0a6a2d89cf12bd::t_ff5f91b09dddb4 259
+agent-mastra/src/mastra/index.ts
+  s_0a6a2d89cf12bd::t_907a106123c7e7 163-167
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "d666474084ad5252ed56098db169701e2484525f",
+  "prompts": {},
+  "sessions": {
+    "s_0a6a2d89cf12bd": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0f0a3527-9ef8-49ba-be3f-7f02a8b5c387",
+        "model": "unknown"
+      },
+      "human_author": "amo-tech-ai <it@socialmediaville.ca>"
+    }
+  }
+}
