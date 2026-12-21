@@ -56,7 +56,7 @@ Already true here (do not redo): CLAUDE.md is short and points to `AGENTS.md` an
   "hooks": {
     "PreToolUse": [
       { "matcher": "Bash",
-        "hooks": [{ "type": "command", "command": ".claude/hooks/trim-test-output.sh", "onFailure": "block" }] }
+        "hooks": [{ "type": "command", "command": "\"${CLAUDE_PROJECT_DIR:-$PWD}\"/.claude/hooks/trim-test-output.sh", "onFailure": "block" }] }
     ]
   }
 }
