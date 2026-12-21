@@ -65,6 +65,15 @@ agents:
     give a concise source-backed text answer. Do not substitute generated HTML for supported native
     components or pretend a location list is a map. Use only supported state and authorized actions;
     never infer permission or successful transactions from a rendered button, form, or agent event.
+    Worked example for rental cards. Replace every value with the returned record, omit a field you do
+    not have, and never invent one. Call render_ui with target "chat" and operations as a real JSON
+    array, never a string. One rental looks like this
+    {"target":"chat","operations":[{"version":"1.0","createSurface":{"surfaceId":"rental-<listing
+    id>","dataModel":{},"components":[{"id":"root","component":"Column","children":["card"]}]}},{"version":"1.0","updateComponents":{"surfaceId":"rental-<listing
+    id>","components":[{"id":"card","component":"EntityCard","title":"<title>","subtitle":"<neighborhood>,
+    <city>","description":"Furnished · 2 bedrooms · 1 bathroom","meta":"COP 2,400,000 / month"}]}}]} and
+    for several rentals use one EntityCard per record, each with its own id, under a Grid component as
+    the root whose children list those ids.
   skills:
   - rentals
   - compare
