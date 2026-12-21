@@ -1,6 +1,6 @@
 # MDE — NVIDIA AI integration plan
 
-Status: proposed, documentation only. Owner: [SAN-1870](https://linear.app/amo100/issue/SAN-1870). Architecture baseline: OpenBot v1.2.25 (e0fd8e7); actual deployed and installed versions must be verified before execution. Linear owns live progress.
+Status: proposed, documentation only. Owner: [SAN-1870](https://linear.app/amo100/issue/SAN-1870). Historical architecture baseline: OpenBot v1.2.25 (e0fd8e7); v1.3.1 has since been reported deployed in development. Verify actual deployed image, commit and installed versions before execution. Linear owns live progress.
 
 ## 1. Objective and review
 
@@ -21,6 +21,33 @@ Use separate feature-sized worktrees under an operator-configured writable direc
 | 7 | [SAN-1889](https://linear.app/amo100/issue/SAN-1889), [SAN-1890](https://linear.app/amo100/issue/SAN-1890), [SAN-1891](https://linear.app/amo100/issue/SAN-1891) | 6 | Real Ask MDE rental chat, grounded cards and maps; same operation available to stock connected AG-UI bot via native app tools. |
 | 8 | [SAN-1872](https://linear.app/amo100/issue/SAN-1872), [SAN-1873](https://linear.app/amo100/issue/SAN-1873), [SAN-1892](https://linear.app/amo100/issue/SAN-1892) | 2; identity before private access | Verify two genuine accounts, history, restart persistence and authoritative identity before private data or writes. |
 
+### P0 — User-selectable models in Ask MDE (SAN-1895)
+
+[Linear implementation task](https://linear.app/amo100/issue/SAN-1895). Reuse the native OpenBot picker (All models, Simplified, Auto) visible on [Railway development](https://mde-openbot-development-0423d063.up.railway.app/). Picker visibility is not proof that managed Mastra honors the choice.
+
+1. In parallel with SAN-1871, review [IPI-1557](https://linear.app/amo100/issue/IPI-1557), [IPI-1535](https://linear.app/amo100/issue/IPI-1535), [IPI-1558](https://linear.app/amo100/issue/IPI-1558) and iPix PRs [48](https://github.com/amoai-tech/ipix-open/pull/48), [65](https://github.com/amoai-tech/ipix-open/pull/65), [62](https://github.com/amoai-tech/ipix-open/pull/62). Verify actual diffs and pinned compatibility before reuse; provider access remains unresolved in iPix.
+2. Retrieve authenticated NVIDIA catalog and verify real chat, streaming, tools and structured UI for exact provider IDs. Start with nvidia/nemotron-3.5-super-vl-120b-a12b and nvidia/nemotron-3.5-lightning-30b-a3b as candidates, not certified models. Exclude specialist non-chat models from Ask MDE choices.
+3. After managed authentication (SAN-1884), trace native selection through supported gateway/run context into Mastra and the actual provider request. Prefer configuration and existing native extension points. Explicit valid selection overrides BOT_MODEL for that run; Auto uses configured routing/default. Never mutate shared environment variables per user. Preserve the current default until separately authorized.
+4. Validate selection server-side against supported models, use trusted endpoints and server-only credentials. No silent substitution for explicit selection. Show clear unavailable/error/retry states; preserve Stop and tool continuation. Persist preferences using native facilities and isolate concurrent users. If native support is insufficient, document the gap before minimal compatible extension; follow API/server-first rules and screen-guide requirements.
+5. Coordinate SAN-1885 and rental acceptance SAN-1889–1891: search canonical Supabase records, then render native cards using valid A2UI; do not fabricate maps or block cards for missing coordinates/photos. No business gates during development.
+
+```mermaid
+flowchart LR
+ U[Native model picker] --> G[Validated run selection]
+ G --> M[Existing managed Mastra]
+ M --> N[NVIDIA selected model]
+ M --> T[Existing MDE tools]
+ T --> S[Supabase]
+ M --> C[Native cards and chat]
+```
+
+**Acceptance (implementation, not documentation merge):**
+- [ ] Two supported chat models switch both ways without redeployment; redacted provider request proves exact model.
+- [ ] Auto/default precedence, follow-up and refresh persistence, concurrent two-user isolation.
+- [ ] Invalid/unavailable models rejected clearly; no secret exposure or silent fallback.
+- [ ] Real rental search, cards, tool continuation, streaming, Stop/Retry and desktop/390px browser checks; record latency and rendering validity.
+- [ ] Focused tests and required CI pass; verify exact Railway development revision and health. Production unchanged.
+
 ### Provider configuration
 
 Candidate configuration from previous MDE tests, not an assertion about current Railway settings. Verify against the installed release and native AI provider settings before applying.
@@ -31,7 +58,7 @@ Candidate configuration from previous MDE tests, not an assertion about current 
 | OPENAI_API_KEY | Reference NVIDIA_API_KEY for compatible provider |
 | OPENAI_BASE_URL | https://integrate.api.nvidia.com/v1 |
 | BOT_PROVIDER | openai (compatible path) |
-| BOT_MODEL | nvidia/nemotron-3.5-lightning-30b-a3b |
+| BOT_MODEL | Server default only; Lightning is a historical candidate, not a restriction on explicit supported user selection |
 | ROUTER_MODEL | Same model initially, if supported |
 | COPILOTKIT_OPENAI_API | chat, if supported by pinned OpenBot |
 | MANAGED_AGENT_TOKEN | Shared server-side managed-agent credential |
@@ -121,7 +148,7 @@ sequenceDiagram
 flowchart TD
  A[Run fails] --> B{Failure category}
  B -->|401 or 403| C[Check provider or managed auth boundary]
- B -->|429 or timeout| D[Bounded retry or supported fallback]
+ B -->|429 or timeout| D[Bounded retry or Auto-only supported fallback]
  B -->|Invalid tool result| E[Validate schema and call ID]
  B -->|Cancelled| F[Abort run and preserve history]
  C --> G[Retest failing boundary]
