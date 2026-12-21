@@ -1,0 +1,14 @@
+docs/mde/nvidia-integration-plan.md
+  h_d6ab5cbf015cfa 11
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "f39640b2376e0ae7d67e7f7ecd53e8f394663abb",
+  "prompts": {},
+  "humans": {
+    "h_d6ab5cbf015cfa": {
+      "author": "amo-tech-ai <it@socialmediaville.ca>"
+    }
+  }
+}
