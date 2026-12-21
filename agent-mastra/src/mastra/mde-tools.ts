@@ -35,12 +35,9 @@ export function createRentalDatabaseAccess(
       await Promise.race([
         completion,
         new Promise<never>((_, reject) => {
-          timer = setTimeout(
-            () => {
-              reject(new RentalError("UNAVAILABLE"));
-            },
-            closeWaitMs,
-          );
+          timer = setTimeout(() => {
+            reject(new RentalError("UNAVAILABLE"));
+          }, closeWaitMs);
         }),
       ]);
     } finally {
