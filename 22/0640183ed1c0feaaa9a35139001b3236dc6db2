@@ -1,0 +1,14 @@
+agent-mastra/src/mastra/mde-tools.ts
+  h_d6ab5cbf015cfa 39-41
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "220640183ed1c0feaaa9a35139001b3236dc6db2",
+  "prompts": {},
+  "humans": {
+    "h_d6ab5cbf015cfa": {
+      "author": "amo-tech-ai <it@socialmediaville.ca>"
+    }
+  }
+}
