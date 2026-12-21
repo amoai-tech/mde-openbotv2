@@ -11,6 +11,7 @@ These docs distinguish current V2 state from the proposed Phase 1–5 roadmap. H
 | Document | Purpose |
 |---|---|
 | [Roadmap](roadmap.md) | Phase dependencies and source mapping |
+| [Mastra implementation plan](mastra-plan.md) | Core, MVP, advanced agents, tools and workflows |
 | [Phase 1](phase-1.md) | Core foundation |
 | [Phase 2](phase-2.md) | Customer MVP |
 | [Phase 3](phase-3.md) | Business MVP |
