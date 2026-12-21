@@ -1,0 +1,20 @@
+.claude/hooks/trim-test-output.sh
+  h_d6ab5cbf015cfa 2,15-23
+docs/claude/01-claude-features.md
+  h_d6ab5cbf015cfa 275,576
+docs/claude/02-claude-plan.md
+  h_d6ab5cbf015cfa 3,41-42,45,65,91
+tests/claude-hook.test.ts
+  h_d6ab5cbf015cfa 3-4,27-86
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "e86b3f62e918ed2825ec4200366c10f0192b8fb0",
+  "prompts": {},
+  "humans": {
+    "h_d6ab5cbf015cfa": {
+      "author": "amo-tech-ai <it@socialmediaville.ca>"
+    }
+  }
+}
