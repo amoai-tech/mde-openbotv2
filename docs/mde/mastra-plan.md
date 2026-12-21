@@ -266,3 +266,26 @@ Run rental-specific tests and disposable DB probes from the branch containing th
 3. Complete viewing transaction and native UI acceptance; then reuse the same contract for events, restaurants, venues and trips.
 4. Add role dashboards and payments; only then evaluate advanced capabilities.
 5. Update the existing implementation matrix and feature docs with actual paths and evidence as each slice lands. No runtime completion is claimed by this document.
+
+## 9. Execution checkpoint — 2026-12-21
+
+- PR #7 and #30 release-note reruns passed after adding the documentation-only changelog. PR #7 remains behind main; reconcile the shared README without overwriting either plan.
+- PR #16 revision 03fc6e602: model-lock and rental tool tests 28 passed, 0 failed, 156 assertions. Strict Mastra typecheck output contains no compiler diagnostics. Native compatibility CI passed; live NVIDIA execution is not yet proven. Review the temporary provider type assertion in agent-mastra/src/mastra/index.ts against installed SDK types.
+- PR #16 Codacy reports 44 findings; classify against actual code and PostgreSQL execution. Chromium shard 4 and aggregate verify failed; direct log retrieval returned HTTP 404. Obtain original failure before modifying browser code.
+- Railway mde-openbot-v2 development: mde-openbot and mde-mastra online, existing persistent PostgreSQL volume attached. Verify exact deployed revisions, private service connectivity and actual user journey before deployment acceptance. No deployment performed.
+
+### Ordered execution gates
+
+| Gate | Existing implementation / test | Required evidence |
+|---|---|---|
+| 1 | scripts/release-note-check.ts; PR #7 and #30 | Current checks and review threads resolved |
+| 2 | agent-mastra/src/mastra/index.ts; scripts/model-lock.test.ts | Strict types, replay and actual NVIDIA tool continuation |
+| 3 | agent-mastra/src/mastra/mde-tools.ts; rental-contract.ts; supabase/probes/run_rental_reads_local.sh | Actual inventory matches search and detail |
+| 4 | supabase/probes/run_identity_local.sh | Two genuine accounts isolated, including history |
+| 5 | Native OpenBot UI and AG-UI; existing browser harness | Cards, maps, mobile, refresh and restart |
+| 6 | supabase/schemas/mde_private/functions/request_viewing.sql; supabase/probes/run_viewing_local.sh | Authorized atomic receipt, duplicate retry and denied actor |
+| 7 | Existing Railway development services | Exact revision, health, logs, persistent storage and live acceptance |
+
+References: https://mastra.ai/docs/agents/tools ; https://supabase.com/docs/guides/database/postgres/row-level-security ; https://github.com/CopilotKit/OpenBot/blob/main/docs/deployment.md ; https://docs.railway.com/deployments/healthchecks .
+
+Proceed in dependency order. Independent read-only checks may run concurrently. Do not mark any gate complete without evidence or weaken required checks.
