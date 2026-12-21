@@ -27,11 +27,7 @@ export function assertVerifiedPerson(person: VerifiedPerson): void {
     throw new Error("Native identity verification required");
 }
 
-export async function verifyOpenBotPerson(
-  authority: Authority,
-  cookieHeader: string,
-  request: typeof fetch = fetch,
-): Promise<VerifiedPerson> {
+function validateAuthority(authority: Authority) {
   const url = new URL(authority.origin);
   const issuer = authority.issuer.trim();
   const organization = authority.organizationId;
@@ -55,6 +51,10 @@ export async function verifyOpenBotPerson(
   ) {
     throw new Error("Invalid OpenBot authority or organization");
   }
+  return { url, issuer, organization };
+}
+
+function requireSessionCookie(cookieHeader: string): string {
   const cookies = cookieHeader
     .split(";")
     .map((value) => value.trim())
@@ -67,30 +67,10 @@ export async function verifyOpenBotPerson(
   ) {
     throw new NativeIdentityError(401, "OpenBot session required");
   }
-  // Never select the active personal organization or trust a client-selected scope.
-  // The native endpoint must validate the session and membership of this configured scope.
-  const response = await request(
-    new URL(
-      `/api/v2/organizations/${encodeURIComponent(organization)}/people/me`,
-      url,
-    ),
-    {
-      headers: { Cookie: cookies[0] },
-      redirect: "error",
-      cache: "no-store",
-      signal: AbortSignal.timeout(5000),
-    },
-  );
-  if (!response.ok) {
-    const status =
-      response.status === 401
-        ? 401
-        : response.status === 403 || response.status === 404
-          ? 403
-          : 503;
-    throw new NativeIdentityError(status, "OpenBot identity not verified");
-  }
-  const data: unknown = await response.json();
+  return cookies[0];
+}
+
+function parseVerifiedPerson(data: unknown, issuer: string): VerifiedPerson {
   if (!data || typeof data !== "object" || !("person" in data)) {
     throw new NativeIdentityError(503, "Invalid OpenBot identity response");
   }
@@ -134,4 +114,37 @@ export async function verifyOpenBotPerson(
   }) as VerifiedPerson;
   verifiedPeople.add(result);
   return result;
+}
+
+export async function verifyOpenBotPerson(
+  authority: Authority,
+  cookieHeader: string,
+  request: typeof fetch = fetch,
+): Promise<VerifiedPerson> {
+  const { url, issuer, organization } = validateAuthority(authority);
+  const cookie = requireSessionCookie(cookieHeader);
+  // Never select the active personal organization or trust a client-selected scope.
+  // The native endpoint must validate the session and membership of this configured scope.
+  const response = await request(
+    new URL(
+      `/api/v2/organizations/${encodeURIComponent(organization)}/people/me`,
+      url,
+    ),
+    {
+      headers: { Cookie: cookie },
+      redirect: "error",
+      cache: "no-store",
+      signal: AbortSignal.timeout(5000),
+    },
+  );
+  if (!response.ok) {
+    const status =
+      response.status === 401
+        ? 401
+        : response.status === 403 || response.status === 404
+          ? 403
+          : 503;
+    throw new NativeIdentityError(status, "OpenBot identity not verified");
+  }
+  return parseVerifiedPerson(await response.json(), issuer);
 }

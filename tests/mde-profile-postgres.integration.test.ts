@@ -237,11 +237,15 @@ test.skipIf(!url)(
       const native = (async (_url: URL, init: RequestInit) => {
         const cookie = new Headers(init.headers).get("Cookie");
         const token = cookie?.split("=")[1];
-        if (token === "foreign") return Response.json({}, { status: 404 });
-        if (token === "unavailable") {
-          return Response.json({ internal: "not public" }, { status: 500 });
+        // Synthetic fixture dispatch only; no real credentials are compared here.
+        switch (token) {
+          case "foreign":
+            return Response.json({}, { status: 404 });
+          case "unavailable":
+            return Response.json({ internal: "not public" }, { status: 500 });
+          case "malformed":
+            return Response.json({ person: {} });
         }
-        if (token === "malformed") return Response.json({ person: {} });
         if (!["a", "b", "revoked"].includes(token ?? "")) {
           return Response.json({}, { status: 401 });
         }
