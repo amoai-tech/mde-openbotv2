@@ -51,7 +51,7 @@ jobs:
     name: changes
     # A standard runner: it reads the API for a few seconds, and every other job waits on it,
     # so it must not queue behind the 16-core pool's backlog.
-    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-latest' || 'depot-ubuntu-24.04-4' }}
+    runs-on: ubuntu-latest
     timeout-minutes: 5 # usually under half a minute
     permissions:
       contents: read
@@ -99,16 +99,14 @@ jobs:
       - if: failure()
         uses: $/.github/actions/stop-on-failure
         with:
-          runner: depot-ubuntu-24.04-4
+          runner: ubuntu-latest
 
   # Fast formatting and lint checks. Rust regression tests run once per platform below.
   core:
     name: core
     needs: changes
     if: needs.changes.outputs.core == 'true'
-    # Depot's 2 cores: under a minute from the Rust cache on 4 (desktop.yml runs, 10-12 December
-    # 2026), like the light checks in CI that took 0.1 to 0.4 minutes longer on 2.
-    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-latest' || 'depot-ubuntu-24.04' }}
+    runs-on: ubuntu-latest
     timeout-minutes: 30 # usually about a minute from the Rust cache; a cold clippy takes longer
     permissions:
       contents: read
@@ -139,8 +137,8 @@ jobs:
       # runner image, whose package lists say which versions install.
       - name: Name the runner image
         id: image
-        # Depot's image names its version "dev" on every build, so the installed packages name it
-        # too: the key moves when the image does, on either provider.
+        # The runner image names its version in `ImageVersion`, and the installed packages are hashed in,
+        # so the key moves when the image does.
         run: echo "image=${ImageOS:-unknown}-${ImageVersion:-unknown}-$(dpkg-query -W | sha256sum | cut -c1-12)" >> "$GITHUB_OUTPUT"
       - name: Cache the Linux system libraries
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -157,7 +155,7 @@ jobs:
       - if: failure()
         uses: $/.github/actions/stop-on-failure
         with:
-          runner: depot-ubuntu-24.04-4
+          runner: ubuntu-latest
 
   # The Rust regression tests that need a real container engine, on the Linux runner's Docker (the
   # others have none). They run beside the app builds rather than after the Linux one, where they
@@ -168,11 +166,10 @@ jobs:
     name: live (${{ matrix.suite }})
     needs: changes
     if: needs.changes.outputs.app == 'true' && needs.changes.outputs.draft != 'true'
-    # Depot's 4 cores: building the tests is 22 seconds of a 4-minute job and the rest runs one test
-    # at a time on Docker; 4.5 and 3.7 minutes on 4 against 4.7 and 3.6 on 16 (trial runs 49018466007 and 49018662815, 12 December 2026).
-    # By its label: never a self-hosted pool, and no repository variable picks another runner. A
-    # fork's pull request takes GitHub's standard runner.
-    runs-on: "${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-latest' || 'depot-ubuntu-24.04-4' }}"
+    # Building the tests is 22 seconds of a 4-minute job and the rest runs one test
+    # at a time on Docker. By its label: never a self-hosted pool, and no repository variable
+    # picks another runner.
+    runs-on: ubuntu-latest
     timeout-minutes: 30 # usually about 6 minutes
     permissions:
       contents: read
@@ -207,8 +204,8 @@ jobs:
           shared-key: desktop-live
       - name: Name the runner image
         id: image
-        # Depot's image names its version "dev" on every build, so the installed packages name it
-        # too: the key moves when the image does, on either provider.
+        # The runner image names its version in `ImageVersion`, and the installed packages are hashed in,
+        # so the key moves when the image does.
         run: echo "image=${ImageOS:-unknown}-${ImageVersion:-unknown}-$(dpkg-query -W | sha256sum | cut -c1-12)" >> "$GITHUB_OUTPUT"
       - name: Cache the Linux system libraries
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -287,7 +284,7 @@ jobs:
         with:
           # The leg as the checks list names it: no context holds a job's display name.
           job: live (${{ matrix.suite }})
-          runner: depot-ubuntu-24.04-4
+          runner: ubuntu-latest
 
   # The three artifacts, built by the shared workflow. A pull request build is unchanged: unpinned, no CLI, kept 7 days.
   app:
@@ -314,7 +311,7 @@ jobs:
     name: app failed, stop
     needs: app
     if: failure() && needs.app.result == 'failure'
-    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-latest' || 'depot-ubuntu-24.04' }}
+    runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
       contents: read
@@ -330,5 +327,5 @@ jobs:
       - if: "!cancelled()"
         uses: $/.github/actions/stop-on-failure
         with:
-          runner: depot-ubuntu-24.04-4
+          runner: ubuntu-latest
           job: app

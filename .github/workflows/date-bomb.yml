@@ -46,7 +46,7 @@ jobs:
   set-aside:
     name: the tests set aside
     if: github.repository == 'CopilotKit/OpenBot'
-    runs-on: depot-ubuntu-24.04-4
+    runs-on: ubuntu-latest
     timeout-minutes: 5 # as CI's `changes`, which reads the same list; usually under half a minute
     permissions:
       issues: read
@@ -66,12 +66,7 @@ jobs:
     name: tests (+${{ matrix.when.days }} days${{ matrix.when.at && format(' at {0} UTC', matrix.when.at) || '' }}, shard ${{ matrix.shard }} of 5)
     needs: set-aside
     if: github.repository == 'CopilotKit/OpenBot'
-    # Sized to the work, since Depot bills cores x minutes (https://depot.dev/docs/github-actions/
-    # runner-types, read 12 December 2026). A time-of-day leg runs its files one process at a time
-    # (laneSchedule, scripts/test-ci-lanes.ts), so 16 cores held one busy for 7 to 8 minutes (run
-    # 48961066319: 1,800 of the night's 2,000 core-minutes): 4 cores. A whole-day leg runs a worker
-    # per core and took about a minute on 16: 8 cores.
-    runs-on: "${{ matrix.when.at != '' && 'depot-ubuntu-24.04-4' || 'depot-ubuntu-24.04-8' }}"
+    runs-on: ubuntu-latest
     # A CI shard is usually about 4 minutes. A time-of-day leg runs its tests one process at a time
     # (scripts/test-ci-lanes.ts, laneSchedule), since each test file puts back the one clock they share:
     # about 8 minutes of tests, from scripts/test-timings.json.
@@ -151,8 +146,8 @@ jobs:
   browser:
     name: app (real browser, +${{ matrix.days }} days)
     if: github.repository == 'CopilotKit/OpenBot'
-    # 8 cores: four browsers at a time (TEST_CONCURRENCY) and the app's build; 2.5 minutes on 16.
-    runs-on: depot-ubuntu-24.04-8
+    # A standard 4-core runner: two browsers at a time, one test each (TEST_CONCURRENCY), as CI runs them.
+    runs-on: ubuntu-latest
     timeout-minutes: 30 # CI's list is usually about 4 minutes
     permissions:
       contents: read
@@ -163,7 +158,7 @@ jobs:
     env:
       PLAYWRIGHT_IMAGE: mcr.microsoft.com/playwright:v1.66.0-noble@sha256:34fd38488e4367bb217f88795119f8f07eb2822ee8684d7f24d3430945319bbe
       TEST_TIMEOUT_MS: "15000"
-      TEST_CONCURRENCY: "4"
+      TEST_CONCURRENCY: "1"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -220,7 +215,7 @@ jobs:
     name: date-bomb issue
     needs: [tests, browser]
     if: always() && github.repository == 'CopilotKit/OpenBot' && github.ref == 'refs/heads/main'
-    runs-on: depot-ubuntu-24.04-4
+    runs-on: ubuntu-latest
     timeout-minutes: 5
     concurrency:
       group: date-bomb-issue

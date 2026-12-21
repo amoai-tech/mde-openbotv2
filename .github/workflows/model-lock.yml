@@ -66,11 +66,8 @@ defaults:
 jobs:
   changed:
     name: Harnesses whose client changed
-    # Depot's 4 cores, as every job here: a harness's check took 0.2 to 0.5 minutes longer there than
-    # on 16 (trial runs 49018466007 and 49018662815, 12 December 2026), a quarter of the cores. By its label: never a self-hosted pool,
-    # and no repository variable picks another runner. A fork's pull request takes GitHub's standard
-    # runner.
-    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-latest' || 'depot-ubuntu-24.04-4' }}
+    # By its label: never a self-hosted pool, and no repository variable picks another runner.
+    runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
       contents: read
@@ -119,7 +116,7 @@ jobs:
     name: ${{ matrix.harness }}
     needs: changed
     if: needs.changed.outputs.harnesses != '[]'
-    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-latest' || 'depot-ubuntu-24.04-4' }}
+    runs-on: ubuntu-latest
     timeout-minutes: 30 # usually 1 to 7 minutes (.github/ci-budgets.json holds every job to 30)
     permissions:
       contents: read

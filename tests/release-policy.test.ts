@@ -102,10 +102,7 @@ function publisher(
   committed: unknown,
   {
     // `null` is a release whose tree carries no migrations: its server is a published image.
-    tags = { "v0.3.0": policy.compatibility.database.from[0] } as Record<
-      string,
-      string | null
-    >,
+    tags = { "v0.3.0": "0001_fixture_start" } as Record<string, string | null>,
     migration = policy.compatibility.database.to as string | null,
   } = {},
 ) {
@@ -150,7 +147,7 @@ const forVersion = (version: string, fromVersions = ["v0.3.0"]) => ({
     ...policy.compatibility,
     database: {
       ...policy.compatibility.database,
-      from: [policy.compatibility.database.from[0]],
+      from: ["0001_fixture_start"],
     },
   },
   upgrade: { ...policy.upgrade, fromVersions },
@@ -169,7 +166,9 @@ describe("release policy", () => {
     expect(
       Bun.semver.order(policy.version, `v${pkg.version}`),
     ).toBeGreaterThanOrEqual(0);
-    expect(policy.upgrade.fromVersions.length).toBeGreaterThan(0);
+    expect(policy.upgrade.fromVersions.length === 0).toBe(
+      policy.compatibility.database.from.length === 0,
+    );
   });
 
   test("the committed policy names its schema, and the schema's references resolve", () => {
@@ -257,8 +256,8 @@ describe("release policy", () => {
       {
         // Both on the migration the committed policy starts from, whichever release that is.
         tags: {
-          "v0.3.0": policy.compatibility.database.from[0],
-          "v0.3.1": policy.compatibility.database.from[0],
+          "v0.3.0": "0001_fixture_start",
+          "v0.3.1": "0001_fixture_start",
         },
       },
     );
@@ -364,7 +363,7 @@ describe("release policy", () => {
     });
 
     test("reads a starting release with no migrations at its tag from the manifest it attached", () => {
-      const from = policy.compatibility.database.from[0];
+      const from = "0001_fixture_start";
       const { repo, env } = publisher(
         forVersion("v0.4.0", ["v0.3.0", "v0.3.1"]),
         { tags: { "v0.3.0": from, "v0.3.1": null }, migration: null },
@@ -399,7 +398,7 @@ describe("release policy", () => {
      * images have published anything that names the database it migrates to.
      */
     describe("before publishing, as a pull request's CI checks it", () => {
-      const from = policy.compatibility.database.from[0];
+      const from = "0001_fixture_start";
       const pullRequest = () =>
         publisher(forVersion("v0.4.0", ["v0.3.0", "v0.3.1"]), {
           tags: { "v0.3.0": from, "v0.3.1": null },

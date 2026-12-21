@@ -34,7 +34,7 @@ defaults:
 jobs:
   sweep:
     name: run the guards again where main's push changes them
-    runs-on: depot-ubuntu-24.04-4
+    runs-on: ubuntu-latest
     # Seconds, normally; the rest is room to wait out GitHub's rate limit rather than fail.
     timeout-minutes: 30
     permissions:

@@ -480,11 +480,11 @@ describe("contributor CI looks every tick of the CI sweep, on a small runner of 
 
   // It ran on every run of CI and Desktop requested and completed (over 5,000 runs in a week of
   // December 2026), each waiting for a runner like CI itself. Now one tick every ten minutes, off
-  // the top of the hour, on Depot's smallest runner.
-  test("it runs on a schedule, never per run, on the small runner", () => {
+  // the top of the hour, on a standard runner.
+  test("it runs on a schedule, never per run, on a standard runner", () => {
     expect(workflow.on.workflow_run).toBeUndefined();
     for (const job of Object.values(workflow.jobs))
-      expect(job["runs-on"]).toBe("depot-ubuntu-24.04");
+      expect(job["runs-on"]).toBe("ubuntu-latest");
     const crons = (workflow.on.schedule ?? []).map(({ cron }) => cron);
     expect(crons).toHaveLength(1);
     const [minute, ...rest] = (crons[0] ?? "").split(" ");

@@ -838,7 +838,7 @@ ${before.replace("docker run --rm", "docker run --rm --pull=never")}`;
 on: push
 jobs:
   a:
-    runs-on: depot-ubuntu-24.04
+    runs-on: ubuntu-latest
     steps:
       - name: Ask GitHub
 ${env}        run: bash scripts/gh.sh api repos/x/y
