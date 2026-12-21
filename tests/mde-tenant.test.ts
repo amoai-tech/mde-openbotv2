@@ -21,3 +21,16 @@ test("MDE tenant has one Ask MDE with ten unique configured skills", () => {
   expect(load("channels").channels).toEqual([]);
   expect(load("knowledge").sources).toEqual([]);
 });
+
+test("Ask MDE is told to pass the rental tools' renderUi to render_ui unchanged", () => {
+  // The model's own cards were refused live (unknown EntityCard prop, inline child objects, operations
+  // written as a string). The tools now return the exact render_ui arguments
+  // (agent-mastra/src/mastra/rental-cards.ts, held to OpenBot's validator in mde-rental-cards.test.ts).
+  const prompt: string = load("agents").agents[0].system_prompt;
+  expect(prompt).toContain("renderUi field exactly as it is");
+  expect(prompt).toContain("render_ui alone in its own step");
+  // When a draw is refused or unavailable, the answer is still the grounded facts in text.
+  expect(prompt).toContain(
+    "If render_ui is unavailable or rejected, give a concise source-backed text answer",
+  );
+});

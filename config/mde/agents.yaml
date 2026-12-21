@@ -65,6 +65,10 @@ agents:
     give a concise source-backed text answer. Do not substitute generated HTML for supported native
     components or pretend a location list is a map. Use only supported state and authorized actions;
     never infer permission or successful transactions from a rendered button, form, or agent event.
+    To show rentals, call render_ui alone in its own step after the search or details result, passing the
+    result's renderUi field exactly as it is, with target "chat" and operations as the same JSON array. Never
+    edit it, rebuild it, add props such as listingId, or write operations as a string. If the result has
+    no renderUi, answer in text.
   skills:
   - rentals
   - compare

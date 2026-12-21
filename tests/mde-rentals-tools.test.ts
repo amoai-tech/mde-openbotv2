@@ -175,6 +175,7 @@ test("legacy PostgreSQL UUIDs map and validate in tool contracts", async () => {
   expect(await service.getRentalDetails({ listingId: LISTING_ID })).toEqual({
     found: false,
     listing: null,
+    renderUi: null,
   });
   expect(
     GetRentalDetailsInputSchema.safeParse({
@@ -483,4 +484,46 @@ test("structurally malformed rows fail the read contract instead of silently hid
   await expect(
     service.getRentalDetails({ listingId: LISTING_ID }),
   ).rejects.toMatchObject({ code: "UNAVAILABLE", connectionLost: false });
+});
+
+test("search and details return the cards to draw: from the rows, at most six, none when nothing matched", async () => {
+  const rows = Array.from({ length: 9 }, (_, i) =>
+    rentalRow({
+      title: `Listing ${i + 1}`,
+      price_monthly: 2_400_000,
+      currency: "COP",
+    }),
+  );
+  const service = createRentalTools({
+    database: {
+      searchRentals: (q: { neighborhoodSlug: string | null }) =>
+        Promise.resolve(q.neighborhoodSlug === "nowhere" ? [] : rows),
+      getRentalDetails: (id: string) =>
+        Promise.resolve(id === LISTING_ID ? (rows[0] ?? null) : null),
+      close: () => Promise.resolve(),
+    },
+  });
+  const found = await service.searchRentals({ limit: 20 });
+  const cards = (
+    (found.renderUi as NonNullable<typeof found.renderUi>).operations[1] as {
+      updateComponents: { components: { title: string; meta: string }[] };
+    }
+  ).updateComponents.components;
+  expect(found.returned).toBe(9);
+  expect(cards.map((c) => c.title)).toEqual(
+    found.listings.slice(0, 6).map((l) => l.title),
+  );
+  expect(cards[0]?.meta).toBe("COP 2,400,000 / month");
+  expect(
+    (await service.searchRentals({ neighborhoodSlug: "nowhere" })).renderUi,
+  ).toBeNull();
+  const detail = await service.getRentalDetails({ listingId: LISTING_ID });
+  expect(detail.renderUi?.operations).toHaveLength(2);
+  expect(
+    (
+      await service.getRentalDetails({
+        listingId: "11111111-1111-4111-8111-111111111111",
+      })
+    ).renderUi,
+  ).toBeNull();
 });
