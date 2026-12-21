@@ -153,7 +153,13 @@ function createControlStore(computerId: string): ControlStore {
      */
     failures = control ? 0 : failures + 1;
     // A read that did not come back is not a wheel standing still: the next one is not put off.
-    if (!control) unchanged = 0;
+    // One that keeps failing, as a computer nobody can reach does, is put off a little more each time, up
+    // to the settled pace (`nextReadIn`), where it used to be asked every second for as long as the view was open.
+    if (!control)
+      unchanged =
+        failures > MISSED_READS_BEFORE_PAUSE
+          ? STEADY_READS + failures - MISSED_READS_BEFORE_PAUSE - 1
+          : 0;
     if (!control && failures < MISSED_READS_BEFORE_PAUSE && snapshot.control)
       return;
     const problem = control

@@ -38,9 +38,9 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "shared"))
 
-from aimock import aimock  # noqa: E402
-from src import main  # noqa: E402
-from test_provider_boundaries import _write_synthetic_chatgpt_store  # noqa: E402
+from aimock import aimock
+from src import main
+from test_provider_boundaries import _write_synthetic_chatgpt_store
 
 TOKEN = "synthetic-server-token"
 MODEL = "gpt-6.1-sol"
