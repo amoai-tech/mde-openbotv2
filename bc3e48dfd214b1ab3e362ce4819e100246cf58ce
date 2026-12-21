@@ -1,0 +1,16 @@
+.github/workflows/main-red-revert.yml
+  h_d6ab5cbf015cfa 74
+scripts/run-order.ts
+  h_d6ab5cbf015cfa 83
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "bc3e48dfd214b1ab3e362ce4819e100246cf58ce",
+  "prompts": {},
+  "humans": {
+    "h_d6ab5cbf015cfa": {
+      "author": "amo-tech-ai <it@socialmediaville.ca>"
+    }
+  }
+}
