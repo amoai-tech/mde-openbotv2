@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+# Keep organization review and security settings; override only the MDE title rule.
+inheritance: true
+reviews:
+  pre_merge_checks:
+    title:
+      mode: error
+      requirements: |-
+        Title must follow: SAN-#### · TASK-ID — Plain-English outcome.
+        It must identify the Linear task and clearly describe the observable user or system outcome. Reject vague titles such as "update", "changes", "fix", or technology-only titles. Automated dependency PRs may keep their generated titles.
+        Example: SAN-1420 · AUTH-03 — Organization members can sign in securely
