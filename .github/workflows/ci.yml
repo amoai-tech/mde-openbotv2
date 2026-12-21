@@ -2139,7 +2139,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           # "main: required checks".
-          RULESET_ID: "28439267"
+          RULESET_ID: ${{ vars.RULESET_ID }}
         run: bun scripts/required-checks.ts check
       # On a failure, cancels the run at once (.github/actions/stop-on-failure).
       - if: failure()

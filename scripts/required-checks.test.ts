@@ -161,3 +161,9 @@ describe("every required check runs on every pull request", () => {
     expect(String(freeze?.if)).toContain("github.event_name == 'pull_request'");
   });
 });
+
+test("main ruleset validation uses the repository's configured ruleset", () => {
+  const ci = readFileSync(join(WORKFLOWS, "ci.yml"), "utf8");
+  expect(ci).toContain(`RULESET_ID: \${{ vars.RULESET_ID }}`);
+  expect(ci).not.toMatch(/RULESET_ID:\s*["']?\d+/);
+});
