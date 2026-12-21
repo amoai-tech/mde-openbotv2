@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Keeps the last 100 lines of a test run, so Claude reads failures, not the whole log.
+# Keeps the last 100 lines on success; preserves all failure diagnostics.
 # A missing jq must not block every Bash call (settings.json uses onFailure: block).
 command -v jq >/dev/null 2>&1 || exit 0
 input=$(cat)
@@ -12,4 +12,12 @@ runner='^[[:space:]]*((bun|npm|pnpm|yarn)([[:space:]]+run)?[[:space:]]+test|bunx
 shell_ops='[;&|<>`$()]'
 [[ "$cmd" =~ $shell_ops || "$cmd" == *$'\n'* || "$cmd" == *$'\r'* ]] && exit 0
 # @sh quotes the command as one bash argument, so quotes and a trailing # comment stay inside it.
-jq --arg c "$cmd" '{hookSpecificOutput:{hookEventName:"PreToolUse",updatedInput:(.tool_input + {command:("set -o pipefail; bash -c " + ($c|@sh) + " 2>&1 | tail -n 100")})}}' <<<"$input" || { echo 'Cannot generate Bash hook output' >&2; exit 2; }
+prefix=$(cat <<'EOF'
+log=$(mktemp) || exit 1; trap 'rm -f -- "$log"' EXIT; bash -c
+EOF
+)
+suffix=$(cat <<'EOF'
+ >"$log" 2>&1; status=$?; if [ "$status" -eq 0 ]; then tail -n 100 "$log"; else cat "$log"; fi; exit "$status"
+EOF
+)
+jq --arg c "$cmd" --arg prefix "$prefix" --arg suffix "$suffix" '{hookSpecificOutput:{hookEventName:"PreToolUse",updatedInput:(.tool_input + {command:($prefix + " " + ($c|@sh) + $suffix)})}}' <<<"$input" || { echo 'Cannot generate Bash hook output' >&2; exit 2; }

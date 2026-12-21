@@ -272,7 +272,7 @@ The biggest improvement for your projects would be combining these five capabili
 
 **Do not build another custom orchestration system yet.** Test Claude Code's native features with your existing Linear, GitHub, Graphify, Supabase, Railway and 1Password workflows first.
 
-**Verification status:** Official features and release information researched. Your local installation, subscription eligibility, feature availability and actual performance improvements have not been verified. No configuration changes were made.
+**Verification status:** Official features and release information researched. Your local installation, subscription eligibility, feature availability and actual performance improvements have not been verified. The research session made no configuration changes. This PR separately adds project Read deny rules and a Bash PreToolUse hook in `.claude/settings.json`.
 
 
 
@@ -573,4 +573,4 @@ For your current setup, I recommend combining:
 
 Start with Agent View, Chrome integration and context optimization. These offer immediate development benefits without changing your application architecture.
 
-**Verification status:** Official capabilities and recent changelogs researched. Scores are practical assessments, not measured benchmarks. Your local installation, subscription eligibility and existing configuration have not been tested. No project changes were made.
+**Verification status:** Official capabilities and recent changelogs researched. Scores are practical assessments, not measured benchmarks. Your local installation, subscription eligibility and existing configuration have not been tested. The research session made no project changes. This PR separately adds project Read deny rules and a Bash PreToolUse hook in `.claude/settings.json`.

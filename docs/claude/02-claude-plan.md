@@ -1,6 +1,6 @@
 # Claude Code plan: save tokens with Code Mode, and set up the repo
 
-Status: P0 steps 1 to 4 are applied (step 1 was already set in the user settings; steps 2 to 4 are in this PR). Steps 5 to 9 are not started and need your decision. Sources: [01-claude-features.md](01-claude-features.md), [Code Mode](https://code.claude.com/docs/en/code-mode), [Costs](https://code.claude.com/docs/en/costs). Checked 2026-12-20 on Claude Code 2.1.353.
+Status: P0 steps 1 to 4 are applied; live permission and hook-blocking checks remain pending (step 1 was already set in the user settings; steps 2 to 4 are in this PR). Steps 5 to 9 are not started and need your decision. Sources: [01-claude-features.md](01-claude-features.md), [Code Mode](https://code.claude.com/docs/en/code-mode), [Costs](https://code.claude.com/docs/en/costs). Checked 2026-12-20 on Claude Code 2.1.353.
 
 ## 1. What Code Mode is
 
@@ -38,11 +38,11 @@ Each step is small and reversible. Do P0 first.
 | # | Priority | Step | Why | Undo |
 |---|---|---|---|---|
 | 1 | P0 ✅ | Add `"env": {"CLAUDE_CODE_EXPERIMENTAL_CODE_MODE": "1"}` to `~/.claude/settings.json` (not the repo) | Only place it is honored. Keeps it out of CI and teammates' setups | Set to `0` |
-| 2 | P0 ✅ | Create a project `.claude/settings.json` with `permissions.deny` for `.env*` reads (the repo has `.env`, `.env.raw`, `.env copy.raw`) | Code Mode runs file reads from JS, so a deny rule is the safety net | Delete rule |
-| 3 | P0 ✅ | Add a `PreToolUse` hook that trims test/CI output to the last 100 lines | Official token tip; cuts output even without Code Mode | Remove hook |
+| 2 | P0 applied; live check pending | Create a project `.claude/settings.json` with `permissions.deny` for `.env*` reads (the repo has `.env`, `.env.raw`, `.env copy.raw`) | Code Mode runs file reads from JS, so a deny rule is the safety net | Delete rule |
+| 3 | P0 applied; regression tested | Add a `PreToolUse` hook that trims successful test output to the last 100 lines and preserves failures | Official token tip; cuts output even without Code Mode | Remove hook |
 | 4 | P0 ✅ | Add a `# Compact instructions` section to CLAUDE.md: keep API contracts, failing tests, decisions | Keeps decisions across compaction | Delete section |
 | 5 | P1 | Run `/context`, then disable unused MCP servers with `/mcp` | This session lists many (Cloudinary, Figma, Supabase, Linear, Railway x2, Firecrawl...); each one's tool list costs tokens every turn | Re-enable |
-| 6 | P1 | Trim skills: `.claude/skills/` holds ~37 UI/animation skills. Keep `openbot-copy`, `openbot-data-access`, `openbot-screen-layout`, and move the rest to user scope or disable per task | Skill descriptions load every session | Move back |
+| 6 | P1 | Keep canonical `.claude/skills/` and `.agents/skills/` links intact, including `errors` and `review`. For a specific task, use local Skill permission rules only for unrelated optional skills; never disable required workflows | Skill descriptions load every session | Remove local rule |
 | 7 | P1 | Create 3 subagents in `.claude/agents/` (none exist yet): `explorer` (Haiku, read-only, `REPL`), `tester` (runs focused tests, returns failures only), `reviewer` (read-only, security and RLS) | Verbose work stays out of the main context | Delete files |
 | 8 | P2 | Use `/effort` lower for routine edits; `/model` Haiku for subagents | Thinking tokens cost | n/a |
 | 9 | P2 | Pilot a dynamic workflow for the MDE audit in the pasted planning prompt | Parallel read-only agents, one report. Keep under 5 agents per the session guideline | n/a |
@@ -62,7 +62,7 @@ Already true here (do not redo): CLAUDE.md is short and points to `AGENTS.md` an
 }
 ```
 
-`onFailure: block` matters: per the docs, a hook that fails other than by not finishing can otherwise let the call run. The script is `.claude/hooks/trim-test-output.sh`. It rewrites only a plain test-runner command (starts with `bun test`, `npm test`, `pytest` and so on, no shell operators) to run under `bash -c` with `pipefail`, so the exit code is kept and only the last 100 lines are shown. Anything else passes through unchanged. Checked: a 300-line test run came back as 100 lines in a live session.
+`onFailure: block` matters: per the docs, a hook that fails other than by not finishing can otherwise let the call run. The script is `.claude/hooks/trim-test-output.sh`. It rewrites only a plain test-runner command (starts with `bun test`, `npm test`, `pytest` and so on, no shell operators) to run under `bash -c` with a temporary log, so the exit code is kept, success shows the last 100 lines, and failure shows all output. Anything else passes through unchanged. Regression coverage uses a disposable 300-line runner; success retains 100 lines and failure retains all 300. Live blocking and permission checks remain pending.
 
 ## 5. Prove it saves tokens (one small experiment)
 
@@ -88,4 +88,4 @@ The long MDE OpenBot V2 planning prompt (7 parallel audits, 11 plan documents) i
 
 ## 8. Decision needed
 
-Steps 1 to 4 are done. Still open: P1 steps 5 to 7 (trim MCP servers, trim project skills, add three subagents). Which of them do you want first?
+Steps 1 to 4 are applied; live checks for steps 2 and 3 remain pending. Still open: P1 steps 5 to 7 (trim MCP servers, task-specific optional skill selection, add three subagents). Which of them do you want first?
