@@ -273,6 +273,10 @@ export async function askFirst(page: Page, name: string, nth = 0) {
   await page.getByRole("dialog").getByRole("button", { name }).waitFor();
   // Styled for the confirm's classes too, which weren't on the page when it was first styled.
   await style(page);
+  // Do not time the confirm while its entrance transitions are still running: WebKit can
+  // delay the next animation frame even though the pending button state has already changed.
+  // Some callers deliberately hold reads, so only wait for the screen to stop moving.
+  await still(page, { heldReads: true });
 }
 
 /** The confirm's own action, named like the button that opened it. */
