@@ -15,6 +15,7 @@
 import { readFileSync } from "node:fs";
 import { basename, dirname, resolve } from "node:path";
 import { Agent } from "@mastra/core/agent";
+import type { MastraModelConfig } from "@mastra/core/llm";
 import { Mastra } from "@mastra/core/mastra";
 import {
   isMalformedFunctionCallError,
@@ -360,9 +361,12 @@ function managedAgent(
           [tenantInstructions, buildOpenBotInstructions(args)].join("\n\n")
       : buildOpenBotInstructions,
     // A run that brought its own gateway token answers on a model that calls with it.
-    model: async ({ requestContext }) => {
+    // The cast is type-only: @ai-sdk/openai 4.0.109 and @ai-sdk/anthropic 4.0.97 (what the model lock
+    // was proven on) carry @ai-sdk/provider 4.0.36, and the locked @mastra/core 1.82.0 types its
+    // model against 4.0.35. Same interface at run time. Drop it when the lock moves to a newer core.
+    model: async ({ requestContext }): Promise<MastraModelConfig> => {
       const pass = runPassFrom(requestContext);
-      return pass ? buildModel(pass) : deploymentModel;
+      return (pass ? buildModel(pass) : deploymentModel) as MastraModelConfig;
     },
     /*
      * Mastra keeps its own stability error processors alongside this one, except its stream retry,
