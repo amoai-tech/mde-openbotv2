@@ -66,6 +66,8 @@ export interface Job {
   name: string;
   conclusion: string | null;
   html_url: string;
+  check_run_url?: string;
+  steps?: { name: string; conclusion: string | null }[];
 }
 
 export interface Commit {
@@ -151,6 +153,7 @@ export function findCulprit(
   mainRuns: Run[],
   commits: Commit[],
   timedOut: ReadonlySet<number> = new Set(),
+  configurationOnly: ReadonlySet<number> = new Set(),
 ): Culprit {
   const green = greenBase(red, mainRuns);
   if (!green)
@@ -168,7 +171,11 @@ export function findCulprit(
     );
     if (runs.some((run) => run.conclusion === "success")) return "green";
     if (
-      runs.some((run) => RED.has(run.conclusion ?? "") || timedOut.has(run.id))
+      runs.some(
+        (run) =>
+          (RED.has(run.conclusion ?? "") && !configurationOnly.has(run.id)) ||
+          timedOut.has(run.id),
+      )
     )
       return "red";
     return "untested";
@@ -232,6 +239,52 @@ export function timedOutBetween(
     between
       .filter((run) => timedOutJob(read.jobs(run), read.annotations))
       .map((run) => run.id),
+  );
+}
+
+/** Read the attempt that triggered recovery, not a newer rerun. */
+export function attemptJobsPath(repo: string, run: Run): string {
+  return `${repo}/actions/runs/${run.id}/attempts/${run.run_attempt ?? 1}/jobs?per_page=100`;
+}
+
+/** A failed lookup cannot establish a settings-only exemption. */
+export function recoveryJobs(read: () => Job[], phase: "rerun" | "act"): Job[] {
+  try {
+    return read();
+  } catch (error) {
+    if (phase !== "rerun") throw error;
+    console.warn("Jobs unavailable; continuing normal retry.");
+    return [];
+  }
+}
+
+/** Repository settings drift is not evidence that a code commit broke main. */
+export function onlyRulesetFailure(
+  jobs: Job[],
+  annotations: (job: Job) => Annotation[] = () => [],
+): boolean {
+  const budget = jobs.find((job) => job.name === "budget (cost of a push)");
+  const isolated = (job: Job, step: string) =>
+    job.conclusion === "failure" &&
+    job.steps?.filter((s) => s.conclusion === "failure").length === 1 &&
+    job.steps.some((s) => s.name === step && s.conclusion === "failure");
+  if (!budget || !isolated(budget, "The required checks match main's ruleset"))
+    return false;
+  // Cancelled or otherwise inconclusive jobs may hide independent failures.
+  if (
+    !jobs.every(
+      (job) =>
+        job === budget ||
+        job.conclusion === "success" ||
+        job.conclusion === "skipped" ||
+        (job.name === "verify" && isolated(job, "Require every check")),
+    )
+  )
+    return false;
+  return annotations(budget).some(
+    (annotation) =>
+      annotation.message === "Main ruleset is disabled" ||
+      annotation.message === "RULESET_ID is missing",
   );
 }
 
@@ -407,6 +460,28 @@ async function main() {
   );
   if (decision.action !== phase) return;
 
+  const jobs = recoveryJobs(
+    () => api<{ jobs: Job[] }>(attemptJobsPath(repo, red)).jobs,
+    phase,
+  );
+  const configurationFailure = (runJobs: Job[]) =>
+    onlyRulesetFailure(runJobs, (job) => {
+      if (!job.check_run_url) return [];
+      try {
+        return api<Annotation[]>(
+          `${job.check_run_url}/annotations?per_page=100`,
+        );
+      } catch {
+        return []; // Missing evidence must not suppress recovery.
+      }
+    });
+  if (red.name === "CI" && configurationFailure(jobs)) {
+    console.log(
+      "Repository ruleset validation failed; correct settings, not code.",
+    );
+    return;
+  }
+
   const green = greenBase(red, mainRuns);
   const commits = green
     ? api<{ commits: Commit[] }>(
@@ -424,7 +499,41 @@ async function main() {
           api<Annotation[]>(`${checkRun}/annotations?per_page=100`),
       })
     : new Set<number>();
-  const culprit = findCulprit(red, mainRuns, commits, timedOut);
+  const configurationOnly = new Set<number>();
+  if (green && red.name === "CI") {
+    const previousFailures = mainRuns.filter(
+      (run) =>
+        onMain(run) &&
+        run.workflow_id === red.workflow_id &&
+        run.created_at > green.created_at &&
+        run.created_at < red.created_at &&
+        run.status === "completed" &&
+        run.conclusion === "failure",
+    );
+    for (const previous of previousFailures.slice(PROBED_RUNS)) {
+      // Unprobed failures cannot establish a code culprit.
+      configurationOnly.add(previous.id);
+    }
+    for (const previous of previousFailures.slice(0, PROBED_RUNS)) {
+      try {
+        const previousJobs = api<{ jobs: Job[] }>(
+          attemptJobsPath(repo, previous),
+        ).jobs;
+        if (configurationFailure(previousJobs))
+          configurationOnly.add(previous.id);
+      } catch {
+        // Unread failures cannot establish a code culprit.
+        configurationOnly.add(previous.id);
+      }
+    }
+  }
+  const culprit = findCulprit(
+    red,
+    mainRuns,
+    commits,
+    timedOut,
+    configurationOnly,
+  );
   console.log(`Culprit: ${JSON.stringify(culprit)}`);
 
   const pullOf = (sha: string): Pull | undefined =>
@@ -468,9 +577,6 @@ async function main() {
     console.log(`Already filed: ${open.html_url}.`);
     return;
   }
-  const jobs = api<{ jobs: Job[] }>(
-    `${repo}/actions/runs/${red.id}/jobs?filter=latest&per_page=100`,
-  ).jobs;
 
   const suspects =
     culprit.kind === "pinned"
