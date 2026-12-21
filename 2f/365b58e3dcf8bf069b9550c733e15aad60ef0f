@@ -1,0 +1,54 @@
+.github/workflows/ci.yml
+  h_d6ab5cbf015cfa 2184-2185
+.github/workflows/main-red-revert.yml
+  h_d6ab5cbf015cfa 62,129
+AGENTS.md
+  h_d6ab5cbf015cfa 137-138
+docs/mde/README.md
+  h_d6ab5cbf015cfa 7-21,60-61
+docs/mde/examples-adaptation.md
+  h_d6ab5cbf015cfa 1-260
+docs/mde/implementation-matrix.md
+  h_d6ab5cbf015cfa 1-36
+docs/mde/native-feature-acceptance.md
+  h_d6ab5cbf015cfa 1-75
+docs/mde/official-feature-review.md
+  h_d6ab5cbf015cfa 1-101
+docs/mde/phase-1.md
+  h_d6ab5cbf015cfa 1-195
+docs/mde/phase-2.md
+  h_d6ab5cbf015cfa 1-52
+docs/mde/phase-3.md
+  h_d6ab5cbf015cfa 1-49
+docs/mde/phase-4.md
+  h_d6ab5cbf015cfa 1-45
+docs/mde/phase-5.md
+  h_d6ab5cbf015cfa 1-47
+docs/mde/plan.md
+  h_d6ab5cbf015cfa 6-7
+docs/mde/roadmap.md
+  h_d6ab5cbf015cfa 1-31
+scripts/main-red-revert.test.ts
+  h_d6ab5cbf015cfa 5,10,12-14,211,219,235-349
+scripts/main-red-revert.ts
+  h_d6ab5cbf015cfa 70-71,157,175-179,248-293,466-487,505-539
+scripts/required-checks-live.test.ts
+  h_d6ab5cbf015cfa 210-228
+scripts/required-checks.test.ts
+  h_d6ab5cbf015cfa 96,101,172-177
+scripts/required-checks.ts
+  h_d6ab5cbf015cfa 177-178,205-213
+scripts/security-floor-sign.test.ts
+  h_d6ab5cbf015cfa 33-46
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "2f365b58e3dcf8bf069b9550c733e15aad60ef0f",
+  "prompts": {},
+  "humans": {
+    "h_d6ab5cbf015cfa": {
+      "author": "amo-tech-ai <it@socialmediaville.ca>"
+    }
+  }
+}
