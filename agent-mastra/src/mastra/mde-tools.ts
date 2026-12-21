@@ -36,7 +36,9 @@ export function createRentalDatabaseAccess(
         completion,
         new Promise<never>((_, reject) => {
           timer = setTimeout(
-            () => reject(new RentalError("UNAVAILABLE")),
+            () => {
+              reject(new RentalError("UNAVAILABLE"));
+            },
             closeWaitMs,
           );
         }),
