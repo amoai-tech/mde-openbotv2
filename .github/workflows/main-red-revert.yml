@@ -59,6 +59,7 @@ jobs:
       contents: read
       # To rerun the run's failed jobs.
       actions: write
+      checks: read
       # To find the culprit commit's pull request.
       pull-requests: read
       # To comment on that pull request (a pull request's comments are an issue's).
@@ -125,6 +126,7 @@ jobs:
       pull-requests: write
       # To read main's runs and the red run's jobs.
       actions: read
+      checks: read
       # To open the issue and comment on the culprit's pull request.
       issues: write
     steps:
