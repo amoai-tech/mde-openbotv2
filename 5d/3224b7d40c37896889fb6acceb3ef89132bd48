@@ -1,0 +1,54 @@
+config/mde/agents.yaml
+  s_0a6a2d89cf12bd::t_efb6bf808eaf68 69
+  s_0a6a2d89cf12bd::t_c04742f57ade19 68,70-71
+tests/mde-rentals-tools.test.ts
+  s_0a6a2d89cf12bd::t_bdbc6c46da21f0 488-493,495-501,503-507,509-517,519-524,526,528-529
+  s_0a6a2d89cf12bd::t_77c404280f9b09 178
+  s_0a6a2d89cf12bd::t_65f48a200dc6ef 508
+  s_0a6a2d89cf12bd::t_823bb37d31e138 494
+  s_0a6a2d89cf12bd::t_b692b58db35cc0 502
+  s_0a6a2d89cf12bd::t_e6fcfe5a3a1f2f 518
+  s_0a6a2d89cf12bd::t_74d8a394c6eaa0 525
+  s_0a6a2d89cf12bd::t_8f527f4798b32d 527
+tests/mde-tenant.test.ts
+  s_0a6a2d89cf12bd::t_0fd8a432d7bfcd 25-28,30-31
+tests/fixtures/mde-ui-catalog.json
+  s_0a6a2d89cf12bd::t_ee239f762e6b2f 1-692,708,715,717,720,724,726,729,733,735,738,742,744,747,751,753,756
+  s_0a6a2d89cf12bd::t_ffe7464d87a7a7 693-707,709-714,716,718-719,721-723,725,727-728,730-732,734,736-737,739-741,743,745-746,748-750,752,754-755,757
+agent-mastra/src/mastra/rental-cards.ts
+  s_0a6a2d89cf12bd::t_5d979eb532af2e 1-70,72-117
+  s_0a6a2d89cf12bd::t_0b94897928faea 71
+tests/mde-rental-cards.test.ts
+  s_0a6a2d89cf12bd::t_2a4e0ae1f1ee88 164,168-170
+  s_0a6a2d89cf12bd::t_905fac86014ecf 74-83,87-88,135-136,138,149,158
+  s_0a6a2d89cf12bd::t_98fe86406270db 2-3,13-17,19-38,40-43,45-61,63-66,119-122,124,128-130,186-187,196-197,209,211-212,224-225,227,229,232
+  s_0a6a2d89cf12bd::t_c58af0401292c6 1,4-5,7-12,62,72-73,89-118,125-127,131-134,139-148,150-157,159-163,171-185,188-189,191-195,198-201,203-208,210,213-214,217,223,226,233-234
+  s_0a6a2d89cf12bd::t_929a58c18b260a 6,84-86,165-167
+  s_0a6a2d89cf12bd::t_347656eb01fd0b 18,67-69,71
+  s_0a6a2d89cf12bd::t_b059c80c6be15a 39,44,70,123,137,190,202,215-216,218-222,228,230-231,235-236
+agent-mastra/src/mastra/rental-contract.ts
+  s_0a6a2d89cf12bd::t_c9985efdb57ede 470
+  s_0a6a2d89cf12bd::t_c46859b133e6bf 9
+  s_0a6a2d89cf12bd::t_480d0ce8906482 11-12
+  s_0a6a2d89cf12bd::t_d71f4e069920c9 431-440
+  s_0a6a2d89cf12bd::t_3641f26b347931 202-204
+  s_0a6a2d89cf12bd::t_890b8b5311b66b 443
+  s_0a6a2d89cf12bd::t_71de3e75df5fff 236-238
+  s_0a6a2d89cf12bd::t_10219818338c2b 10
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "5d3224b7d40c37896889fb6acceb3ef89132bd48",
+  "prompts": {},
+  "sessions": {
+    "s_0a6a2d89cf12bd": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0f0a3527-9ef8-49ba-be3f-7f02a8b5c387",
+        "model": "unknown"
+      },
+      "human_author": "amo-tech-ai <it@socialmediaville.ca>"
+    }
+  }
+}
