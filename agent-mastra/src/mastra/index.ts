@@ -160,7 +160,11 @@ const RUN_GUIDANCE_DESCRIPTIONS = [
   "OpenBot granted tools guidance",
 ] as const;
 const RUN_GUIDANCE_CAPABILITIES = {
-  custom: { "openbot.runGuidance": { version: 1 } },
+  // modelGateway: this harness can call OpenBot's model gateway with the run's pass (see onTheGateway).
+  custom: {
+    "openbot.runGuidance": { version: 1 },
+    "openbot.modelGateway": { version: 1 },
+  },
 } as const;
 
 type OpenBotInstructionArgs = {
