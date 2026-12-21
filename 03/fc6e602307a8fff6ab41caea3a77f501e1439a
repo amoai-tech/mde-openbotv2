@@ -1,0 +1,20 @@
+agent-mastra/src/mastra/index.ts
+  s_0a6a2d89cf12bd::t_c061828d4692c5 364-367,369
+  s_0a6a2d89cf12bd::t_2007d972a5004f 18
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "03fc6e602307a8fff6ab41caea3a77f501e1439a",
+  "prompts": {},
+  "sessions": {
+    "s_0a6a2d89cf12bd": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0f0a3527-9ef8-49ba-be3f-7f02a8b5c387",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "amo-tech-ai <it@socialmediaville.ca>"
+    }
+  }
+}
