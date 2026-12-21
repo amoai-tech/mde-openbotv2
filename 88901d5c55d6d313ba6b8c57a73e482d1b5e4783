@@ -1,0 +1,26 @@
+.github/fetched-by-other-repos.json
+  h_d6ab5cbf015cfa 28-33
+.github/workflows/ci.yml
+  h_d6ab5cbf015cfa 2091
+.github/workflows/main-is-green-sweep.yml
+  h_d6ab5cbf015cfa 57
+.github/workflows/main-is-green.yml
+  h_d6ab5cbf015cfa 63
+scripts/main-is-green.test.ts
+  h_d6ab5cbf015cfa 33,558-578
+scripts/main-is-green.ts
+  h_d6ab5cbf015cfa 43,166,226
+scripts/run-order-unit.test.ts
+  h_d6ab5cbf015cfa 1-43
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "88901d5c55d6d313ba6b8c57a73e482d1b5e4783",
+  "prompts": {},
+  "humans": {
+    "h_d6ab5cbf015cfa": {
+      "author": "amo-tech-ai <it@socialmediaville.ca>"
+    }
+  }
+}
