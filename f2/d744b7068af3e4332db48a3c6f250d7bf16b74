@@ -1,0 +1,14 @@
+tests/mde-profile-postgres.integration.test.ts
+  h_d6ab5cbf015cfa 234-240
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "f2d744b7068af3e4332db48a3c6f250d7bf16b74",
+  "prompts": {},
+  "humans": {
+    "h_d6ab5cbf015cfa": {
+      "author": "amo-tech-ai <it@socialmediaville.ca>"
+    }
+  }
+}
