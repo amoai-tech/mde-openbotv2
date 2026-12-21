@@ -1,0 +1,28 @@
+.github/ci-run-everything.json
+  h_d6ab5cbf015cfa 39
+supabase/activation.md
+  h_d6ab5cbf015cfa 1-11
+supabase/probes/run_identity_local.sh
+  h_d6ab5cbf015cfa 20
+supabase/probes/run_neighborhoods_local.sh
+  h_d6ab5cbf015cfa 16
+supabase/probes/run_rental_reads_local.sh
+  h_d6ab5cbf015cfa 14
+supabase/probes/run_rentals_local.sh
+  h_d6ab5cbf015cfa 22
+supabase/probes/run_viewing_local.sh
+  h_d6ab5cbf015cfa 24,233
+tests/mde-rentals-tools.test.ts
+  h_d6ab5cbf015cfa 136-146
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "29c32c3c8cebb1e667fbefe5305caf1243c8ad16",
+  "prompts": {},
+  "humans": {
+    "h_d6ab5cbf015cfa": {
+      "author": "amo-tech-ai <it@socialmediaville.ca>"
+    }
+  }
+}
