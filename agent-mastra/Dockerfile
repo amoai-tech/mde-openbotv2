@@ -18,6 +18,8 @@ COPY shared/plan-reminder.ts /shared/plan-reminder.ts
 COPY shared/reasoning-tags.ts /shared/reasoning-tags.ts
 COPY shared/reasoning-tags.json /shared/reasoning-tags.json
 COPY agent-mastra/src ./src
+COPY config/mde/agents.yaml /app/config/mde/agents.yaml
+COPY examples/mde/rentals /examples/mde/rentals
 
 # Built at image time, not at start: `mastra start` runs a bundle, and building on every container
 # start would put a build step in front of a person waiting for a Bot.
