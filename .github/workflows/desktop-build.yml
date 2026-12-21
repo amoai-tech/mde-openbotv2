@@ -55,13 +55,9 @@ jobs:
   # need certificates this workflow deliberately does not hold; Desktop macOS signing and Desktop
   # Windows signing have them. This proves the tree builds into an app on each platform, which is
   # the thing that breaks when a dependency is not portable.
-  #
-  # Windows and Linux on Depot's 8 cores: their Rust builds are CPU-bound, and on 8 they took 5.2
-  # and 5.7 minutes against 5.1 and 4.9 on 16, at half the core-minutes (trial run 49018662815, 12
-  # December 2026). The Mac's runner has one size. Listed in .github/runner-sizes.json.
   app:
     name: app (${{ matrix.platform }})
-    runs-on: ${{ matrix.platform == 'macos' && (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'macos-latest' || 'depot-macos-26') ||matrix.platform == 'windows' && (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'windows-latest' || 'depot-windows-2025-8') || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-latest' || 'depot-ubuntu-24.04-8') }}
+    runs-on: ${{ matrix.platform == 'macos' && 'macos-26' || matrix.platform == 'windows' && 'windows-2025' || 'ubuntu-latest' }}
     # Windows' own shell there, bash with pipefail on macOS and Linux (scripts/shell-parse.test.ts).
     defaults:
       run:
@@ -161,8 +157,8 @@ jobs:
       - name: Name the runner image
         id: image
         if: matrix.platform == 'linux' && inputs.channel != 'release'
-        # Depot's image names its version "dev" on every build, so the installed packages name it
-        # too: the key moves when the image does, on either provider.
+        # The runner image names its version in `ImageVersion`, and the installed packages are hashed in,
+        # so the key moves when the image does.
         run: echo "image=${ImageOS:-unknown}-${ImageVersion:-unknown}-$(dpkg-query -W | sha256sum | cut -c1-12)" >> "$GITHUB_OUTPUT"
       - name: Cache the Linux system libraries
         if: matrix.platform == 'linux' && inputs.channel != 'release'
@@ -517,13 +513,11 @@ jobs:
   # library and binary tests, and the standard-user setup that reuses their test binary) and `window`
   # (the real window's sign-in, which needs its own debug app, and the Recorder's native host, debug
   # and release). The Mac and Linux keep their tests in their build job: neither is the long pole,
-  # and Mac runners are the scarce pool a release already waits on. Depot's 8 cores: `rust` took 7.3
-  # minutes there against 6.2 on 16 and `window` 6.4 on either, at half the core-minutes (trial run
-  # 49018662815, 12 December 2026; .github/runner-sizes.json).
+  # and Mac runners are the scarce pool a release already waits on.
   tests:
     name: tests (windows, ${{ matrix.group }})
     if: contains(fromJSON(inputs.platforms), 'windows')
-    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'windows-latest' || 'depot-windows-2025-8' }}
+    runs-on: windows-2025
     # Windows' own shell, not the workflow's bash (scripts/shell-parse.test.ts).
     defaults:
       run:

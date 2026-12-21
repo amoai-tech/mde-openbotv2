@@ -22,8 +22,12 @@ OpenBot Mobile is for, and the stack it is built with.
 or `app/src/components/ui`, `app/src/theme.css`, a new font, icon set or picture, and any work
 that starts from Figma. The design system stays compatible with shadcn, in light and in dark.
 
-Skills for coding agents live in `.claude/skills/<name>/SKILL.md`. Claude Code finds them on its
-own. Other agents: when a task matches a skill, read its `SKILL.md` before starting.
+Skills for coding agents live in `.claude/skills/<name>/SKILL.md`; pick one from the
+[skills index](.claude/skills/INDEX.md). Claude Code finds them on its own, and Codex finds them
+through the links in `.agents/skills/`. Other agents: when a task matches a skill, read its
+`SKILL.md` before starting.
+
+Read the skill before you investigate or edit, not after: `errors` when something fails and the cause is unknown, `review` when a person or a bot reviewed a pull request and the comments need judging or fixing. The rest of the choices are in the index.
 
 How to contribute, and the checks to run: [CONTRIBUTING.md](CONTRIBUTING.md).
 
@@ -120,3 +124,15 @@ whoever gave you the task.
 - Each slice works in its own git worktree. A merge deletes its worktree: whoever merges removes it
   in the same step, with its dependencies, build output and any containers or volumes it started.
 - Don't post time estimates. Describe the scope and name the real bottlenecks instead.
+
+## MDE tenant rules
+
+MDE (a Medellín concierge, marketplace and business workspace) is built on native OpenBot in this repository. It is prelaunch. Before changing identity, data, agents, UI, shared code or deployment, read the matching page in [docs/mde](docs/mde/README.md) and the exact Linear task. These rules add to everything above; if one seems to conflict, ask.
+
+- **Reuse first:** configure the tenant (`config/mde/`) before writing code; then CopilotKit/AG-UI, Mastra and Supabase. One identity, one Ask MDE with shared customer skills (enable a skill only when its tools work), one canonical business database.
+- **Build now, certify later:** no commercial, listing-claim, rights, moderation, publication, freshness or booking-approval gates during development. Public launch needs explicit owner authorization.
+- **Security stays:** server-side auth and authorization, verified roles, RLS, privacy, two-user isolation, consent, idempotency and audit. Never invent facts or expose private data to public research.
+- **Database:** fresh MDE business schema changes go through `supabase/schemas/` and reviewed migrations; no hosted DDL by hand. Preserve existing MDE and Fintech data.
+- **Work in separate slices** with distinct write sets and worktrees; Linear owns scope and status. Merges, deploys, main pushes and force-pushes need explicit owner approval.
+
+- **Native OpenBot first:** Before proposing any MDE feature or fix, identify the pinned upstream capability, configuration or official extension and its acceptance test. Prefer native workspace, Bots, Skills, Apps/MCP, provider routing, AG-UI, Intelligence history/memory, run lifecycle, Vault, Routines and Artifacts. Reuse existing MDE business operations next; custom code is justified only by a documented capability gap. Never duplicate a working platform service. Verify entitlement, permissions and real user journeys; preserve security and existing dependencies. See [native feature acceptance matrix](docs/mde/native-feature-acceptance.md).

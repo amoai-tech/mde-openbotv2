@@ -65,7 +65,7 @@ jobs:
   # after twenty images have been pushed without it.
   components:
     name: components
-    runs-on: depot-ubuntu-24.04-4
+    runs-on: ubuntu-latest
     timeout-minutes: 10 # a list, in seconds
     outputs:
       components: ${{ steps.components.outputs.components }}
@@ -171,7 +171,7 @@ jobs:
   backend-images:
     name: OpenBot images
     needs: components
-    runs-on: depot-ubuntu-24.04-4
+    runs-on: ubuntu-latest
     timeout-minutes: 15 # reads digests, in about a minute
     permissions:
       contents: read
@@ -207,7 +207,7 @@ jobs:
   reuse:
     name: reuse
     needs: components
-    runs-on: depot-ubuntu-24.04-4
+    runs-on: ubuntu-latest
     timeout-minutes: 15 # verifies and tags, in about a minute
     permissions:
       contents: read
@@ -350,12 +350,12 @@ jobs:
       matrix:
         image: ${{ fromJSON(needs.reuse.outputs.build) }}
         platform:
-          # 16 Depot cores: these builds are CPU-bound, and a release waits on them.
+          # These builds are CPU-bound, and a release waits on them.
           - arch: amd64
-            runner: depot-ubuntu-24.04-16
-          # 16 Depot Arm cores, as amd64 has (scripts/runner-class.test.ts).
+            runner: ubuntu-latest
+          # GitHub's native Arm runner, as amd64 has its own (scripts/runner-class.test.ts).
           - arch: arm64
-            runner: depot-ubuntu-24.04-arm-16
+            runner: ubuntu-24.04-arm
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -424,7 +424,7 @@ jobs:
     name: ${{ matrix.image }} manifest
     needs: [components, reuse, component-images]
     if: needs.reuse.outputs.build != '[]'
-    runs-on: depot-ubuntu-24.04-4
+    runs-on: ubuntu-latest
     timeout-minutes: 20 # joins the architectures, in minutes
     permissions:
       contents: read
@@ -559,7 +559,7 @@ jobs:
       ((needs.component-images.result == 'success' && needs.component-manifests.result == 'success') ||
        (needs.reuse.outputs.build == '[]' && needs.component-images.result == 'skipped' &&
         needs.component-manifests.result == 'skipped'))
-    runs-on: depot-ubuntu-24.04-4
+    runs-on: ubuntu-latest
     timeout-minutes: 20 # writes the release manifest, in minutes
     outputs:
       artifact: container-images

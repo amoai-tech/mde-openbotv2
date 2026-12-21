@@ -3452,10 +3452,9 @@ describe("the rules name the jobs the workflows run", () => {
     expect(EXEMPT.filter((file) => !inWebKit.includes(file))).toEqual([]);
   });
 
-  test("ci.yml: the WebKit list fits a fork's 4-core runner and keeps the larger runners' settings", () => {
-    // On a fork's standard runner, eight workers timed tests out and crashed WebKit's renderer on
-    // every outside pull request that touched the app. There it runs two at a time with more time
-    // per test; on the larger runners it runs one file per two cores and 30 minutes.
+  test("ci.yml: the WebKit list fits the 4-core runner", () => {
+    // On a standard 4-core runner, eight workers timed tests out and crashed WebKit's renderer.
+    // Every run takes that runner now, so WebKit runs two files at a time with more time per test.
     const parsed = Bun.YAML.parse(
       readFileSync(join(ROOT, ".github/workflows/ci.yml"), "utf8"),
     ) as {
@@ -3472,9 +3471,8 @@ describe("the rules name the jobs the workflows run", () => {
     const job = parsed.jobs["app-browser-webkit"];
     const fork =
       "github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository";
-    // A fork's standard runner, and otherwise the other browser jobs' runner (its class is
-    // scripts/runner-class.test.ts's).
-    expect(job?.["runs-on"]).toStartWith(`\${{ ${fork} && 'ubuntu-latest' || `);
+    // The same standard runner as the other browser jobs (its class is scripts/runner-class.test.ts's).
+    expect(job?.["runs-on"]).toBe("ubuntu-latest");
     expect(job?.["runs-on"]).toBe(parsed.jobs["app-browser"]?.["runs-on"]);
     // One file per two of the runner's cores, whatever its size, as browserParallel
     // (scripts/ci-run-tests.ts): a fixed eight on 8 cores timed tests out.
@@ -3492,9 +3490,9 @@ describe("the rules name the jobs the workflows run", () => {
     expect(list).toContain(
       'bun test --parallel="$TEST_WORKERS" --max-concurrency="$TEST_CONCURRENCY" --timeout="$TEST_TIMEOUT_MS" ',
     );
-    // A file that marks its groups `describe.concurrent` runs four of its tests at a time on the
-    // larger runners, and one at a time on a fork's 4 cores, where two files at once fill them.
-    expect(job?.env?.TEST_CONCURRENCY).toBe(`\${{ ${fork} && '1' || '4' }}`);
+    // A file that marks its groups `describe.concurrent` runs one test at a time: two files at once
+    // fill the runner's 4 cores.
+    expect(job?.env?.TEST_CONCURRENCY).toBe("1");
   });
 
   test("desktop.yml: core, each platform the shared build makes, and the live tests beside them", () => {

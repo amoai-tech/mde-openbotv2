@@ -43,7 +43,12 @@ function repo(withGuard: boolean) {
   };
   git("init", "-qb", "main");
   // Today's policy, pretty-printed as a writer would leave it.
-  const base = edit(POLICY, () => {});
+  // A fresh distribution has no earlier databases to upgrade from; a few keep the two edits below
+  // in different places, as they are in a policy that lists some.
+  const base = edit(POLICY, (p) => {
+    if (p.compatibility.database.from.length < 3)
+      p.compatibility.database.from = ["0001_a", "0002_b", "0003_c"];
+  });
   commit(base, "main");
   git("checkout", "-qb", "a");
   commit(

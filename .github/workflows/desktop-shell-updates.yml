@@ -23,7 +23,7 @@ defaults:
 jobs:
   release-tag:
     name: Dispatched from a release tag
-    runs-on: depot-ubuntu-24.04-4
+    runs-on: ubuntu-latest
     timeout-minutes: 5
     # No environment and no secrets: a branch dispatch stops here, before reviewers are asked.
     permissions:
@@ -59,13 +59,13 @@ jobs:
       matrix:
         platform:
           - name: macos
-            runner: depot-macos-26
+            runner: macos-26
             bundle: app
           - name: windows
-            runner: depot-windows-2025-16
+            runner: windows-2025
             bundle: nsis
           - name: linux
-            runner: depot-ubuntu-24.04-16
+            runner: ubuntu-latest
             bundle: appimage
     env:
       OPENBOT_DISTRIBUTION_ID: ${{ vars.OPENBOT_DISTRIBUTION_ID }}

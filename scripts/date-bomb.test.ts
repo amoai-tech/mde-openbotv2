@@ -963,9 +963,9 @@ console.log(JSON.stringify({ reads, bad: [...bad] }));
     ))
       expect(bombFlags).toContain(flag);
     expect(bomb.env?.TEST_TIMEOUT_MS).toBe(ci.env?.TEST_TIMEOUT_MS);
-    // CI's own value on a pull request from this repository: the last of its expression's choices.
+    // CI's own value: the same standard runner, so the same count.
     expect(bomb.env?.TEST_CONCURRENCY).toBe(
-      ci.env?.TEST_CONCURRENCY?.match(/'(\d+)' \}\}$/)?.[1],
+      ci.env?.TEST_CONCURRENCY?.replace(/'/g, ""),
     );
   });
 

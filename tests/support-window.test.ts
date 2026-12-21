@@ -1,5 +1,13 @@
 import { describe, expect, test, setDefaultTimeout } from "bun:test";
-import { readFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { tmpdir } from "node:os";
+import {
+  mkdtempSync,
+  mkdirSync,
+  rmSync,
+  writeFileSync,
+  readFileSync,
+} from "node:fs";
 import { join } from "node:path";
 import { parse } from "yaml";
 import {
@@ -9,6 +17,7 @@ import {
   lastRelease,
   minimumViolations,
   type Release,
+  releaseSpec,
   sunsetViolations,
   windowReleases,
 } from "../scripts/support-window";
@@ -324,4 +333,56 @@ test("this tree holds the window", () => {
   expect(output).toContain("The window: 29 releases since 2025-11-17");
   // The minimums, once published, are held by the rule above; until then there are none to hold.
   expect(run.exitCode, output).toBe(0);
+});
+
+// MDE V2 starts without published releases; exercise the actual first-release check.
+test("the initial MDE release retains the full support window", () => {
+  const run = Bun.spawnSync(
+    [
+      process.execPath,
+      join(root, "scripts", "support-window.ts"),
+      "check",
+      "--releases",
+      join(import.meta.dir, "fixtures", "support-window", "no-releases.json"),
+    ],
+    {
+      env: { ...process.env, SUPPORT_WINDOW_NOW: "2026-12-19T00:00:00Z" },
+      stdout: "pipe",
+      stderr: "pipe",
+    },
+  );
+  expect(run.exitCode, `${run.stdout}${run.stderr}`).toBe(0);
+});
+
+test("fetching a missing release tag preserves full Git history", () => {
+  const dir = mkdtempSync(join(tmpdir(), "support-window-history-"));
+  const origin = join(dir, "origin");
+  const checkout = join(dir, "checkout");
+  const git = (cwd: string, ...args: string[]) =>
+    execFileSync("git", ["-C", cwd, ...args], {
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "pipe"],
+    }).trim();
+  const previous = process.env.SUPPORT_WINDOW_RELEASE_SPECS;
+  try {
+    delete process.env.SUPPORT_WINDOW_RELEASE_SPECS;
+    mkdirSync(origin);
+    git(origin, "init");
+    git(origin, "config", "user.email", "test@example.com");
+    git(origin, "config", "user.name", "Test");
+    mkdirSync(join(origin, "api"));
+    writeFileSync(join(origin, "api", "openapi.yaml"), "openapi: 3.1.0\n");
+    git(origin, "add", ".");
+    git(origin, "commit", "-m", "initial spec");
+    git(origin, "commit", "--allow-empty", "-m", "release");
+    git(dir, "clone", "--no-tags", origin, checkout);
+    git(origin, "tag", "v1.0.0");
+    expect(releaseSpec(checkout, "v1.0.0")).toEqual({ openapi: "3.1.0" });
+    expect(git(checkout, "rev-parse", "--is-shallow-repository")).toBe("false");
+    expect(git(checkout, "rev-list", "--count", "HEAD")).toBe("2");
+  } finally {
+    if (previous === undefined) delete process.env.SUPPORT_WINDOW_RELEASE_SPECS;
+    else process.env.SUPPORT_WINDOW_RELEASE_SPECS = previous;
+    rmSync(dir, { recursive: true, force: true });
+  }
 });

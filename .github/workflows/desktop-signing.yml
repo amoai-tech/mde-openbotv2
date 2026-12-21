@@ -95,7 +95,7 @@ jobs:
   reuse:
     name: Signing regressions already passed on this tree
     if: github.event_name != 'pull_request'
-    runs-on: depot-ubuntu-24.04-4
+    runs-on: ubuntu-latest
     timeout-minutes: 5 # two API reads
     permissions:
       contents: read
@@ -128,9 +128,8 @@ jobs:
     needs: reuse
     # On a pull request `reuse` is skipped, and this always runs.
     if: ${{ !cancelled() && needs.reuse.outputs.passed != 'true' }}
-    # Depot's Windows Server 2025, with the 4 cores GitHub's standard runner had; a fork's run
-    # keeps GitHub's own.
-    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'windows-2025' || 'depot-windows-2025-4' }}
+    # GitHub's Windows Server 2025 runner, 4 cores.
+    runs-on: windows-2025
     # Windows' own shell, not the workflow's bash (scripts/shell-parse.test.ts).
     defaults:
       run:
@@ -174,7 +173,7 @@ jobs:
       - if: failure() && !contains(needs.*.result, 'cancelled') && !contains(needs.*.result, 'failure')
         uses: $/.github/actions/stop-on-failure
         with:
-          runner: depot-ubuntu-24.04-4
+          runner: ubuntu-latest
 
   # Beside the regressions, not after them: nothing is attached until they have passed (`publish`
   # here, `signed installers` in Publish release), and a signing job that needs no other job waits
@@ -197,7 +196,7 @@ jobs:
     permissions:
       contents: read
       id-token: write
-    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'windows-2025' || 'depot-windows-2025-16' }}
+    runs-on: windows-2025
     timeout-minutes: 60
     defaults:
       run:
@@ -392,7 +391,7 @@ jobs:
       github.event_name == 'workflow_dispatch' && inputs.signing-mode == 'keyvault' &&
       (inputs.release-tag != '' || startsWith(github.ref, 'refs/heads/release/publish/v'))
     environment: macos-signing
-    runs-on: depot-ubuntu-24.04-4
+    runs-on: ubuntu-latest
     # Waits for `sign` (its own limit is 60 minutes), then signs in under a minute.
     timeout-minutes: 75
     permissions:
@@ -485,7 +484,7 @@ jobs:
       (needs.checks.result == 'success' ||
        (needs.checks.result == 'skipped' && needs.reuse.outputs.passed == 'true')) &&
       github.event_name == 'workflow_dispatch' && inputs.release-tag != ''
-    runs-on: depot-ubuntu-24.04-4
+    runs-on: ubuntu-latest
     timeout-minutes: 15
     # `actions: write` to start Downloads sync when this run makes the release Latest
     # (scripts/release-make-latest.sh).

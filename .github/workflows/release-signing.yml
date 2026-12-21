@@ -42,7 +42,7 @@ jobs:
   # scripts/release-build-kind.sh, in each signing job, holds package.json to the same version.
   ref:
     name: release PR branch
-    runs-on: depot-ubuntu-24.04-4
+    runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions: {}
     steps:
