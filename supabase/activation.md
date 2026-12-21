@@ -9,3 +9,10 @@ This repository preserves the existing MDE business schema. OpenBot operational 
 5. Record the exact revision, target, migration ledger, test results and recovery evidence. If the ledger already matches, no hosted migration is needed. Keep historical imports and owner bootstrap procedures in the README separate from routine deployment; do not rerun them on populated data.
 
 References: [Supabase migrations](https://supabase.com/docs/guides/deployment/database-migrations), [database connections](https://supabase.com/docs/guides/database/connecting-to-postgres), [RLS](https://supabase.com/docs/guides/database/postgres/row-level-security).
+
+## Intentional schema boundaries
+
+- The source registry and private role audit have RLS enabled with no general read policy. Rental search uses the scoped catalog RPC, not the source registry. The disposable catalog probe verifies both successful search and denied direct reads.
+- Resolver login, capability and function owner are separate roles. The ACL probe rejects unsafe attributes and unexpected memberships; only the dedicated login may SET the resolver capability (apart from the migration operator).
+- Applied lead and partner constraints are preserved. Future large-table changes should assess lock duration and use staged validation where supported. Do not rewrite migration history.
+- Generated bigint and text types reflect the database generator; no application consumer of these audit IDs was found in the inspected paths. Preserve exact bigint values as strings at future JSON boundaries. Nullable indexes and generated casts are not changed without evidence. Shared timestamp triggers intentionally reuse the same update function.

@@ -59,6 +59,17 @@ echo 'Neighborhood import: 13 exact source rows, repeat, unrelated row preservat
 
 echo 'Neighborhoods schema, constraints, public read, denied writes, private fields, rollback: PASS.'
 sql < supabase/probes/rental_catalog.sql
+sql < supabase/probes/profile_resolver_acl.sql
+# Prove the ACL probe detects drift in this disposable cluster.
+sql -c 'alter role mde_actor_resolver bypassrls;' >/dev/null
+if sql < supabase/probes/profile_resolver_acl.sql > /tmp/"$name"-acl.log 2>&1; then
+  echo 'Unsafe resolver role accepted' >&2; exit 1
+fi
+grep -q 'Unsafe resolver role attributes or memberships' /tmp/"$name"-acl.log
+rm /tmp/"$name"-acl.log
+sql -c 'alter role mde_actor_resolver nobypassrls;' >/dev/null
+sql < supabase/probes/profile_resolver_acl.sql
+echo 'Resolver ACL and unsafe role rejection: PASS.'
 test "$(sql -At -c 'select count(*) from public.apartments;')" = 0
 test "$(sql -At -c 'select count(*) from public.profiles;')" = 0
 echo 'Combined identity, neighborhoods and rental search schema/ACL/rollback: PASS.'

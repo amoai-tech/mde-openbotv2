@@ -1,5 +1,19 @@
 -- Disposable QA only. The provisioner and resolver are separate capabilities.
 begin;
+-- Assert the complete role boundary, including pre-existing cluster roles.
+do $$ begin
+  if (select count(*) from pg_roles where rolname in ('mde_actor_resolver','mde_actor_resolver_login','mde_actor_resolver_owner')) <> 3
+    or exists (select 1 from pg_roles where rolname in ('mde_actor_resolver','mde_actor_resolver_login','mde_actor_resolver_owner')
+      and (rolsuper or rolbypassrls or rolinherit or rolcreaterole or rolcreatedb or rolreplication
+        or rolcanlogin <> (rolname = 'mde_actor_resolver_login')))
+    or (select count(*) from pg_auth_members where member = 'mde_actor_resolver_login'::regrole) <> 1
+    or not exists (select 1 from pg_auth_members where member = 'mde_actor_resolver_login'::regrole
+      and roleid = 'mde_actor_resolver'::regrole and set_option and not inherit_option and not admin_option)
+    or exists (select 1 from pg_auth_members where member in ('mde_actor_resolver'::regrole,'mde_actor_resolver_owner'::regrole))
+    or exists (select 1 from pg_auth_members where roleid in ('mde_actor_resolver'::regrole,'mde_actor_resolver_login'::regrole,'mde_actor_resolver_owner'::regrole)
+      and member <> 'postgres'::regrole and not (roleid = 'mde_actor_resolver'::regrole and member = 'mde_actor_resolver_login'::regrole))
+  then raise exception 'Unsafe resolver role attributes or memberships'; end if;
+end $$;
 do $$
 begin
   if has_function_privilege('mde_profile_runtime','mde_private.resolve_profile_actor(text)','EXECUTE')

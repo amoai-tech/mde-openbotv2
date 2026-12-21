@@ -85,6 +85,10 @@ begin
   exception when invalid_parameter_value then null; end;
   begin perform mde_private.search_rentals(p_neighborhood_slug => ' QA '); raise exception 'Malformed neighborhood accepted';
   exception when invalid_parameter_value then null; end;
+  begin perform source_key from public.rental_listing_sources; raise exception 'Source registry leaked';
+  exception when insufficient_privilege then null; end;
+  begin perform id from mde_private.user_role_events; raise exception 'Private audit leaked';
+  exception when insufficient_privilege then null; end;
   begin perform landlord_id from public.apartments; raise exception 'Private owner leaked';
   exception when insufficient_privilege then null; end;
   begin perform mde_private.ensure_profile('qa-rentals','forged','x@example.invalid',null); raise exception 'Rental reader can provision profiles';
