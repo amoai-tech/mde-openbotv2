@@ -1,0 +1,24 @@
+examples/mde/data/Caddyfile
+  h_d6ab5cbf015cfa 7-8
+examples/mde/data/ingress-entrypoint.sh
+  h_d6ab5cbf015cfa 23-27
+examples/mde/data/provision.ts
+  h_d6ab5cbf015cfa 54-56,80,110-113
+examples/mde/data/server.ts
+  h_d6ab5cbf015cfa 26,71-78,117,134
+tests/mde-profile-postgres.integration.test.ts
+  h_d6ab5cbf015cfa 381-386
+tests/mde-profile-readiness.test.ts
+  h_d6ab5cbf015cfa 2,39-46
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "d515b984f169cbfe6645a203ea80c1e1aa988189",
+  "prompts": {},
+  "humans": {
+    "h_d6ab5cbf015cfa": {
+      "author": "amo-tech-ai <it@socialmediaville.ca>"
+    }
+  }
+}
