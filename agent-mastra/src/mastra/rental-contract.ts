@@ -6,6 +6,10 @@ import {
   type SearchRentalRow,
   toRentalError,
 } from "../../../examples/mde/rentals/db";
+import { RenderUiSchema, rentalRenderUi } from "./rental-cards";
+
+/** Cards per result: a wall of fifty is not an answer; the person can narrow or ask for more. */
+const MAX_CARDS = 6;
 
 const nonEmpty = z.string().trim().min(1);
 const currencyCode = z.string().regex(/^[A-Z]{3}$/);
@@ -195,6 +199,9 @@ type SearchRentalListing = z.infer<typeof SearchRentalListingSchema>;
 export const SearchRentalsOutputSchema = z
   .object({
     listings: z.array(SearchRentalListingSchema).max(50),
+    renderUi: RenderUiSchema.nullable().describe(
+      "Cards for these listings, ready for render_ui. Null when there are none.",
+    ),
     truncated: z
       .boolean()
       .describe(
@@ -226,6 +233,9 @@ export const GetRentalDetailsOutputSchema = z
   .object({
     found: z.boolean(),
     listing: RentalListingSchema.nullable(),
+    renderUi: RenderUiSchema.nullable().describe(
+      "A card for this listing, ready for render_ui. Null when not found.",
+    ),
   })
   .strict()
   .superRefine((value, ctx) => {
@@ -418,8 +428,19 @@ export function createRentalTools({ database }: { database: RentalDatabase }) {
           listings.push(listing);
           bytes += size;
         }
+        // The cards travel in the same response, so they count against the same budget.
+        let renderUi = rentalRenderUi(listings.slice(0, MAX_CARDS));
+        while (
+          listings.length > 0 &&
+          bytes + Buffer.byteLength(JSON.stringify(renderUi), "utf8") > 48_000
+        ) {
+          const dropped = listings.pop() as SearchRentalListing;
+          bytes -= Buffer.byteLength(JSON.stringify(dropped), "utf8") + 1;
+          renderUi = rentalRenderUi(listings.slice(0, MAX_CARDS));
+        }
         return SearchRentalsOutputSchema.parse({
           listings,
+          renderUi,
           returned: listings.length,
           truncated: listings.length < rows.length,
           mayHaveMore:
@@ -446,6 +467,7 @@ export function createRentalTools({ database }: { database: RentalDatabase }) {
         return GetRentalDetailsOutputSchema.parse({
           found: row !== null,
           listing: row === null ? null : mapRentalRow(row),
+          renderUi: row === null ? null : rentalRenderUi([mapRentalRow(row)]),
         });
       } catch (error) {
         throw toRentalError(error);

@@ -1,0 +1,757 @@
+{
+  "1.0": {
+    "supportedCatalogIds": ["openbot/ui@1", "copilotkit/standard@1"],
+    "inlineCatalogs": [
+      {
+        "catalogId": "openbot/ui@1",
+        "protocolVersion": "1.0",
+        "components": {
+          "Grid": {
+            "props": {
+              "type": "object",
+              "properties": {
+                "align": {
+                  "type": "string",
+                  "enum": ["start", "center", "end", "baseline", "stretch"]
+                },
+                "justify": {
+                  "type": "string",
+                  "enum": [
+                    "start",
+                    "center",
+                    "end",
+                    "spaceBetween",
+                    "spaceAround",
+                    "spaceEvenly",
+                    "stretch"
+                  ]
+                },
+                "wrap": {
+                  "type": "string",
+                  "enum": ["nowrap", "wrap", "wrap-reverse"]
+                },
+                "gap": {
+                  "type": ["number", "string"],
+                  "description": "4px steps when a number"
+                },
+                "rowGap": {
+                  "type": ["number", "string"]
+                },
+                "columnGap": {
+                  "type": ["number", "string"]
+                },
+                "padding": {
+                  "type": ["number", "string"],
+                  "description": "4px steps when a number"
+                },
+                "background": {
+                  "type": "string",
+                  "description": "Leave it unset. A surface token such as surface, surface-secondary, info, success, warning, danger, discovery, or one with -solid, or a CSS color. Only one summary panel in a Card uses \"surface-secondary\""
+                },
+                "border": {
+                  "type": "boolean"
+                },
+                "borderColor": {
+                  "type": "string",
+                  "enum": [
+                    "default",
+                    "subtle",
+                    "strong",
+                    "info",
+                    "warning",
+                    "caution",
+                    "success",
+                    "danger",
+                    "discovery"
+                  ]
+                },
+                "radius": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": [
+                        "2xs",
+                        "xs",
+                        "sm",
+                        "md",
+                        "lg",
+                        "xl",
+                        "2xl",
+                        "3xl",
+                        "4xl",
+                        "full"
+                      ]
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "topLeft": {
+                          "type": "string"
+                        },
+                        "topRight": {
+                          "type": "string"
+                        },
+                        "bottomLeft": {
+                          "type": "string"
+                        },
+                        "bottomRight": {
+                          "type": "string"
+                        }
+                      },
+                      "additionalProperties": false
+                    }
+                  ]
+                },
+                "width": {
+                  "type": ["number", "string"]
+                },
+                "height": {
+                  "type": ["number", "string"]
+                },
+                "minWidth": {
+                  "type": ["number", "string"]
+                },
+                "maxWidth": {
+                  "type": ["number", "string"]
+                },
+                "minHeight": {
+                  "type": ["number", "string"]
+                },
+                "maxHeight": {
+                  "type": ["number", "string"]
+                },
+                "flex": {
+                  "type": "number"
+                },
+                "weight": {
+                  "type": "number",
+                  "description": "flex-grow in a Row or Column"
+                },
+                "aspectRatio": {
+                  "type": "string"
+                },
+                "scrollable": {
+                  "type": "boolean"
+                },
+                "clip": {
+                  "type": "boolean"
+                },
+                "shadow": {
+                  "type": "boolean"
+                },
+                "inline": {
+                  "type": "boolean"
+                },
+                "role": {
+                  "type": "string",
+                  "description": "ARIA role"
+                },
+                "flush": {
+                  "type": "boolean",
+                  "description": "No padding"
+                },
+                "minSize": {
+                  "type": ["number", "string"],
+                  "description": "Minimum width and height"
+                },
+                "maxSize": {
+                  "type": ["number", "string"],
+                  "description": "Maximum width and height"
+                },
+                "disableAutoSpacing": {
+                  "type": "boolean",
+                  "description": "No default gap between children"
+                },
+                "columns": {
+                  "type": ["number", "string"],
+                  "description": "Column count or CSS template. Default 2"
+                },
+                "minChildWidth": {
+                  "type": ["number", "string"]
+                },
+                "rows": {
+                  "type": ["number", "string"]
+                }
+              },
+              "additionalProperties": false
+            },
+            "description": "A CSS grid container. On a narrow screen, its columns collapse towards one column.",
+            "events": {
+              "onVisible": {
+                "description": "Sent once, the first time the container scrolls into view. Use it to load more content lazily.",
+                "parameters": {
+                  "type": "object",
+                  "properties": {},
+                  "additionalProperties": false
+                }
+              }
+            },
+            "slots": {
+              "children": "multiple"
+            },
+            "parameterOrder": [
+              "children",
+              "columns",
+              "minChildWidth",
+              "rows",
+              "onVisible",
+              "align",
+              "justify",
+              "wrap",
+              "gap",
+              "rowGap",
+              "columnGap",
+              "padding",
+              "background",
+              "border",
+              "borderColor",
+              "radius",
+              "width",
+              "height",
+              "minWidth",
+              "maxWidth",
+              "minHeight",
+              "maxHeight",
+              "flex",
+              "weight",
+              "aspectRatio",
+              "scrollable",
+              "clip",
+              "shadow",
+              "inline",
+              "role",
+              "flush",
+              "minSize",
+              "maxSize",
+              "disableAutoSpacing"
+            ]
+          },
+          "Column": {
+            "props": {
+              "type": "object",
+              "properties": {
+                "align": {
+                  "type": "string",
+                  "enum": ["start", "center", "end", "baseline", "stretch"]
+                },
+                "justify": {
+                  "type": "string",
+                  "enum": [
+                    "start",
+                    "center",
+                    "end",
+                    "spaceBetween",
+                    "spaceAround",
+                    "spaceEvenly",
+                    "stretch"
+                  ]
+                },
+                "wrap": {
+                  "type": "string",
+                  "enum": ["nowrap", "wrap", "wrap-reverse"]
+                },
+                "gap": {
+                  "type": ["number", "string"],
+                  "description": "4px steps when a number"
+                },
+                "rowGap": {
+                  "type": ["number", "string"]
+                },
+                "columnGap": {
+                  "type": ["number", "string"]
+                },
+                "padding": {
+                  "type": ["number", "string"],
+                  "description": "4px steps when a number"
+                },
+                "background": {
+                  "type": "string",
+                  "description": "Leave it unset. A surface token such as surface, surface-secondary, info, success, warning, danger, discovery, or one with -solid, or a CSS color. Only one summary panel in a Card uses \"surface-secondary\""
+                },
+                "border": {
+                  "type": "boolean"
+                },
+                "borderColor": {
+                  "type": "string",
+                  "enum": [
+                    "default",
+                    "subtle",
+                    "strong",
+                    "info",
+                    "warning",
+                    "caution",
+                    "success",
+                    "danger",
+                    "discovery"
+                  ]
+                },
+                "radius": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": [
+                        "2xs",
+                        "xs",
+                        "sm",
+                        "md",
+                        "lg",
+                        "xl",
+                        "2xl",
+                        "3xl",
+                        "4xl",
+                        "full"
+                      ]
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "topLeft": {
+                          "type": "string"
+                        },
+                        "topRight": {
+                          "type": "string"
+                        },
+                        "bottomLeft": {
+                          "type": "string"
+                        },
+                        "bottomRight": {
+                          "type": "string"
+                        }
+                      },
+                      "additionalProperties": false
+                    }
+                  ]
+                },
+                "width": {
+                  "type": ["number", "string"]
+                },
+                "height": {
+                  "type": ["number", "string"]
+                },
+                "minWidth": {
+                  "type": ["number", "string"]
+                },
+                "maxWidth": {
+                  "type": ["number", "string"]
+                },
+                "minHeight": {
+                  "type": ["number", "string"]
+                },
+                "maxHeight": {
+                  "type": ["number", "string"]
+                },
+                "flex": {
+                  "type": "number"
+                },
+                "weight": {
+                  "type": "number",
+                  "description": "flex-grow in a Row or Column"
+                },
+                "aspectRatio": {
+                  "type": "string"
+                },
+                "scrollable": {
+                  "type": "boolean"
+                },
+                "clip": {
+                  "type": "boolean"
+                },
+                "shadow": {
+                  "type": "boolean"
+                },
+                "inline": {
+                  "type": "boolean"
+                },
+                "role": {
+                  "type": "string",
+                  "description": "ARIA role"
+                },
+                "flush": {
+                  "type": "boolean",
+                  "description": "No padding"
+                },
+                "minSize": {
+                  "type": ["number", "string"],
+                  "description": "Minimum width and height"
+                },
+                "maxSize": {
+                  "type": ["number", "string"],
+                  "description": "Maximum width and height"
+                },
+                "disableAutoSpacing": {
+                  "type": "boolean",
+                  "description": "No default gap between children"
+                }
+              },
+              "additionalProperties": false
+            },
+            "description": "A vertical flex container. Its default gap already separates sections, so do not add padding, background or a Spacer for space.",
+            "events": {
+              "onVisible": {
+                "description": "Sent once, the first time the container scrolls into view. Use it to load more content lazily.",
+                "parameters": {
+                  "type": "object",
+                  "properties": {},
+                  "additionalProperties": false
+                }
+              }
+            },
+            "slots": {
+              "children": "multiple"
+            },
+            "parameterOrder": [
+              "children",
+              "onVisible",
+              "align",
+              "justify",
+              "wrap",
+              "gap",
+              "rowGap",
+              "columnGap",
+              "padding",
+              "background",
+              "border",
+              "borderColor",
+              "radius",
+              "width",
+              "height",
+              "minWidth",
+              "maxWidth",
+              "minHeight",
+              "maxHeight",
+              "flex",
+              "weight",
+              "aspectRatio",
+              "scrollable",
+              "clip",
+              "shadow",
+              "inline",
+              "role",
+              "flush",
+              "minSize",
+              "maxSize",
+              "disableAutoSpacing"
+            ]
+          },
+          "EntityCard": {
+            "props": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "type": "string",
+                  "description": "The name"
+                },
+                "subtitle": {
+                  "type": "string",
+                  "description": "A second line, for example the brand or category"
+                },
+                "description": {
+                  "type": "string",
+                  "description": "Up to three lines"
+                },
+                "image": {
+                  "type": "string",
+                  "description": "An image URL"
+                },
+                "imageAspectRatio": {
+                  "type": "string",
+                  "description": "Default \"4 / 3\""
+                },
+                "meta": {
+                  "type": "string",
+                  "description": "A short fact line, for example \"$29 / month\" or \"Open until 22:00\""
+                },
+                "badge": {
+                  "type": "object",
+                  "properties": {
+                    "label": {
+                      "type": "string"
+                    },
+                    "color": {
+                      "type": "string",
+                      "enum": [
+                        "secondary",
+                        "success",
+                        "danger",
+                        "warning",
+                        "info",
+                        "discovery"
+                      ]
+                    }
+                  },
+                  "required": ["label"],
+                  "additionalProperties": false
+                },
+                "rating": {
+                  "type": "number",
+                  "description": "0 to 5, shown as stars"
+                },
+                "ratingCount": {
+                  "type": "number",
+                  "description": "The number of ratings"
+                },
+                "href": {
+                  "type": "string",
+                  "description": "Opens this URL in a new tab when the user clicks the card"
+                },
+                "actions": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "label": {
+                        "type": "string"
+                      },
+                      "href": {
+                        "type": "string",
+                        "description": "Opens this URL in a new tab"
+                      },
+                      "variant": {
+                        "type": "string",
+                        "enum": ["solid", "soft", "outline", "ghost"]
+                      }
+                    },
+                    "required": ["label"],
+                    "additionalProperties": false
+                  },
+                  "maxItems": 3,
+                  "description": "Up to three buttons. A button without href sends onAction with its label"
+                },
+                "layout": {
+                  "type": "string",
+                  "enum": ["vertical", "horizontal"],
+                  "description": "Default \"vertical\". \"horizontal\" puts the image on the left"
+                },
+                "width": {
+                  "type": ["number", "string"]
+                }
+              },
+              "required": ["title"],
+              "additionalProperties": false
+            },
+            "description": "A card for one product, place, person or listing: image, title, subtitle, description, a price or meta line, badge, rating and up to three buttons. href opens a page; onClick is sent when bound. Use a Grid of them for several things.",
+            "events": {
+              "onClick": {
+                "description": "Sent when the user clicks the card and it has no href.",
+                "parameters": {
+                  "type": "object",
+                  "properties": {},
+                  "additionalProperties": false
+                }
+              },
+              "onAction": {
+                "description": "Sent when the user clicks a button without href. The args carry the label of the button.",
+                "parameters": {
+                  "type": "object",
+                  "properties": {
+                    "label": {
+                      "type": "string",
+                      "description": "The label of the clicked button"
+                    }
+                  },
+                  "required": ["label"],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "parameterOrder": [
+              "title",
+              "actions",
+              "onAction",
+              "onClick",
+              "subtitle",
+              "description",
+              "image",
+              "imageAspectRatio",
+              "meta",
+              "badge",
+              "rating",
+              "ratingCount",
+              "href",
+              "layout",
+              "width"
+            ]
+          }
+        },
+        "functions": {
+          "required": {
+            "description": "Valid when the value is not empty",
+            "parameters": {
+              "type": "object",
+              "description": "{ value: unknown }"
+            },
+            "returnType": "validationResult",
+            "allowedCallers": "rendererOnly"
+          },
+          "regex": {
+            "description": "Valid when the value matches the pattern",
+            "parameters": {
+              "type": "object",
+              "description": "{ value: string; pattern: string }"
+            },
+            "returnType": "validationResult",
+            "allowedCallers": "rendererOnly"
+          },
+          "length": {
+            "description": "Valid when the length of the value is within min and max",
+            "parameters": {
+              "type": "object",
+              "description": "{ value: string; min?: number; max?: number }"
+            },
+            "returnType": "validationResult",
+            "allowedCallers": "rendererOnly"
+          },
+          "numeric": {
+            "description": "Valid when the value is a number within min and max",
+            "parameters": {
+              "type": "object",
+              "description": "{ value: number; min?: number; max?: number }"
+            },
+            "returnType": "validationResult",
+            "allowedCallers": "rendererOnly"
+          },
+          "email": {
+            "description": "Valid when the value is an email address",
+            "parameters": {
+              "type": "object",
+              "description": "{ value: string }"
+            },
+            "returnType": "validationResult",
+            "allowedCallers": "rendererOnly"
+          },
+          "formatString": {
+            "description": "Interpolates ${/path}, ${relative/path} and ${fn(arg: value)} in the value; \\${ is a literal",
+            "parameters": {
+              "type": "object",
+              "description": "{ value: string }"
+            },
+            "returnType": "string",
+            "allowedCallers": "rendererOnly"
+          },
+          "formatNumber": {
+            "description": "The number in the locale of the user",
+            "parameters": {
+              "type": "object",
+              "description": "{ value: number; decimals?: number; grouping?: boolean }"
+            },
+            "returnType": "string",
+            "allowedCallers": "rendererOnly"
+          },
+          "formatCurrency": {
+            "description": "The amount as money, with an ISO 4217 currency code",
+            "parameters": {
+              "type": "object",
+              "description": "{ value: number; currency: string; decimals?: number; grouping?: boolean }"
+            },
+            "returnType": "string",
+            "allowedCallers": "rendererOnly"
+          },
+          "formatDate": {
+            "description": "A date or ISO string in a TR35 pattern, for example \"MMM d, yyyy\" or \"HH:mm\"",
+            "parameters": {
+              "type": "object",
+              "description": "{ value: string | number; format: string }"
+            },
+            "returnType": "string",
+            "allowedCallers": "rendererOnly"
+          },
+          "pluralize": {
+            "description": "The string of the plural category of the value",
+            "parameters": {
+              "type": "object",
+              "description": "{ value: number; zero?: string; one?: string; two?: string; few?: string; many?: string; other: string }"
+            },
+            "returnType": "string",
+            "allowedCallers": "rendererOnly"
+          },
+          "openUrl": {
+            "description": "Opens an http(s) URL in a new tab. Only from an event",
+            "parameters": {
+              "type": "object",
+              "description": "{ url: string }"
+            },
+            "returnType": "void",
+            "allowedCallers": "rendererOnly",
+            "requiresUserActivation": true
+          },
+          "and": {
+            "description": "True when every value is true",
+            "parameters": {
+              "type": "object",
+              "description": "{ values: boolean[] }"
+            },
+            "returnType": "boolean",
+            "allowedCallers": "rendererOnly"
+          },
+          "or": {
+            "description": "True when any value is true",
+            "parameters": {
+              "type": "object",
+              "description": "{ values: boolean[] }"
+            },
+            "returnType": "boolean",
+            "allowedCallers": "rendererOnly"
+          },
+          "not": {
+            "description": "The negated value",
+            "parameters": {
+              "type": "object",
+              "description": "{ value: boolean }"
+            },
+            "returnType": "boolean",
+            "allowedCallers": "rendererOnly"
+          },
+          "calc": {
+            "description": "The value of an arithmetic expression over the other args, by name: + - * / % ( ), x ^ y (power), comparisons, && || !, cond ? a : b, min max round floor ceil abs pow sqrt exp ln log10, the constants pi and e, 'text' + name",
+            "parameters": {
+              "type": "object",
+              "description": "{ expression: string; [name: string]: number | string | boolean }"
+            },
+            "returnType": "any",
+            "allowedCallers": "rendererOnly"
+          },
+          "series": {
+            "description": "A list of count copies of item, for chart data and template lists. Put arithmetic in ${expression} strings in item, using the loop variable (default i, counting from start, default 1) and other named args. A whole-expression string retains the result type, so \"${i * monthlyCost}\" yields a number. Arguments, including nested calc or formatString calls in item, resolve before the series loop; those calls cannot use the loop variable. Example: {\"@call\":\"series\",\"args\":{\"count\":6,\"item\":{\"month\":\"${i}\",\"cost\":\"${i * monthlyCost}\"},\"monthlyCost\":{\"@path\":\"/monthlyCost\"}}}. Omit variable to use i.",
+            "parameters": {
+              "type": "object",
+              "description": "{ count: number; item: unknown; variable?: string; start?: number; [name: string]: unknown }"
+            },
+            "returnType": "array",
+            "allowedCallers": "rendererOnly"
+          }
+        }
+      }
+    ]
+  },
+  "metadata": {
+    "extensions": {
+      "copilotkit_format": 3,
+      "copilotkit_transport": "tool",
+      "copilotkit_targets": [
+        {
+          "id": "chat",
+          "kind": "chat"
+        },
+        {
+          "id": "canvas",
+          "kind": "inline",
+          "description": "The side canvas beside the conversation. Put an analysis here: several views together, such as a KPI, a chart, a table and their source, or anything the person will explore and follow up on."
+        }
+      ],
+      "copilotkit_surfaces": {},
+      "copilotkit_contextSent": false
+    }
+  }
+}
