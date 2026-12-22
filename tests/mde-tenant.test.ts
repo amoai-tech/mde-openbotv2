@@ -33,4 +33,9 @@ test("Ask MDE is told to pass the rental tools' renderUi to render_ui unchanged"
   expect(prompt).toContain(
     "If render_ui is unavailable or rejected, give a concise source-backed text answer",
   );
+  // A refused draw is retried once, then answered in text: an unbounded retry left a customer with
+  // nothing on the live deployment (22 Dec 2026).
+  expect(prompt).toContain("call it one more time with the same renderUi");
+  expect(prompt).toContain("never call render_ui a third time");
+  expect(prompt).not.toContain("call it again at once");
 });
