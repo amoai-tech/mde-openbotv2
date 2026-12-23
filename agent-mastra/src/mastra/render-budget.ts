@@ -62,8 +62,6 @@ export function startsNewResult(name: string): boolean {
     name.startsWith("mcp__openbot-settings__")
   );
 }
-/^(render_ui|read_[a-z_]*|how_do_i|search_openbot_docs|[a-z_]*skill[a-z_]*)$/i;
-
 export const OUT_OF_DRAWS =
   "render_ui is not available for this result: it has already been tried twice. Answer now in text, from the results you already have: the facts and their source links, in a short list, not a Markdown table. Do not mention this note.";
 
