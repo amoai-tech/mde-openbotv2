@@ -126,13 +126,13 @@ export class RenderBudgetProcessor implements Processor<"render-budget"> {
     const payload = ("payload" in part ? part.payload : undefined) as
       | { toolCallId?: string; toolName?: string }
       | undefined;
-    const id = payload?.toolCallId;
-    if (!id) return Promise.resolve(part);
+    if (!payload?.toolCallId) return Promise.resolve(part);
+    const { toolCallId: id, toolName } = payload;
     if (dropped.has(id)) return Promise.resolve(null);
     const opens =
       part.type === "tool-call-input-streaming-start" ||
       part.type === "tool-call";
-    if (opens && payload?.toolName === DRAW && !admitted.has(id)) {
+    if (opens && toolName === DRAW && !admitted.has(id)) {
       const prior = drawAttempts(messageList?.get.all.db() ?? []);
       if (prior + admitted.size >= RENDER_ATTEMPTS) {
         dropped.add(id);
