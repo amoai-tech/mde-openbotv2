@@ -26,8 +26,12 @@ import type {
 
 export const RENDER_ATTEMPTS = 2;
 const DRAW = "render_ui";
-/** Calls that belong to drawing a result, not to finding one. */
-const SAME_RESULT = new Set([DRAW, "read_ui_guide", "read_guide"]);
+/**
+ * Calls that belong to drawing a result, or that read instructions rather than find a result: they
+ * never start a new one, so a model cannot buy fresh draws by calling a harmless tool in between.
+ */
+const NOT_A_NEW_RESULT =
+  /^(render_ui|read_[a-z_]*|how_do_i|search_openbot_docs|[a-z_]*skill[a-z_]*)$/i;
 
 export const OUT_OF_DRAWS =
   "render_ui is not available for this result: it has already been tried twice. Answer now in text, from the results you already have: the facts and their source links, in a short list, not a Markdown table. Do not mention this note.";
@@ -35,6 +39,15 @@ export const OUT_OF_DRAWS =
 /** The tool results of a thread, oldest first, whichever shape the message part has. */
 function toolResults(messages: readonly unknown[]): string[] {
   const names: string[] = [];
+  const seen = new Set<string>();
+  /** A result seen twice (a thread stored and sent again) is one result. */
+  const add = (name: string, id: unknown) => {
+    if (typeof id === "string") {
+      if (seen.has(id)) return;
+      seen.add(id);
+    }
+    names.push(name);
+  };
   for (const message of messages) {
     const content = (message as { content?: unknown }).content;
     const parts = Array.isArray(content)
@@ -42,25 +55,25 @@ function toolResults(messages: readonly unknown[]): string[] {
       : ((content as { parts?: unknown[] } | undefined)?.parts ?? []);
     for (const part of parts as Record<string, unknown>[]) {
       if (part?.type === "tool-result" && typeof part.toolName === "string")
-        names.push(part.toolName);
+        add(part.toolName, part.toolCallId);
       else if (part?.type === "tool-invocation") {
         const call = part.toolInvocation as
-          | { state?: string; toolName?: string }
+          | { state?: string; toolName?: string; toolCallId?: string }
           | undefined;
         if (call?.state === "result" && call.toolName)
-          names.push(call.toolName);
+          add(call.toolName, call.toolCallId);
       } else if (
         typeof part?.type === "string" &&
         part.type.startsWith("tool-") &&
         part.type !== "tool-call" &&
         (part.state === "output-available" || part.state === "output-error")
       )
-        names.push(part.type.slice("tool-".length));
+        add(part.type.slice("tool-".length), part.toolCallId);
       else if (
         part?.type === "dynamic-tool" &&
         typeof part.toolName === "string"
       )
-        names.push(part.toolName);
+        add(part.toolName, part.toolCallId);
     }
   }
   return names;
@@ -71,7 +84,7 @@ export function drawAttempts(messages: readonly unknown[]): number {
   let attempts = 0;
   for (const name of toolResults(messages)) {
     if (name === DRAW) attempts += 1;
-    else if (!SAME_RESULT.has(name)) attempts = 0;
+    else if (!NOT_A_NEW_RESULT.test(name)) attempts = 0;
   }
   return attempts;
 }

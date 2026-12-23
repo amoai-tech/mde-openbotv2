@@ -141,6 +141,70 @@ describe("one drawing budget for every result", () => {
     expect(await offered(next)).toContain("render_ui");
   });
 
+  test("a harmless tool between draws does not buy a fresh budget", async () => {
+    const thread = [
+      ask("restaurants"),
+      ...call("web_search", "found"),
+      ...call("render_ui", refused),
+    ];
+    // Reading a guide, the docs or a skill is not a new result; a search is.
+    for (const name of [
+      "read_ui_guide",
+      "how_do_i",
+      "search_openbot_docs",
+      "load_skill",
+    ]) {
+      expect(
+        drawAttempts([
+          ...thread,
+          ...call(name, "x"),
+          ...call("render_ui", refused),
+        ]),
+      ).toBe(2);
+    }
+    expect(
+      drawAttempts([
+        ...thread,
+        ...call("web_search", "more"),
+        ...call("render_ui", refused),
+      ]),
+    ).toBe(1);
+  });
+
+  test("a call that has no result yet is not an attempt", () => {
+    const [pending] = call("render_ui", "x"); // the assistant's call, its result not back
+    expect(
+      drawAttempts([ask("a"), ...call("web_search", "found"), pending]),
+    ).toBe(0);
+  });
+
+  test("the same result sent twice is one attempt", () => {
+    const once = call("render_ui", refused);
+    expect(
+      drawAttempts([
+        ask("a"),
+        ...call("web_search", "found"),
+        ...once,
+        ...once,
+      ]),
+    ).toBe(1);
+  });
+
+  test("parallel draws in one step each count, so the next step is out of draws", async () => {
+    const [aOne, tOne] = call("render_ui", refused);
+    const [aTwo, tTwo] = call("render_ui", refused);
+    const thread = [
+      ask("trip"),
+      ...call("web_search", "found"),
+      aOne,
+      aTwo,
+      tOne,
+      tTwo,
+    ];
+    expect(drawAttempts(thread)).toBe(2);
+    expect(await offered(thread)).not.toContain("render_ui");
+  });
+
   test("drawAttempts counts across the shapes a stored thread can hold", () => {
     const stored = [
       {
