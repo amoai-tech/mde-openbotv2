@@ -12,6 +12,7 @@
  * translation belongs on OpenBot's side, in one place, where every remote Bot is governed the same
  * way — not in each harness.
  */
+import { AsyncLocalStorage } from "node:async_hooks";
 import { readFileSync } from "node:fs";
 import { basename, dirname, resolve } from "node:path";
 import { Agent } from "@mastra/core/agent";
@@ -41,6 +42,8 @@ import {
 import { withDefaultToolCallIndexes } from "./tool-call-index";
 
 /** The providers this Bot can drive: the ones whose SDK modules it loads below. */
+const connectedRequest = new AsyncLocalStorage<boolean>();
+
 const SUPPORTED_PROVIDERS = new Set(["openai", "anthropic"]);
 
 /**
@@ -79,6 +82,11 @@ async function buildModel(runPass?: RunPass) {
   // (shared/model-pass.ts).
   const pass =
     runPass && baseURL && onTheGateway(baseURL) ? runPass : undefined;
+  if (connectedRequest.getStore() && !pass) {
+    throw new Error(
+      "Connected Bot requires a run pass and configured OpenBot gateway",
+    );
+  }
   const key = pass?.token;
   const passing = pass ? passFetch(pass) : undefined;
 
@@ -337,7 +345,9 @@ function runPassFrom(
     pass = new RunPass(
       route.token,
       route.refresh,
-      process.env.MANAGED_AGENT_TOKEN ?? "",
+      connectedRequest.getStore()
+        ? ""
+        : (process.env.MANAGED_AGENT_TOKEN ?? ""),
     );
     runPasses.set(requestContext, pass);
   }
@@ -366,6 +376,9 @@ function managedAgent(
     // model against 4.0.35. Same interface at run time. Drop it when the lock moves to a newer core.
     model: async ({ requestContext }): Promise<MastraModelConfig> => {
       const pass = runPassFrom(requestContext);
+      if (connectedRequest.getStore() && !pass) {
+        throw new Error("Connected Bot requires an OpenBot model route");
+      }
       return (pass ? buildModel(pass) : deploymentModel) as MastraModelConfig;
     },
     /*
@@ -494,14 +507,9 @@ function carriesTheServerToken(request: Request): boolean {
   const managed = request.headers.get("x-openbot-agent-token");
   const authorization = request.headers.get("authorization");
   const bearer = authorization?.match(/^Bearer ([^\s,]+)$/i)?.[1];
-  // If both credentials are supplied, both must be valid. Never ignore a conflicting header.
+  if (managed !== null) return matches(managed.trim(), engine);
   return (
-    (managed !== null || authorization !== null) &&
-    (managed === null || matches(managed.trim(), engine)) &&
-    (authorization === null ||
-      (bearer !== undefined &&
-        connected !== engine &&
-        matches(bearer.trim(), connected)))
+    bearer !== undefined && connected !== engine && matches(bearer, connected)
   );
 }
 
@@ -517,7 +525,25 @@ export const mastra = new Mastra({
         if (!carriesTheServerToken(context.req.raw)) {
           return context.json({ error: "unauthorised" }, 401);
         }
-        return next();
+        const connected = !context.req.raw.headers.has("x-openbot-agent-token");
+        if (connected) {
+          const path = new URL(context.req.url).pathname;
+          const agent = encodeURIComponent(Object.keys(agents)[0]);
+          const allowed =
+            context.req.method === "GET"
+              ? [
+                  "/api/agents",
+                  `/api/agents/${agent}`,
+                  `/${agent}/capabilities`,
+                ].includes(path)
+              : context.req.method === "POST" &&
+                [
+                  `/api/agents/${agent}/generate`,
+                  `/api/agents/${agent}/stream`,
+                ].includes(path);
+          if (!allowed) return context.json({ error: "forbidden" }, 403);
+        }
+        return connectedRequest.run(connected, () => next());
       },
     ],
     apiRoutes: [
