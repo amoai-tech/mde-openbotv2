@@ -1,0 +1,23 @@
+agent-mastra/src/mastra/render-budget.test.ts
+  s_0a6a2d89cf12bd::t_05353a4a068c3a 197,237
+  s_0a6a2d89cf12bd::t_e7c505f7670b13 223-233
+  s_0a6a2d89cf12bd::t_2df9e64d503155 212
+agent-mastra/src/mastra/render-budget.ts
+  s_0a6a2d89cf12bd::t_3424d00c1a3c57 39,44-45
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "184a72fc7bd9b8a2608b36374369d5bde5736726",
+  "prompts": {},
+  "sessions": {
+    "s_0a6a2d89cf12bd": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0f0a3527-9ef8-49ba-be3f-7f02a8b5c387",
+        "model": "unknown"
+      },
+      "human_author": "amo-tech-ai <it@socialmediaville.ca>"
+    }
+  }
+}
