@@ -1,0 +1,56 @@
+agent-mastra/scripts/private-workflow-recovery.ts
+  s_0a6a2d89cf12bd::t_a02a95e9b860be 1-139
+scripts/mde-mastra-storage-smoke.sh
+  s_0a6a2d89cf12bd::t_38c39883960659 62
+  s_0a6a2d89cf12bd::t_16e4f676619e55 140-141
+  s_0a6a2d89cf12bd::t_9d189952703054 274
+agent-mastra/scripts/private-receipt-prune-probe.ts
+  s_0a6a2d89cf12bd::t_55106f0a748c9d 1-40
+agent-mastra/src/mastra/private-workflow-storage.test.ts
+  s_0a6a2d89cf12bd::t_026305231c70a1 1-254
+agent-mastra/Dockerfile
+  s_0a6a2d89cf12bd::t_b456937eaa9acd 11
+agent-mastra/src/mastra/index.ts
+  s_0a6a2d89cf12bd::t_f7ef2c2b959459 610-635,638-643
+  s_0a6a2d89cf12bd::t_d50cf27d931e7f 36-46
+  s_0a6a2d89cf12bd::t_cfd656e849e383 672-681
+agent-mastra/package.json
+  s_0a6a2d89cf12bd::t_6b0f7e23f4196b 9-10
+  s_0a6a2d89cf12bd::t_d85a2c18b4e281 17
+agent-mastra/scripts/private-run-authority-probe.ts
+  s_0a6a2d89cf12bd::t_eb0ea695013642 1-78
+agent-mastra/src/mastra/prune-receipts.test.ts
+  s_0a6a2d89cf12bd::t_87f13b6bff1cea 1-90
+agent-mastra/scripts/private-workflow-init.ts
+  s_0a6a2d89cf12bd::t_b92ea053fffbd8 1-20
+agent-mastra/src/mastra/private-workflow-storage.ts
+  s_0a6a2d89cf12bd::t_c5d61802d6a585 22
+  s_0a6a2d89cf12bd::t_92316f95bac68a 8-9
+  s_0a6a2d89cf12bd::t_d8c01678633697 315
+  s_0a6a2d89cf12bd::t_87af5ee3bacd2b 1-7,10-21,23-314,316-369,373-375,387-526
+  s_0a6a2d89cf12bd::t_c8ac850bf0e39a 370-372,376-386
+agent-mastra/sql/mastra-private-bootstrap.sql
+  s_0a6a2d89cf12bd::t_493f17d0dc5867 1-53
+agent-mastra/scripts/private-workflow-supabase-fixture.ts
+  s_0a6a2d89cf12bd::t_5486bcea938895 1-97
+agent-mastra/src/mastra/prune-receipts.ts
+  s_0a6a2d89cf12bd::t_9c1ad6b17ace42 1-105
+agent-mastra/bun.lock
+  s_0a6a2d89cf12bd::t_4c07c0db45d7ca 11,13,20,205-206,317-320,337-338,691-706,721-728,827-828,865-866
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "c7c5a41d15f94e0731a2a936b0be381e593987f7",
+  "prompts": {},
+  "sessions": {
+    "s_0a6a2d89cf12bd": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0f0a3527-9ef8-49ba-be3f-7f02a8b5c387",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "amo-tech-ai <it@socialmediaville.ca>"
+    }
+  }
+}
