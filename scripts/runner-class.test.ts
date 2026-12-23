@@ -499,10 +499,7 @@ function fixedCounts(run: string, env: Record<string, unknown> = {}) {
   const problems: string[] = [];
   if (/--parallel=["']?\d/.test(run)) problems.push("a fixed --parallel count");
   const workers = /--parallel="?\$\{?(\w+)/.exec(run)?.[1];
-  if (
-    workers &&
-    !run.includes(`${workers}=$(( $(nproc) * 3 / 2 ))`)
-  )
+  if (workers && !run.includes(`${workers}=$(( $(nproc) * 3 / 2 ))`))
     problems.push(`--parallel's ${workers} is not worked out from nproc`);
   const fixed = /--max-concurrency=["']?(\d+)/.exec(run)?.[1];
   if (fixed && Number(fixed) > MOST_AT_ONCE)
