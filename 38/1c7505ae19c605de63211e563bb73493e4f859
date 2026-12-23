@@ -1,0 +1,20 @@
+agent-mastra/src/mastra/render-budget.ts
+  s_0a6a2d89cf12bd::t_660e1e164cd5ff 129-130
+  s_0a6a2d89cf12bd::t_0dbfa52dc90c64 135
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "381c7505ae19c605de63211e563bb73493e4f859",
+  "prompts": {},
+  "sessions": {
+    "s_0a6a2d89cf12bd": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0f0a3527-9ef8-49ba-be3f-7f02a8b5c387",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "amo-tech-ai <it@socialmediaville.ca>"
+    }
+  }
+}
