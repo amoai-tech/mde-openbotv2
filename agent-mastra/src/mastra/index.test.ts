@@ -2892,7 +2892,7 @@ describe("OpenBot Mastra connected Bot native HTTP security", () => {
       const root = gatewayBase(gateway);
       const parsed = new URL(root);
       const rejected = [
-        `http://localhost:${parsed.port}/api/model-provider`,
+        `http://127.0.0.2:${parsed.port}/api/model-provider`,
         `http://127.0.0.1:${Number(parsed.port) + 1}/api/model-provider`,
         `https://127.0.0.1:${parsed.port}/api/model-provider`,
         `${parsed.origin}/proxy/api/model-provider`,
