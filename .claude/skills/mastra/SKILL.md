@@ -7,6 +7,10 @@ description: "Use for the native OpenBot Mastra agent (agent-mastra), agent tool
 
 Read [AGENTS](../../../AGENTS.md), the [agent framework contract](../../../docs/agent-frameworks.md#mastra), the [MDE architecture](../../../docs/mde/architecture.md) and the Linear scope. Before implementing, read the owning manifest and lockfile and the installed docs and types. When asked to verify something, read the source or lockfile and give the result; if you cannot, label the evidence gap instead of repeating a remembered snapshot.
 
+## Official Mastra framework guidance
+
+Read [official framework guide](official-framework.md) for Mastra primitives, embedded documentation, model registry, CLI, tracing, evaluations and migration patterns. The imported guide and supporting files are pinned to [Mastra skills v2.6.0 source](https://github.com/mastra-ai/skills/tree/fc6cd396f9f9eddd4ff2005b63e783868e4c9677/skills/mastra). MDE rules in this entry point take precedence over generic upstream guidance. Do not automatically submit feedback, install packages, create projects, invoke paid providers, upload traces or deploy to Mastra Platform. External reporting or data transfer requires explicit authorization. Verify installed APIs before using examples. Use the existing OpenBot model routing and Railway deployment rather than introducing another gateway or hosting platform.
+
 ## Versions
 
 Never copy a Mastra version into a skill, doc or answer from memory. `agent-mastra/package.json` and `examples/mastra-bot/package.json` declare their own ranges, and each `bun.lock` decides what resolves (the two can resolve different versions, and one lockfile can hold more than one core version). Report what you read, with the source revision. Version changes go through reviewed dependency PRs ([versions and testing](references/versions-and-testing.md)).
@@ -25,6 +29,8 @@ Never copy a Mastra version into a skill, doc or answer from memory. `agent-mast
 
 | Work | Read |
 | --- | --- |
+| Native OpenBot integration | [OpenBot integration](references/native-openbot.md) |
+| Official framework APIs and patterns | [Official framework guide](official-framework.md) |
 | Surfaces, tools, workflows, idempotency | [Tools and workflows](references/tools-and-workflows.md) |
 | Actor, request context, streaming | [Identity and streaming](references/identity-and-streaming.md) |
 | Native connected Bot setup | [OpenBot integration](references/openbot-integration.md) |
