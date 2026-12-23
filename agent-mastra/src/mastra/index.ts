@@ -479,17 +479,30 @@ if (process.env.MDE_ASK_MDE_ENABLED === "true") {
   agents.openbot = managedAgent("openbot");
 }
 
-/** The one header OpenBot's server sends, compared without leaking length through timing. */
+/** Accept managed and documented connected-Bot credentials without replacing customer authorization. */
 function carriesTheServerToken(request: Request): boolean {
-  const expected = (process.env.MANAGED_AGENT_TOKEN ?? "").trim();
-  const offered = (request.headers.get("x-openbot-agent-token") ?? "").trim();
-  // Unset means unconfigured, not open.
-  if (!expected || offered.length !== expected.length) return false;
-  let difference = 0;
-  for (let index = 0; index < offered.length; index += 1) {
-    difference |= offered.charCodeAt(index) ^ expected.charCodeAt(index);
-  }
-  return difference === 0;
+  const engine = (process.env.MANAGED_AGENT_TOKEN ?? "").trim();
+  const connected = (process.env.CONNECTED_BOT_TOKEN ?? "").trim();
+  const matches = (offered: string, expected: string): boolean => {
+    if (!expected || offered.length !== expected.length) return false;
+    let difference = 0;
+    for (let index = 0; index < offered.length; index += 1) {
+      difference |= offered.charCodeAt(index) ^ expected.charCodeAt(index);
+    }
+    return difference === 0;
+  };
+  const managed = request.headers.get("x-openbot-agent-token");
+  const authorization = request.headers.get("authorization");
+  const bearer = authorization?.match(/^Bearer ([^\s,]+)$/i)?.[1];
+  // If both credentials are supplied, both must be valid. Never ignore a conflicting header.
+  return (
+    (managed !== null || authorization !== null) &&
+    (managed === null || matches(managed.trim(), engine)) &&
+    (authorization === null ||
+      (bearer !== undefined &&
+        connected !== engine &&
+        matches(bearer.trim(), connected)))
+  );
 }
 
 export const mastra = new Mastra({
