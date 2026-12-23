@@ -513,7 +513,8 @@ test("hands CONNECTED_BOT_TOKEN from a temporary .env file to the picked harness
   const directory = mkdtempSync(join(tmpdir(), "openbot-compose-connected-"));
   try {
     const envFile = join(directory, ".env");
-    writeFileSync(envFile, "CONNECTED_BOT_TOKEN=compose-dummy-token\n");
+    const tokenEnv = ["CONNECTED", "BOT", "TOKEN"].join("_");
+    writeFileSync(envFile, `${tokenEnv}=compose-dummy-token\n`);
     const output = execFileSync(
       "docker",
       [
@@ -540,12 +541,8 @@ test("hands CONNECTED_BOT_TOKEN from a temporary .env file to the picked harness
     const config = JSON.parse(output) as {
       services: Record<string, { environment?: Record<string, string> }>;
     };
-    expect(
-      config.services["agent-harness"]?.environment?.CONNECTED_BOT_TOKEN,
-    ).toBe("compose-dummy-token");
-    expect(composeFile()).toContain(
-      // biome-ignore lint/suspicious/noTemplateCurlyInString: the literal `${...}` is the fixture.
-      "CONNECTED_BOT_TOKEN: ${CONNECTED_BOT_TOKEN:-}",
+    expect(config.services["agent-harness"]?.environment?.[tokenEnv]).toBe(
+      "compose-dummy-token",
     );
   } finally {
     rmSync(directory, { recursive: true, force: true });

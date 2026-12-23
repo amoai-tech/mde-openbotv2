@@ -74,11 +74,30 @@ type ModelBuild = {
   connected?: boolean;
 };
 
-async function buildModel({
-  pass: runPass,
-  route,
-  connected = false,
-}: ModelBuild = {}) {
+type ProviderId = "openai" | "anthropic";
+
+function providerEnvironment(provider: ProviderId): {
+  baseURL: string | undefined;
+  key: string | undefined;
+} {
+  if (provider === "anthropic") {
+    return {
+      baseURL: process.env.ANTHROPIC_BASE_URL?.trim(),
+      key: process.env.ANTHROPIC_API_KEY,
+    };
+  }
+  return {
+    baseURL: process.env.OPENAI_BASE_URL?.trim(),
+    key: process.env.OPENAI_API_KEY,
+  };
+}
+
+function clearProviderBaseUrl(provider: ProviderId): void {
+  if (provider === "anthropic") delete process.env.ANTHROPIC_BASE_URL;
+  else delete process.env.OPENAI_BASE_URL;
+}
+
+function resolveModelSetup(route: RunRoute | undefined, connected: boolean) {
   const settings = botSettings("agent-mastra");
   const providerName = route?.via ?? settings.provider;
   const spec = providerSpec(providerName);
@@ -93,13 +112,14 @@ async function buildModel({
       `BOT_PROVIDER=${providerName} names ${spec.label}, and this Bot loads no ${spec.label} module. It answers on OpenAI and Anthropic only.`,
     );
   }
+  const provider = spec.id as ProviderId;
   const model =
     route?.model ??
     (route && settings.provider !== route.via
       ? defaultModelFor(route.via)
       : settings.model);
-  const baseVariable = spec.baseUrlVariable;
-  let baseURL = process.env[baseVariable]?.trim();
+  const environment = providerEnvironment(provider);
+  let baseURL = environment.baseURL;
   if (route) {
     if (connected) {
       if (!route.url) {
@@ -118,65 +138,68 @@ async function buildModel({
     }
   }
   // Provider modules create default clients at import, which reject Compose's empty overrides.
-  if (!baseURL) delete process.env[baseVariable];
+  if (!baseURL) clearProviderBaseUrl(provider);
+  return { spec, provider, model, baseURL, key: environment.key };
+}
 
-  // The run's own gateway pass, only where the address is OpenBot's model gateway. Its fetch sends
-  // each call on the run's newest pass, and renews it once when the gateway says it ran out
-  // (shared/model-pass.ts).
-  const pass =
-    runPass && baseURL && onTheGateway(baseURL) ? runPass : undefined;
-  if (connected && !pass) {
-    throw new Error(
-      "Connected Bot requires a run pass and configured OpenBot gateway",
-    );
-  }
-  const key = pass?.token;
-  const passing = pass ? passFetch(pass) : undefined;
-
-  // The provider-table row this model is called on, for how its reasoning goes back to it
-  // (reasoning-carry.ts).
-  const viaGateway = Boolean(baseURL) && onTheGateway(baseURL ?? "");
-
-  if (spec.id === "anthropic") {
-    const { createAnthropic } = await import("@ai-sdk/anthropic");
-    // Other harnesses accept an Anthropic origin; AI SDK expects the /v1 API prefix.
-    const origin = (baseURL || "https://api.anthropic.com").replace(/\/+$/, "");
-    // Each step reads the prefix the step before it wrote from Anthropic's prompt cache
-    // (prompt-cache.ts), and on a model that binds each thinking block to the history before it,
-    // a block whose prefix changed is dropped rather than the request refused (reasoning-carry.ts).
-    return withPromptCache(
-      withThinkingBinding(
-        createAnthropic({
-          baseURL: origin.endsWith("/v1") ? origin : `${origin}/v1`,
-          ...(key ? { apiKey: key } : {}),
-          ...(passing ? { fetch: passing } : {}),
-        })(model),
-        routeAt("anthropic", model, baseURL, viaGateway, route?.policy),
-        origin,
+async function anthropicModel(
+  setup: ReturnType<typeof resolveModelSetup>,
+  key: string | undefined,
+  passing: ReturnType<typeof passFetch> | undefined,
+  route: RunRoute | undefined,
+  viaGateway: boolean,
+) {
+  const { createAnthropic } = await import("@ai-sdk/anthropic");
+  // Other harnesses accept an Anthropic origin; AI SDK expects the /v1 API prefix.
+  const origin = (setup.baseURL || "https://api.anthropic.com").replace(
+    /\/+$/,
+    "",
+  );
+  // Each step reads the prefix the step before it wrote from Anthropic's prompt cache
+  // (prompt-cache.ts), and on a model that binds each thinking block to the history before it,
+  // a block whose prefix changed is dropped rather than the request refused (reasoning-carry.ts).
+  return withPromptCache(
+    withThinkingBinding(
+      createAnthropic({
+        baseURL: origin.endsWith("/v1") ? origin : `${origin}/v1`,
+        ...(key ? { apiKey: key } : {}),
+        ...(passing ? { fetch: passing } : {}),
+      })(setup.model),
+      routeAt(
+        "anthropic",
+        setup.model,
+        setup.baseURL,
+        viaGateway,
+        route?.policy,
       ),
       origin,
-    );
-  }
+    ),
+    origin,
+  );
+}
+
+async function openAIModel(
+  setup: ReturnType<typeof resolveModelSetup>,
+  key: string | undefined,
+  passing: ReturnType<typeof passFetch> | undefined,
+  route: RunRoute | undefined,
+  viaGateway: boolean,
+) {
   const { createOpenAI } = await import("@ai-sdk/openai");
   const compatible =
-    Boolean(baseURL) &&
-    baseURL?.replace(/\/+$/, "") !== "https://api.openai.com/v1";
+    Boolean(setup.baseURL) &&
+    setup.baseURL?.replace(/\/+$/, "") !== "https://api.openai.com/v1";
   // OpenAI's own address answers on the Responses API. So does OpenBot's model gateway for a model
   // OpenAI serves only there (GPT-5.4 on, GPT-6): the gateway sends the call on to OpenAI's API,
   // the provider table's row for it (reasoning-carry.ts). On Chat Completions such a model hands
-  // no reasoning back, and OpenAI refuses its tools at a reasoning effort (live, 11 Dec 2026:
-  // "Function tools with reasoning_effort are not supported for gpt-6.1-sol in
-  // /v1/chat/completions"). Any other compatible endpoint, and any other model on the gateway
-  // (Gemini, Grok), keeps Chat Completions, as the table's row for such an address says.
+  // no reasoning back, and OpenAI refuses its tools at a reasoning effort (live, 11 Dec 2026).
+  // Any other compatible endpoint, and any other model on the gateway (Gemini, Grok), keeps Chat
+  // Completions, as the table's row for such an address says.
   const responsesApi =
-    !compatible || (viaGateway && requiresResponsesApi(model));
+    !compatible || (viaGateway && requiresResponsesApi(setup.model));
   const openai = createOpenAI({
-    baseURL: baseURL || "https://api.openai.com/v1",
-    apiKey:
-      key ??
-      (compatible
-        ? apiKeyOrPlaceholder(process.env[spec.keyVariable])
-        : undefined),
+    baseURL: setup.baseURL || "https://api.openai.com/v1",
+    apiKey: key ?? (compatible ? apiKeyOrPlaceholder(setup.key) : undefined),
     // A compatible address may stream tool calls without the index the SDK requires
     // (tool-call-index.ts), may serve Gemini, which refuses a handed-back call without its
     // thought signature (gemini-signatures.ts), and may serve a model that writes its reasoning
@@ -193,13 +216,42 @@ async function buildModel({
         ? { fetch: passing }
         : {}),
   });
-  if (!responsesApi) return openai.chat(model);
+  if (!responsesApi) return openai.chat(setup.model);
   // Stateless, each step's reasoning handed back with its encrypted content, where the route
   // carries it so (reasoning-carry.ts).
   return withStatelessReasoning(
-    openai.responses(model),
-    routeAt("openai", model, baseURL, viaGateway, route?.policy),
+    openai.responses(setup.model),
+    routeAt("openai", setup.model, setup.baseURL, viaGateway, route?.policy),
   );
+}
+
+async function buildModel({
+  pass: runPass,
+  route,
+  connected = false,
+}: ModelBuild = {}) {
+  const setup = resolveModelSetup(route, connected);
+  // The run's own gateway pass, only where the address is OpenBot's model gateway. Its fetch sends
+  // each call on the run's newest pass, and renews it once when the gateway says it ran out
+  // (shared/model-pass.ts).
+  const pass =
+    runPass && setup.baseURL && onTheGateway(setup.baseURL)
+      ? runPass
+      : undefined;
+  if (connected && !pass) {
+    throw new Error(
+      "Connected Bot requires a run pass and configured OpenBot gateway",
+    );
+  }
+  const key = pass?.token;
+  const passing = pass ? passFetch(pass) : undefined;
+  // The provider-table row this model is called on, for how its reasoning goes back to it
+  // (reasoning-carry.ts).
+  const viaGateway =
+    Boolean(setup.baseURL) && onTheGateway(setup.baseURL ?? "");
+  return setup.provider === "anthropic"
+    ? anthropicModel(setup, key, passing, route, viaGateway)
+    : openAIModel(setup, key, passing, route, viaGateway);
 }
 const port = listenPort(process.env.PORT, 4213);
 if (!port.ok) throw new Error(port.reason);
@@ -565,7 +617,7 @@ export const mastra = new Mastra({
           return context.json({ error: "forbidden" }, 403);
         }
         const requestContext = (
-          context as unknown as { get(key: string): unknown }
+          context as unknown as { get(...args: unknown[]): unknown }
         ).get("requestContext");
         if (!markAuthMode(requestContext, mode)) {
           return context.json({ error: "unavailable" }, 503);

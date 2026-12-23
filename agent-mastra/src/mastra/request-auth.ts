@@ -12,8 +12,8 @@ export type AuthMode = "managed" | "connected";
 export const CONNECTED_REQUEST_KEY = "openbot.connected";
 
 export type RequestContextLike = {
-  get(key: string): unknown;
-  set?(key: string, value: unknown): void;
+  get(...args: unknown[]): unknown;
+  set?(...args: unknown[]): void;
 };
 
 function matches(offered: string, expected: string): boolean {

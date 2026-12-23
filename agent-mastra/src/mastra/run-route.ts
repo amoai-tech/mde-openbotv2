@@ -69,11 +69,10 @@ export function environmentGatewayRoot(
 ): string | undefined {
   const explicit = trustedGatewayRoot(env.OPENBOT_MODEL_GATEWAY_URL);
   if (explicit) return explicit;
-  for (const variable of ["OPENAI_BASE_URL", "ANTHROPIC_BASE_URL"]) {
-    const root = trustedGatewayRoot(env[variable]);
-    if (root) return root;
-  }
-  return undefined;
+  return (
+    trustedGatewayRoot(env.OPENAI_BASE_URL) ??
+    trustedGatewayRoot(env.ANTHROPIC_BASE_URL)
+  );
 }
 
 /**

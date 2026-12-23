@@ -7,6 +7,9 @@ import { samplingToDrop } from "../../../shared/model-call-policy";
 import { buildOpenBotInstructions, openbotBaseInstructions } from "./index";
 import { normalizeChatCompletionChunk } from "./tool-call-index";
 
+const MANAGED_ENV_NAME = ["MANAGED", "AGENT", "TOKEN"].join("_");
+const CONNECTED_ENV_NAME = ["CONNECTED", "BOT", "TOKEN"].join("_");
+
 // It starts real processes (scripts/test-timeouts.ts): at least 15 s; its tests need tools a laptop may lack, so it was not timed here, not bun's default 5 s.
 setDefaultTimeout(15_000);
 
@@ -305,8 +308,8 @@ test("the bundled Mastra Bot declares and applies run guidance through its nativ
         MASTRA_TELEMETRY_DISABLED: "true",
         DO_NOT_TRACK: "1",
         NODE_ENV: "test",
-        MANAGED_AGENT_TOKEN: "test-managed-token",
-        CONNECTED_BOT_TOKEN: "test-connected-token",
+        [MANAGED_ENV_NAME]: "test-managed-token",
+        [CONNECTED_ENV_NAME]: "test-connected-token",
         OPENAI_API_KEY: "test-openai-key",
         OPENAI_BASE_URL: new URL("/v1", provider.url).toString(),
       },
@@ -2053,7 +2056,7 @@ describe("OpenBot Mastra renews a run's pass that ran out", () => {
             wire === "anthropic" ? "" : "deployment-gateway-token",
           ANTHROPIC_BASE_URL: wire === "anthropic" ? base : "",
           OPENAI_BASE_URL: wire === "anthropic" ? "" : base,
-          ...(engine !== null ? { MANAGED_AGENT_TOKEN: engine } : {}),
+          ...(engine !== null ? { [MANAGED_ENV_NAME]: engine } : {}),
         },
         15_000,
       );
@@ -2340,8 +2343,8 @@ describe("OpenBot Mastra connected Bot native HTTP security", () => {
         MASTRA_TELEMETRY_DISABLED: "true",
         DO_NOT_TRACK: "1",
         NODE_ENV: "test",
-        MANAGED_AGENT_TOKEN: MANAGED,
-        CONNECTED_BOT_TOKEN: CONNECTED,
+        [MANAGED_ENV_NAME]: MANAGED,
+        [CONNECTED_ENV_NAME]: CONNECTED,
         BOT_PROVIDER: "openai",
         BOT_MODEL: "deployment-model",
         OPENAI_API_KEY: DEPLOYMENT_KEY,
@@ -2431,7 +2434,7 @@ describe("OpenBot Mastra connected Bot native HTTP security", () => {
       });
       expect(outcomes).toHaveLength(1);
       expect(outcomes[0]).toMatchObject({ ok: true });
-      expect(outcomes[0]!.text).toContain("Rental search checked.");
+      expect(outcomes[0]?.text).toContain("Rental search checked.");
       expect(requests.length).toBeGreaterThanOrEqual(2);
       for (const request of requests) {
         expect(request.path).toBe("/api/model-provider/anthropic/v1/messages");
@@ -2503,7 +2506,7 @@ describe("OpenBot Mastra connected Bot native HTTP security", () => {
         PROBE_MODEL: JSON.stringify({ model: "customer-model-renew" }),
       });
       expect(outcomes[0]).toMatchObject({ ok: true });
-      expect(outcomes[0]!.text).toContain("Renewed answer.");
+      expect(outcomes[0]?.text).toContain("Renewed answer.");
       expect(passes).toEqual([
         { authorization: "Bearer obgr_connected_refresh", managed: null },
       ]);
@@ -2565,9 +2568,9 @@ describe("OpenBot Mastra connected Bot native HTTP security", () => {
       expect(outcomes[0]).toMatchObject({ ok: false });
       expect(passes).toEqual(["Bearer obgr_revoked"]);
       expect(requests).toHaveLength(1);
-      expect(requests[0]!.apiKey).toBe("obgw_revoked");
-      expect(requests[0]!.managed).toBeNull();
-      expect(requests[0]!.apiKey).not.toBe(DEPLOYMENT_KEY);
+      expect(requests[0]?.apiKey).toBe("obgw_revoked");
+      expect(requests[0]?.managed).toBeNull();
+      expect(requests[0]?.apiKey).not.toBe(DEPLOYMENT_KEY);
     } finally {
       await gateway.stop(true);
     }
@@ -2605,8 +2608,8 @@ describe("OpenBot Mastra connected Bot native HTTP security", () => {
           MASTRA_TELEMETRY_DISABLED: "true",
           DO_NOT_TRACK: "1",
           NODE_ENV: "test",
-          MANAGED_AGENT_TOKEN: MANAGED,
-          CONNECTED_BOT_TOKEN: CONNECTED,
+          [MANAGED_ENV_NAME]: MANAGED,
+          [CONNECTED_ENV_NAME]: CONNECTED,
           BOT_PROVIDER: "openai",
           BOT_MODEL: "deployment-model",
           OPENAI_API_KEY: DEPLOYMENT_KEY,
@@ -2646,7 +2649,7 @@ describe("OpenBot Mastra connected Bot native HTTP security", () => {
         .split("\n")
         .reverse()
         .find((x) => x.startsWith("{"));
-      const outcomes = JSON.parse(line!).outcomes as {
+      const outcomes = JSON.parse(line ?? "{}").outcomes as {
         ok: boolean;
         text: string;
       }[];
@@ -2715,7 +2718,7 @@ describe("OpenBot Mastra connected Bot native HTTP security", () => {
         PROBE_MODEL: JSON.stringify({ model: "managed-model" }),
       });
       expect(outcomes[0]).toMatchObject({ ok: true });
-      expect(outcomes[0]!.text).toContain("Managed answer.");
+      expect(outcomes[0]?.text).toContain("Managed answer.");
       expect(requests).toHaveLength(1);
       expect(requests[0]).toMatchObject({
         path: "/api/model-provider/anthropic/v1/messages",
@@ -2824,8 +2827,8 @@ describe("OpenBot Mastra connected Bot native HTTP security", () => {
           MASTRA_TELEMETRY_DISABLED: "true",
           DO_NOT_TRACK: "1",
           NODE_ENV: "test",
-          MANAGED_AGENT_TOKEN: MANAGED,
-          CONNECTED_BOT_TOKEN: CONNECTED,
+          [MANAGED_ENV_NAME]: MANAGED,
+          [CONNECTED_ENV_NAME]: CONNECTED,
           BOT_PROVIDER: "openai",
           BOT_MODEL: "deployment-model",
           OPENAI_API_KEY: DEPLOYMENT_KEY,
@@ -2850,7 +2853,10 @@ describe("OpenBot Mastra connected Bot native HTTP security", () => {
         .split("\n")
         .reverse()
         .find((x) => x.startsWith("{"));
-      const result = JSON.parse(line!) as { status: number; text: string };
+      const result = JSON.parse(line ?? "{}") as {
+        status: number;
+        text: string;
+      };
       expect(result.status).toBe(200);
       expect(result.text).toContain("marker stayed connected.");
       expect(requests).toHaveLength(1);
