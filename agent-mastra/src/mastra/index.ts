@@ -50,6 +50,7 @@ import {
   withStatelessReasoning,
   withThinkingBinding,
 } from "./reasoning-carry";
+import { RenderBudgetProcessor } from "./render-budget";
 import {
   authModeForRequest,
   authModeFromRequestContext,
@@ -59,9 +60,9 @@ import {
 import {
   environmentGatewayRoot,
   gatewayBaseUrl,
+  type RunRoute,
   runRouteFromEntries,
   trustedConnectedRoute,
-  type RunRoute,
 } from "./run-route";
 import { withDefaultToolCallIndexes } from "./tool-call-index";
 
@@ -459,6 +460,7 @@ function managedAgent(
   tenantInstructions?: string,
   tools?: typeof import("./mde-tools").mdeRentalTools,
 ) {
+  const renderBudget = new RenderBudgetProcessor();
   return new Agent({
     id,
     name: id,
@@ -514,6 +516,13 @@ function managedAgent(
         matchers: [{ match: isMalformedFunctionCallError, maxRetries: 2 }],
       }),
     ],
+    // The tenant Bot draws at most twice per result (render-budget.ts), whatever the model does.
+    ...(tenantInstructions
+      ? {
+          inputProcessors: [renderBudget],
+          outputProcessors: [renderBudget],
+        }
+      : {}),
     // Mastra's own cap once error processors are configured, said here so it is not a warning.
     maxProcessorRetries: 3,
     // The AI SDK's own retries, said on the agent: Mastra reads an agent's own value, 0 included,
