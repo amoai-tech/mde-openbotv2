@@ -1,0 +1,27 @@
+api/client-boundary.allow.ts
+  s_0a6a2d89cf12bd::t_866c8e75e7a1a5 626-628,631
+  s_0a6a2d89cf12bd::t_a0bd985be44360 629-630
+agent-mastra/scripts/private-run-authority-probe.ts
+  s_0a6a2d89cf12bd::t_a048d72086a448 70-88
+supabase/probes/run_actor_resolver_local.sh
+  s_0a6a2d89cf12bd::t_5f52d89d5fd246 18
+scripts/mde-mastra-storage-smoke.sh
+  s_0a6a2d89cf12bd::t_2afaff09aa0430 94-96
+  s_0a6a2d89cf12bd::t_8cf92affa26698 24,248
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "d87fbfda0a2312cfde8db761e9d0b54892976e6f",
+  "prompts": {},
+  "sessions": {
+    "s_0a6a2d89cf12bd": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0f0a3527-9ef8-49ba-be3f-7f02a8b5c387",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "amo-tech-ai <it@socialmediaville.ca>"
+    }
+  }
+}
