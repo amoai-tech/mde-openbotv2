@@ -38,6 +38,7 @@ import {
   withStatelessReasoning,
   withThinkingBinding,
 } from "./reasoning-carry";
+import { RenderBudgetProcessor } from "./render-budget";
 import { withDefaultToolCallIndexes } from "./tool-call-index";
 
 /** The providers this Bot can drive: the ones whose SDK modules it loads below. */
@@ -386,6 +387,10 @@ function managedAgent(
         matchers: [{ match: isMalformedFunctionCallError, maxRetries: 2 }],
       }),
     ],
+    // The tenant Bot draws at most twice per result (render-budget.ts), whatever the model does.
+    ...(tenantInstructions
+      ? { inputProcessors: [new RenderBudgetProcessor()] }
+      : {}),
     // Mastra's own cap once error processors are configured, said here so it is not a warning.
     maxProcessorRetries: 3,
     // The AI SDK's own retries, said on the agent: Mastra reads an agent's own value, 0 included,

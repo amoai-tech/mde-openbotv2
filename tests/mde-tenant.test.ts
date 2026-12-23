@@ -33,25 +33,26 @@ test("Ask MDE is told to pass the rental tools' renderUi to render_ui unchanged"
   expect(prompt).toContain(
     "If render_ui is unavailable or rejected, give a concise source-backed text answer",
   );
-  // A refused draw is retried once, then answered in text: an unbounded retry left a customer with
-  // nothing on the live deployment (22 Dec 2026).
+  // One drawing budget for every result type, two render_ui calls, then text (render-budget.ts holds it
+  // in code; the prompt says the same so the model plans for it). An unbounded retry left a customer
+  // with nothing on development (22 Dec 2026), and rentals were the only kind that had a bound.
   expect(prompt).toContain(
-    "call it one more time, alone, passing the search or details result's renderUi field unchanged",
+    "For every result (rentals, restaurants, events, nightlife and trips)",
   );
-  expect(prompt).toContain("never call render_ui a third time");
-  expect(prompt).toContain("one shared retry budget");
+  expect(prompt).toContain(
+    "one shared retry budget of at most two render_ui calls total",
+  );
   expect(prompt).toContain("validator and browser rejections");
+  expect(prompt).toContain("even across continuation runs");
+  expect(prompt).toContain("never call render_ui a third time");
+  expect(prompt).toContain("Never draw a test, placeholder or empty surface");
   expect(prompt).toContain(
-    "For rental results, correct a rejected part only if the shared retry budget allows",
+    "Correct a rejected part only if the shared retry budget allows",
   );
-  expect(prompt).toContain(
-    "For other results, correct a rejected part using updateComponents",
-  );
+  // The two sentences that exempted every result but rentals from the bound are gone.
+  expect(prompt).not.toContain("For other results, correct a rejected part");
   expect(prompt).not.toContain(
-    "If the next run reports a rejected part, correct it only if the shared retry budget allows",
-  );
-  expect(prompt).toContain(
-    "If the budget is exhausted, stop and never call render_ui a third time for one result; answer in text with each listing's title, area, price, bedrooms and source link when available, not a Markdown table.",
+    "For each rental result, use one shared retry budget",
   );
   expect(prompt).not.toContain("call it again at once");
 });
