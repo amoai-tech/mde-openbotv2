@@ -1,0 +1,24 @@
+.claude/skills/mastra/SKILL.md
+  h_d6ab5cbf015cfa 30
+.claude/skills/mastra/references/openbot-integration.md
+  h_d6ab5cbf015cfa 1-12
+.env.example
+  h_d6ab5cbf015cfa 561-563
+agent-mastra/src/mastra/index.test.ts
+  h_d6ab5cbf015cfa 259-277,289-291,301
+agent-mastra/src/mastra/index.ts
+  h_d6ab5cbf015cfa 482,484-505
+docker-compose.yml
+  h_d6ab5cbf015cfa 760
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "235b570a24713d3c7ed2a62fbe4c8929e36558dc",
+  "prompts": {},
+  "humans": {
+    "h_d6ab5cbf015cfa": {
+      "author": "amo-tech-ai <it@socialmediaville.ca>"
+    }
+  }
+}
