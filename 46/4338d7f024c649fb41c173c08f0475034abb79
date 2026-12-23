@@ -1,0 +1,22 @@
+.github/workflows/ci.yml
+  h_d6ab5cbf015cfa 1070-1072,1079-1084,1163
+scripts/ci-changes.test.ts
+  h_d6ab5cbf015cfa 3477-3478,3489,3493-3494
+scripts/ci-run-tests.test.ts
+  h_d6ab5cbf015cfa 145,147
+scripts/ci-run-tests.ts
+  h_d6ab5cbf015cfa 40-41,46
+scripts/runner-class.test.ts
+  h_d6ab5cbf015cfa 491-495,502-505
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "464338d7f024c649fb41c173c08f0475034abb79",
+  "prompts": {},
+  "humans": {
+    "h_d6ab5cbf015cfa": {
+      "author": "amo-tech-ai <it@socialmediaville.ca>"
+    }
+  }
+}
