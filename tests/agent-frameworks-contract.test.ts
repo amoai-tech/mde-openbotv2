@@ -67,6 +67,8 @@ const NOT_A_CAPABILITY: Record<string, string> = {
     "a name a reasoning contract checks is absent from a request body",
   "openbot.appNote":
     "the metadata key on a user message OpenBot adds itself (What your agent is sent)",
+  "openbot.connected":
+    "the per-request authentication marker inside a native Mastra server callback",
 };
 
 const NOT_SENT_TO_A_BOT: Record<string, string> = {
