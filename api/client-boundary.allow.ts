@@ -623,6 +623,12 @@ export const ALLOWED: Allowed[] = [
     rule: "machine-credential",
     why: "the tool callback address start gives a Bot's harness",
   },
+  {
+    file: "scripts/mde-mastra-storage-smoke.sh",
+    what: /^\/(health|api\/(workflows|workflows\/private-recovery-probe\/runs|stored\/workflows|agent-builder\/create-agent\/create-run|agents|agents\/ask-mde|agents\/ask-mde\/(approve-tool-call|decline-tool-call|resume-stream|send-tool-approval)))$/,
+    rule: "third-party",
+    why: "the private Mastra server, a service of its own and not OpenBot's server, in a disposable test with its service token; it checks that every route but plain stream and generate is refused",
+  },
 ];
 
 /**
