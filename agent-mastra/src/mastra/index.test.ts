@@ -87,8 +87,10 @@ async function configuredModelId(botModel: string | undefined) {
       "--no-env-file",
       "-e",
       [
+        'const { RequestContext } = await import(Bun.resolveSync("@mastra/core/request-context", process.cwd() + "/agent-mastra/src/mastra"));',
         'const { mastra } = await import("./agent-mastra/src/mastra/index.ts");',
-        'const model = await mastra.getAgent("openbot").getModel();',
+        'const requestContext = new RequestContext(); requestContext.set("openbot.connected", "managed");',
+        'const model = await mastra.getAgent("openbot").getModel({ requestContext });',
         "console.log(JSON.stringify({ modelId: model.modelId }));",
       ].join("\n"),
     ],
@@ -166,8 +168,10 @@ async function providerStartup(botProvider: string) {
       Bun.argv[0],
       "-e",
       [
+        'const { RequestContext } = await import(Bun.resolveSync("@mastra/core/request-context", process.cwd() + "/agent-mastra/src/mastra"));',
         'const { mastra } = await import("./agent-mastra/src/mastra/index.ts");',
-        'const model = await mastra.getAgent("openbot").getModel();',
+        'const requestContext = new RequestContext(); requestContext.set("openbot.connected", "managed");',
+        'const model = await mastra.getAgent("openbot").getModel({ requestContext });',
         "console.log(JSON.stringify({ modelId: model.modelId }));",
       ].join("\n"),
     ],
@@ -278,7 +282,8 @@ test("the bundled Mastra Bot declares and applies run guidance through its nativ
           'assert.deepEqual(await declaration.json(), { custom: { "openbot.runGuidance": { version: 1 }, "openbot.modelGateway": { version: 1 } } });',
           'assert.equal((await app.request("/api/workflows", { headers: bearer })).status, 403);',
           'const denied = await app.request("/api/agents/openbot/generate", { method: "POST", headers: { ...bearer, "content-type": "application/json" }, body: JSON.stringify({ messages: "Say hello" }) });',
-          'assert.ok(denied.status >= 400, "Connected run without route must fail");',
+          "assert.equal(denied.status, 500);",
+          'assert.deepEqual(await denied.json(), { error: "Connected Bot requires an OpenBot model route" });',
           `for (const context of ${JSON.stringify(contexts)}) {`,
           '  const response = await app.request("/api/agents/openbot/generate", {',
           '    method: "POST", headers: { ...headers, "content-type": "application/json" },',
@@ -767,8 +772,10 @@ describe("OpenBot Mastra provider requests", () => {
               '  request.headers.set("x-test-original-url", request.url);',
               `  return networkFetch(new Request(${JSON.stringify(provider.url.toString())} + url.pathname.slice(1) + url.search, request));`,
               "};",
+              'const { RequestContext } = await import(Bun.resolveSync("@mastra/core/request-context", process.cwd() + "/agent-mastra/src/mastra"));',
               'const { mastra } = await import("./agent-mastra/src/mastra/index.ts");',
-              'const result = await mastra.getAgent("openbot").generate("Say hello");',
+              'const requestContext = new RequestContext(); requestContext.set("openbot.connected", "managed");',
+              'const result = await mastra.getAgent("openbot").generate("Say hello", { requestContext });',
               "console.log(JSON.stringify({ text: result.text }));",
             ].join("\n"),
           ],
@@ -888,13 +895,14 @@ describe("OpenBot Mastra on OpenBot's model gateway", () => {
               // Mastra's own RequestContext, from the harness's packages, as its server builds one.
               'const { RequestContext } = await import(Bun.resolveSync("@mastra/core/request-context", process.cwd() + "/agent-mastra/src/mastra"));',
               'const { mastra } = await import("./agent-mastra/src/mastra/index.ts");',
-              "const requestContext = new RequestContext();",
+              'const requestContext = new RequestContext(); requestContext.set("openbot.connected", "managed");',
               'requestContext.set("ag-ui", { context: [{ description: "OpenBot model route", value: JSON.stringify({ via: ' +
                 JSON.stringify(wire) +
                 ', token: "obgw_run-token-org-b" }) }] });',
+              'const deploymentContext = new RequestContext(); deploymentContext.set("openbot.connected", "managed");',
               'const agent = mastra.getAgent("openbot");',
               'const withToken = await agent.generate("Say hello", { requestContext });',
-              'const without = await agent.generate("Say hello");',
+              'const without = await agent.generate("Say hello", { requestContext: deploymentContext });',
               "console.log(JSON.stringify({ texts: [withToken.text, without.text] }));",
             ].join("\n"),
           ],
@@ -961,9 +969,11 @@ describe("OpenBot Mastra on OpenBot's model gateway", () => {
           "--no-env-file",
           "-e",
           [
+            'const { RequestContext } = await import(Bun.resolveSync("@mastra/core/request-context", process.cwd() + "/agent-mastra/src/mastra"));',
             'const { mastra } = await import("./agent-mastra/src/mastra/index.ts");',
+            'const requestContext = new RequestContext(); requestContext.set("openbot.connected", "managed");',
             'const agent = mastra.getAgent("openbot");',
-            'try { await agent.generate("Say hello"); console.log("ANSWERED"); } catch { console.log("FAILED"); }',
+            'try { await agent.generate("Say hello", { requestContext }); console.log("ANSWERED"); } catch { console.log("FAILED"); }',
           ].join("\n"),
         ],
         {
@@ -1078,8 +1088,10 @@ describe("OpenBot Mastra hands a tool call back to Gemini", () => {
             "--no-env-file",
             "-e",
             [
+              'const { RequestContext } = await import(Bun.resolveSync("@mastra/core/request-context", process.cwd() + "/agent-mastra/src/mastra"));',
               'const { mastra } = await import("./agent-mastra/src/mastra/index.ts");',
-              `const result = await mastra.getAgent("openbot").generate(${JSON.stringify(handedBack)});`,
+              'const requestContext = new RequestContext(); requestContext.set("openbot.connected", "managed");',
+              `const result = await mastra.getAgent("openbot").generate(${JSON.stringify(handedBack)}, { requestContext });`,
               "console.log(JSON.stringify({ text: result.text }));",
             ].join("\n"),
           ],
@@ -1155,10 +1167,12 @@ describe("OpenBot Mastra on a model that writes its thinking into its answer", (
           "--no-env-file",
           "-e",
           [
+            'const { RequestContext } = await import(Bun.resolveSync("@mastra/core/request-context", process.cwd() + "/agent-mastra/src/mastra"));',
             'const { mastra } = await import("./agent-mastra/src/mastra/index.ts");',
+            'const requestContext = new RequestContext(); requestContext.set("openbot.connected", "managed");',
             'const agent = mastra.getAgent("openbot");',
-            'const whole = await agent.generate("Reply with the single word OK.");',
-            'const streamed = await agent.stream("Reply with the single word OK.");',
+            'const whole = await agent.generate("Reply with the single word OK.", { requestContext });',
+            'const streamed = await agent.stream("Reply with the single word OK.", { requestContext });',
             "let text = '';",
             "for await (const piece of streamed.textStream) text += piece;",
             "console.log(JSON.stringify({ whole: whole.text, streamed: text }));",
@@ -1338,8 +1352,11 @@ describe("OpenBot Mastra compatible-endpoint tool-call chunks", () => {
           [
             // The real Mastra Agent streams the run, with the tool a caller hands it, as OpenBot's
             // run reaches it through `@ag-ui/mastra`.
+            'const { RequestContext } = await import(Bun.resolveSync("@mastra/core/request-context", process.cwd() + "/agent-mastra/src/mastra"));',
             'const { mastra } = await import("./agent-mastra/src/mastra/index.ts");',
+            'const requestContext = new RequestContext(); requestContext.set("openbot.connected", "managed");',
             'const output = await mastra.getAgent("openbot").stream("List the folders", {',
+            "  requestContext,",
             '  clientTools: { host_list_folders: { id: "host_list_folders", description: "List the folders", inputSchema: { type: "object", properties: {} } } },',
             "});",
             "const parts = [];",
@@ -1526,7 +1543,9 @@ describe("OpenBot Mastra long job", () => {
 
   /** The job, in a Bun of its own (index.ts reads its provider at import): each step a run. */
   const JOB = [
+    'const { RequestContext } = await import(Bun.resolveSync("@mastra/core/request-context", process.cwd() + "/agent-mastra/src/mastra"));',
     'const { mastra } = await import("./agent-mastra/src/mastra/index.ts");',
+    'const requestContext = new RequestContext(); requestContext.set("openbot.connected", "managed");',
     'const agent = mastra.getAgent("openbot");',
     "const steps = Number(process.env.JOB_STEPS);",
     // The shape @ag-ui/mastra gives a run's tools (`buildClientTools`).
@@ -1539,7 +1558,7 @@ describe("OpenBot Mastra long job", () => {
     "const chunks = [];",
     "const said = [];",
     "for (let run = 0; run <= steps; run += 1) {",
-    "  const output = await agent.stream(messages, { clientTools, runId: 'run-' + run });",
+    "  const output = await agent.stream(messages, { requestContext, clientTools, runId: 'run-' + run });",
     "  let words = '';",
     "  const calls = [];",
     "  for await (const chunk of output.fullStream) {",
@@ -2007,7 +2026,7 @@ describe("OpenBot Mastra renews a run's pass that ran out", () => {
             'const { RequestContext } = await import(Bun.resolveSync("@mastra/core/request-context", process.cwd() + "/agent-mastra/src/mastra"));',
             'const { mastra } = await import("./agent-mastra/src/mastra/index.ts");',
             // One run: one request context, as Mastra's server builds one for each.
-            "const requestContext = new RequestContext();",
+            'const requestContext = new RequestContext(); requestContext.set("openbot.connected", "managed");',
             `requestContext.set("ag-ui", { context: [{ description: "OpenBot model route", value: ${JSON.stringify(route)} }] });`,
             'const agent = mastra.getAgent("openbot");',
             "const one = async () => {",
@@ -2740,6 +2759,103 @@ describe("OpenBot Mastra connected Bot native HTTP security", () => {
       });
       expect(outcomes[0]).toMatchObject({ ok: false });
       expect(requests).toHaveLength(0);
+    } finally {
+      await gateway.stop(true);
+    }
+  }, 30_000);
+  test("a body-supplied auth marker cannot turn a connected request managed", async () => {
+    const requests: GatewayRequest[] = [];
+    const gateway = Bun.serve({
+      hostname: "127.0.0.1",
+      port: 0,
+      async fetch(request) {
+        const body = await request.text();
+        const parsed = JSON.parse(body);
+        requests.push({
+          path: new URL(request.url).pathname,
+          authorization: request.headers.get("authorization"),
+          apiKey: request.headers.get("x-api-key"),
+          managed: request.headers.get("x-openbot-agent-token"),
+          model: parsed.model,
+          body,
+        });
+        return anthropicStream("model-spoofed", [
+          { type: "text", text: "marker stayed connected." },
+        ]);
+      },
+    });
+    try {
+      const root = gatewayBase(gateway);
+      const { stdout, stderr, exitCode } = await runProbe(
+        [
+          Bun.argv[0],
+          "--no-env-file",
+          "-e",
+          [
+            'const { createHonoServer } = await import(Bun.resolveSync("@mastra/deployer/server", process.cwd() + "/agent-mastra/src/mastra"));',
+            'const { mastra } = await import("./agent-mastra/src/mastra/index.ts");',
+            "const app = await createHonoServer(mastra, { browserStream: false });",
+            "const route = JSON.parse(process.env.PROBE_ROUTE);",
+            "const model = JSON.parse(process.env.PROBE_MODEL);",
+            'const response = await app.request("/api/agents/openbot/stream", {',
+            '  method: "POST",',
+            '  headers: { authorization: "Bearer " + process.env.CONNECTED_BOT_TOKEN, "content-type": "application/json" },',
+            "  body: JSON.stringify({",
+            '    messages: "Say hello",',
+            "    requestContext: {",
+            '      "openbot.connected": false,',
+            '      "ag-ui": {',
+            "        context: [",
+            '          { description: "OpenBot model route", value: JSON.stringify(route) },',
+            '          { description: "OpenBot model", value: JSON.stringify(model) },',
+            "        ],",
+            "      },",
+            "    },",
+            "  }),",
+            "});",
+            "console.log(JSON.stringify({ status: response.status, text: await response.text() }));",
+          ].join("\n"),
+        ],
+        {
+          PATH: process.env.PATH ?? "/opt/homebrew/bin:/usr/bin:/bin",
+          MASTRA_TELEMETRY_DISABLED: "true",
+          DO_NOT_TRACK: "1",
+          NODE_ENV: "test",
+          MANAGED_AGENT_TOKEN: MANAGED,
+          CONNECTED_BOT_TOKEN: CONNECTED,
+          BOT_PROVIDER: "openai",
+          BOT_MODEL: "deployment-model",
+          OPENAI_API_KEY: DEPLOYMENT_KEY,
+          ANTHROPIC_API_KEY: DEPLOYMENT_KEY,
+          ANTHROPIC_BASE_URL: `${root}/anthropic`,
+          OPENAI_BASE_URL: `${root}/v1`,
+          PROBE_ROUTE: JSON.stringify({
+            via: "anthropic",
+            token: "obgw_spoofed",
+            policy: "anthropic-api",
+            url: root,
+          }),
+          PROBE_MODEL: JSON.stringify({ model: "model-spoofed" }),
+        },
+        30_000,
+      );
+      if (exitCode !== 0) {
+        throw new Error(`spoof probe exited ${exitCode}\n${stdout}\n${stderr}`);
+      }
+      const line = stdout
+        .trim()
+        .split("\n")
+        .reverse()
+        .find((x) => x.startsWith("{"));
+      const result = JSON.parse(line!) as { status: number; text: string };
+      expect(result.status).toBe(200);
+      expect(result.text).toContain("marker stayed connected.");
+      expect(requests).toHaveLength(1);
+      expect(requests[0]).toMatchObject({
+        apiKey: "obgw_spoofed",
+        model: "model-spoofed",
+        managed: null,
+      });
     } finally {
       await gateway.stop(true);
     }

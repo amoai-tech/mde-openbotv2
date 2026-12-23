@@ -77,12 +77,14 @@ export function markAuthMode(requestContext: unknown, mode: AuthMode): boolean {
   if (!requestContext || typeof requestContext !== "object") return false;
   const context = requestContext as RequestContextLike;
   if (typeof context.set !== "function") return false;
-  context.set(CONNECTED_REQUEST_KEY, mode === "connected");
+  context.set(CONNECTED_REQUEST_KEY, mode);
   return true;
 }
 
-export function isConnectedRequest(requestContext?: {
+/** The mode recorded by authenticated middleware, or undefined when it is absent or forged. */
+export function authModeFromRequestContext(requestContext?: {
   get(key: string): unknown;
-}): boolean {
-  return requestContext?.get(CONNECTED_REQUEST_KEY) === true;
+}): AuthMode | undefined {
+  const value = requestContext?.get(CONNECTED_REQUEST_KEY);
+  return value === "managed" || value === "connected" ? value : undefined;
 }

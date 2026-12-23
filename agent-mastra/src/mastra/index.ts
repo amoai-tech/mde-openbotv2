@@ -41,8 +41,8 @@ import {
 } from "./reasoning-carry";
 import {
   authModeForRequest,
+  authModeFromRequestContext,
   connectedRouteAllowed,
-  isConnectedRequest,
   markAuthMode,
 } from "./request-auth";
 import {
@@ -401,7 +401,11 @@ function managedAgent(
     // was proven on) carry @ai-sdk/provider 4.0.36, and the locked @mastra/core 1.82.0 types its
     // model against 4.0.35. Same interface at run time. Drop it when the lock moves to a newer core.
     model: async ({ requestContext }): Promise<MastraModelConfig> => {
-      const connected = isConnectedRequest(requestContext);
+      const mode = authModeFromRequestContext(requestContext);
+      if (!mode) {
+        throw new Error("Authenticated request mode is missing");
+      }
+      const connected = mode === "connected";
       const route = runRouteFrom(requestContext);
       if (connected && !route) {
         throw new Error("Connected Bot requires an OpenBot model route");
