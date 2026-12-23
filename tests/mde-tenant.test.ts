@@ -37,5 +37,8 @@ test("Ask MDE is told to pass the rental tools' renderUi to render_ui unchanged"
   // nothing on the live deployment (22 Dec 2026).
   expect(prompt).toContain("call it one more time with the same renderUi");
   expect(prompt).toContain("never call render_ui a third time");
+  expect(prompt).toContain("one shared retry budget");
+  expect(prompt).toContain("validator and browser rejections");
+  expect(prompt).toContain("If the budget is exhausted");
   expect(prompt).not.toContain("call it again at once");
 });
