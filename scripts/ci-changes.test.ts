@@ -3474,8 +3474,8 @@ describe("the rules name the jobs the workflows run", () => {
     // The same standard runner as the other browser jobs (its class is scripts/runner-class.test.ts's).
     expect(job?.["runs-on"]).toBe("ubuntu-latest");
     expect(job?.["runs-on"]).toBe(parsed.jobs["app-browser"]?.["runs-on"]);
-    // One file per two of the runner's cores, whatever its size, as browserParallel
-    // (scripts/ci-run-tests.ts): a fixed eight on 8 cores timed tests out.
+    // One and a half files per core on the standard 4-core runner, as browserParallel
+    // (scripts/ci-run-tests.ts): eight workers starved the browsers, two left the shards over budget.
     expect(job?.env?.TEST_WORKERS).toBeUndefined();
     // A fork's 15 s on every runner now: a loaded larger runner failed tests at 5
     // (scripts/browser-test-timeout.ts).
@@ -3486,12 +3486,12 @@ describe("the rules name the jobs the workflows run", () => {
     const list = (job?.steps ?? [])
       .map((step) => step.run ?? "")
       .find((run) => /\bbun test --parallel\b/.test(run));
-    expect(list).toContain("TEST_WORKERS=$(( $(nproc) / 2 ))");
+    expect(list).toContain("TEST_WORKERS=$(( $(nproc) * 3 / 2 ))");
     expect(list).toContain(
       'bun test --parallel="$TEST_WORKERS" --max-concurrency="$TEST_CONCURRENCY" --timeout="$TEST_TIMEOUT_MS" ',
     );
-    // A file that marks its groups `describe.concurrent` runs one test at a time: two files at once
-    // fill the runner's 4 cores.
+    // A file that marks its groups `describe.concurrent` runs one test at a time: the files at
+    // once already fill the runner's 4 cores.
     expect(job?.env?.TEST_CONCURRENCY).toBe("1");
   });
 

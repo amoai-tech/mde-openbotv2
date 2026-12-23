@@ -1067,23 +1067,21 @@ jobs:
   # the engines it names (app/tests/browser-engines.ts). A file that only ever runs in Chromium skips
   # itself in the WebKit leg, so no file runs the same browser twice (scripts/ci-changes.test.ts).
   #
-  # The files run side by side, like the Chromium list's, but eight at a time rather than a worker
-  # per core: each file used to open Chromium and WebKit, and sixteen workers' 32 browsers on 16 cores
-  # starved the tests that wait on a clock (a hold's Retry-After, a menu's load). This job began
+  # The files run side by side, like the Chromium list's. On the standard 4-core runners the list
+  # uses six workers (three per two cores), which keeps the shards inside their four-minute budget
+  # without the browser starvation eight workers caused. This job began
   # with one file and ran its list one file after another; by 24 November it held 30 files in two
   # engines each, took 35 minutes and was the whole length of a run. A new file joins this one
   # list by itself, never a step of its own: a step runs after the one before it. Only a run narrowed to some of
   # a file's tests (`-t`) gets its own step. scripts/ci-changes.test.ts holds every real-browser
   # job to this.
   #
-  # A pull request from a fork runs this on a standard runner, 4 cores, not 16. Eight workers there
-  # are 16 browsers on 4 cores: tests ran out of their 5 seconds, WebKit's renderer died mid-page,
-  # and "Thinking" was measured at twice its 200 ms, on every outside pull request that touched the
-  # app. So on that runner the list runs two files at a time, and the job has an hour. Every runner
-  # gives a test 15 seconds by default, the browser tests' measured p95 with room for a loaded
-  # runner (scripts/browser-test-timeout.ts): at 5 a loaded larger runner failed tests too. A test's
-  # own timeout and every bound a test asserts stay as they are. On the larger runners: eight
-  # workers, 30 minutes.
+  # Every runner is a standard 4-core GitHub-hosted runner (.github/runner-sizes.json). Six workers
+  # run files side by side there; eight workers starved the browsers (tests timed out and WebKit's
+  # renderer died), so six is the measured compromise. Every runner gives a test 15 seconds by
+  # default, the browser tests' measured p95 with room for a loaded runner
+  # (scripts/browser-test-timeout.ts). A test's own timeout and every bound a test asserts stay as
+  # they are. The job has an hour on a fork and 30 minutes otherwise.
   #
   # In shards, one runner each, as the suite is: one job took 16 to 17 minutes before the browser tests
   # no job had ever named were added, and every file is still in the list once. `bun test --shard`
@@ -1162,7 +1160,7 @@ jobs:
       - run: |
           mapfile -t files < <(bun scripts/browser-files.ts app-browser-webkit)
           [ "${#files[@]}" -gt 0 ] || { echo "::error::scripts/browser-files.ts found no files for app-browser-webkit"; exit 1; }
-          TEST_WORKERS=$(( $(nproc) / 2 ))
+          TEST_WORKERS=$(( $(nproc) * 3 / 2 ))
           bash scripts/pull-image.sh "$PLAYWRIGHT_IMAGE"
           bun scripts/flaky-tests.ts run -- \
           docker run --rm --pull=never --ipc=host \
