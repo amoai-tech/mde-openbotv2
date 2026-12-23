@@ -1,0 +1,16 @@
+config/mde/agents.yaml
+  h_d6ab5cbf015cfa 43-45
+tests/mde-tenant.test.ts
+  h_d6ab5cbf015cfa 44-52
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "ecd3267b38ac73d8cf5219be2b87b4b9dc98c5ed",
+  "prompts": {},
+  "humans": {
+    "h_d6ab5cbf015cfa": {
+      "author": "amo-tech-ai <it@socialmediaville.ca>"
+    }
+  }
+}
