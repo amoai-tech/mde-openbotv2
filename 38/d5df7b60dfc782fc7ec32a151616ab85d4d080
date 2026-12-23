@@ -1,0 +1,28 @@
+.claude/skills/mastra/references/native-openbot.md
+  h_d6ab5cbf015cfa 17-18
+agent-mastra/src/mastra/index.test.ts
+  h_d6ab5cbf015cfa 2151-2747
+agent-mastra/src/mastra/index.ts
+  h_d6ab5cbf015cfa 30,42-53,70-80,82,95-99,101-118,127,153,200,347-349,353-354,357-359,362-380,404-406,409-422,543-555,557-561,563
+agent-mastra/src/mastra/reasoning-carry.ts
+  h_d6ab5cbf015cfa 38-39,72,74-76
+agent-mastra/src/mastra/request-auth.ts
+  h_d6ab5cbf015cfa 1-88
+agent-mastra/src/mastra/run-route.ts
+  h_d6ab5cbf015cfa 1-156
+docker-compose.yml
+  h_d6ab5cbf015cfa 760
+shared/model-pass.ts
+  h_d6ab5cbf015cfa 32-36,67-68,74,77,81,90-92,122
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "38d5df7b60dfc782fc7ec32a151616ab85d4d080",
+  "prompts": {},
+  "humans": {
+    "h_d6ab5cbf015cfa": {
+      "author": "amo-tech-ai <it@socialmediaville.ca>"
+    }
+  }
+}
