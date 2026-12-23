@@ -33,7 +33,6 @@ Never copy a Mastra version into a skill, doc or answer from memory. `agent-mast
 | Official framework APIs and patterns | [Official framework guide](official-framework.md) |
 | Surfaces, tools, workflows, idempotency | [Tools and workflows](references/tools-and-workflows.md) |
 | Actor, request context, streaming | [Identity and streaming](references/identity-and-streaming.md) |
-| Native connected Bot setup | [OpenBot integration](references/openbot-integration.md) |
 | Versions, upgrades, tests, errors | [Versions and testing](references/versions-and-testing.md) |
 
 Use [supabase](../supabase/SKILL.md) for business SQL and RLS, [copilotkit](../copilotkit/SKILL.md) for rendering, [railway](../railway/SKILL.md) for deployment and [task-verifier](../task-verifier/SKILL.md) for independent proof. Official docs index: <https://mastra.ai/llms.txt>.

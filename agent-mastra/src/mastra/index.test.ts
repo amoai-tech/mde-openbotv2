@@ -2148,3 +2148,600 @@ describe("OpenBot Mastra renews a run's pass that ran out", () => {
     }, 20_000);
   }
 });
+
+/**
+ * Native HTTP security for connected Mastra Bots: the Bearer credential reaches the real Mastra
+ * server, its request context survives streaming and tool continuation, renewals use only the
+ * connected refresh bearer, revoked credentials fail closed, and concurrent customers keep their
+ * own model route and credentials.
+ */
+describe("OpenBot Mastra connected Bot native HTTP security", () => {
+  const MANAGED = "test-managed-server-secret";
+  const CONNECTED = "test-connected-bearer-secret";
+  const DEPLOYMENT_KEY = "deployment-provider-key-must-not-leak";
+
+  type GatewayRequest = {
+    path: string;
+    authorization: string | null;
+    apiKey: string | null;
+    managed: string | null;
+    model: string | null;
+    body: string;
+  };
+
+  function sse(events: [string, unknown][]) {
+    return events
+      .map(
+        ([name, data]) => `event: ${name}\ndata: ${JSON.stringify(data)}\n\n`,
+      )
+      .join("");
+  }
+
+  function anthropicStream(
+    model: string,
+    content: Record<string, unknown>[],
+    stopReason = "end_turn",
+  ) {
+    const events: [string, unknown][] = [
+      [
+        "message_start",
+        {
+          type: "message_start",
+          message: {
+            id: "msg",
+            type: "message",
+            role: "assistant",
+            model,
+            content: [],
+            stop_reason: null,
+            stop_sequence: null,
+            usage: { input_tokens: 1, output_tokens: 0 },
+          },
+        },
+      ],
+    ];
+    content.forEach((block, index) => {
+      if (block.type === "tool_use") {
+        events.push(
+          [
+            "content_block_start",
+            {
+              type: "content_block_start",
+              index,
+              content_block: { ...block, input: {} },
+            },
+          ],
+          [
+            "content_block_delta",
+            {
+              type: "content_block_delta",
+              index,
+              delta: {
+                type: "input_json_delta",
+                partial_json: JSON.stringify(block.input),
+              },
+            },
+          ],
+          ["content_block_stop", { type: "content_block_stop", index }],
+        );
+      } else {
+        events.push(
+          [
+            "content_block_start",
+            {
+              type: "content_block_start",
+              index,
+              content_block: { type: "text", text: "" },
+            },
+          ],
+          [
+            "content_block_delta",
+            {
+              type: "content_block_delta",
+              index,
+              delta: { type: "text_delta", text: String(block.text ?? "") },
+            },
+          ],
+          ["content_block_stop", { type: "content_block_stop", index }],
+        );
+      }
+    });
+    events.push(
+      [
+        "message_delta",
+        {
+          type: "message_delta",
+          delta: { stop_reason: stopReason, stop_sequence: null },
+          usage: { output_tokens: 1 },
+        },
+      ],
+      ["message_stop", { type: "message_stop" }],
+    );
+    return new Response(sse(events), {
+      headers: { "content-type": "text/event-stream" },
+    });
+  }
+
+  function gatewayBase(server: { url: URL }) {
+    return `${server.url.toString().replace(/\/+$/, "")}/api/model-provider`;
+  }
+
+  /** One child process runs the real native Mastra server and dials it through @ag-ui/mastra. */
+  const PROBE = [
+    'const { getRemoteAgents } = await import(Bun.resolveSync("@ag-ui/mastra", process.cwd() + "/agent-mastra/src/mastra"));',
+    'const { MastraClient } = await import(Bun.resolveSync("@mastra/client-js", process.cwd() + "/agent-mastra/src/mastra"));',
+    'const { createHonoServer } = await import(Bun.resolveSync("@mastra/deployer/server", process.cwd() + "/agent-mastra/src/mastra"));',
+    'const { mastra } = await import("./agent-mastra/src/mastra/index.ts");',
+    "const app = await createHonoServer(mastra, { browserStream: false });",
+    "const server = Bun.serve({ hostname: '127.0.0.1', port: 0, idleTimeout: 60, fetch: app.fetch });",
+    "const headers = process.env.PROBE_MANAGED === '1' ? { 'x-openbot-agent-token': process.env.MANAGED_AGENT_TOKEN } : { authorization: 'Bearer ' + process.env.CONNECTED_BOT_TOKEN };",
+    "const client = new MastraClient({ baseUrl: server.url.origin, headers });",
+    "const agentId = process.env.PROBE_AGENT || 'openbot';",
+    "const agents = await getRemoteAgents({ mastraClient: client, resourceId: 'probe' });",
+    "const list = Array.isArray(agents) ? agents : Object.values(agents);",
+    "const agent = list.find((candidate) => candidate && (candidate.agentId === agentId || candidate.id === agentId)) || agents[agentId];",
+    "if (!agent) throw new Error('no agent ' + agentId);",
+    "const routes = process.env.PROBE_ROUTES ? JSON.parse(process.env.PROBE_ROUTES) : undefined;",
+    "const models = process.env.PROBE_MODELS ? JSON.parse(process.env.PROBE_MODELS) : undefined;",
+    "const route = process.env.PROBE_ROUTE ? JSON.parse(process.env.PROBE_ROUTE) : undefined;",
+    "const model = process.env.PROBE_MODEL ? JSON.parse(process.env.PROBE_MODEL) : undefined;",
+    "const runOne = async (index) => {",
+    "  const runRoute = routes ? routes[index] : route;",
+    "  const runModel = models ? models[index] : model;",
+    "  const context = [...(runRoute ? [{ description: 'OpenBot model route', value: JSON.stringify(runRoute) }] : []), ...(runModel ? [{ description: 'OpenBot model', value: JSON.stringify(runModel) }] : [])];",
+    "  agent.setMessages([{ id: 'u-' + index, role: 'user', content: 'Find a rental in Laureles.' }]);",
+    "  try {",
+    "    await agent.runAgent({ runId: 'run-' + process.env.PROBE_PREFIX + '-' + index, tools: [], context });",
+    "    const messages = structuredClone(agent.messages);",
+    "    const text = messages.filter((m) => m.role === 'assistant').map((m) => typeof m.content === 'string' ? m.content : JSON.stringify(m.content)).join(' ');",
+    "    return { ok: true, text, messages };",
+    "  } catch (error) { return { ok: false, error: String(error?.message ?? error) }; }",
+    "};",
+    "const count = Number(process.env.PROBE_CONCURRENT || '1');",
+    "const outcomes = await Promise.all(Array.from({ length: count }, (_, i) => runOne(i)));",
+    "console.log(JSON.stringify({ outcomes }));",
+    "server.stop(true);",
+  ].join("\n");
+
+  async function probe(
+    env: Record<string, string>,
+    timeoutMs = 20_000,
+  ): Promise<
+    {
+      ok: boolean;
+      text: string;
+      messages?: unknown[];
+      error?: string;
+    }[]
+  > {
+    const { stdout, stderr, exitCode } = await runProbe(
+      [Bun.argv[0], "--no-env-file", "-e", PROBE],
+      {
+        PATH: process.env.PATH ?? "/opt/homebrew/bin:/usr/bin:/bin",
+        MASTRA_TELEMETRY_DISABLED: "true",
+        DO_NOT_TRACK: "1",
+        NODE_ENV: "test",
+        MANAGED_AGENT_TOKEN: MANAGED,
+        CONNECTED_BOT_TOKEN: CONNECTED,
+        BOT_PROVIDER: "openai",
+        BOT_MODEL: "deployment-model",
+        OPENAI_API_KEY: DEPLOYMENT_KEY,
+        ANTHROPIC_API_KEY: DEPLOYMENT_KEY,
+        PROBE_PREFIX: "probe",
+        ...env,
+      },
+      timeoutMs,
+    );
+    if (exitCode !== 0) {
+      throw new Error(
+        `connected probe exited ${exitCode}\n${stdout}\n${stderr}`,
+      );
+    }
+    const line = stdout
+      .trim()
+      .split("\n")
+      .reverse()
+      .find((candidate) => candidate.startsWith("{"));
+    if (!line)
+      throw new Error(
+        `connected probe produced no JSON:\n${stdout}\n${stderr}`,
+      );
+    return JSON.parse(line).outcomes;
+  }
+
+  test("Bearer streaming keeps its authentication context through a server tool and the next model step", async () => {
+    const requests: GatewayRequest[] = [];
+    const gateway = Bun.serve({
+      hostname: "127.0.0.1",
+      port: 0,
+      async fetch(request) {
+        const body = await request.text();
+        if (new URL(request.url).pathname.endsWith("/pass")) {
+          return Response.json(
+            { error: "unexpected renewal" },
+            { status: 401 },
+          );
+        }
+        const parsed = JSON.parse(body);
+        requests.push({
+          path: new URL(request.url).pathname,
+          authorization: request.headers.get("authorization"),
+          apiKey: request.headers.get("x-api-key"),
+          managed: request.headers.get("x-openbot-agent-token"),
+          model: parsed.model,
+          body,
+        });
+        if (body.includes('"tool_result"')) {
+          return anthropicStream("customer-model-a", [
+            { type: "text", text: "Rental search checked." },
+          ]);
+        }
+        return anthropicStream(
+          "customer-model-a",
+          [
+            {
+              type: "tool_use",
+              id: "call_rentals",
+              name: "searchRentals",
+              input: {
+                neighborhoodSlug: "laureles",
+                currency: "COP",
+                limit: 1,
+              },
+            },
+          ],
+          "tool_use",
+        );
+      },
+    });
+    try {
+      const root = gatewayBase(gateway);
+      const outcomes = await probe({
+        MDE_ASK_MDE_ENABLED: "true",
+        PROBE_AGENT: "ask-mde",
+        ANTHROPIC_BASE_URL: `${root}/anthropic`,
+        OPENAI_BASE_URL: `${root}/v1`,
+        PROBE_ROUTE: JSON.stringify({
+          via: "anthropic",
+          token: "obgw_connected_customer_a",
+          refresh: "obgr_connected_customer_a",
+          policy: "anthropic-api",
+          url: root,
+        }),
+        PROBE_MODEL: JSON.stringify({ model: "customer-model-a" }),
+      });
+      expect(outcomes).toHaveLength(1);
+      expect(outcomes[0]).toMatchObject({ ok: true });
+      expect(outcomes[0]!.text).toContain("Rental search checked.");
+      expect(requests.length).toBeGreaterThanOrEqual(2);
+      for (const request of requests) {
+        expect(request.path).toBe("/api/model-provider/anthropic/v1/messages");
+        expect(request.apiKey).toBe("obgw_connected_customer_a");
+        expect(request.authorization).toBeNull();
+        expect(request.managed).toBeNull();
+        expect(request.model).toBe("customer-model-a");
+      }
+      expect(
+        requests.some((request) => request.body.includes('"tool_result"')),
+      ).toBe(true);
+    } finally {
+      await gateway.stop(true);
+    }
+  }, 30_000);
+
+  test("expired connected pass renews with the run refresh bearer and no managed secret", async () => {
+    const requests: GatewayRequest[] = [];
+    const passes: { authorization: string | null; managed: string | null }[] =
+      [];
+    const gateway = Bun.serve({
+      hostname: "127.0.0.1",
+      port: 0,
+      async fetch(request) {
+        const path = new URL(request.url).pathname;
+        if (path.endsWith("/pass")) {
+          passes.push({
+            authorization: request.headers.get("authorization"),
+            managed: request.headers.get("x-openbot-agent-token"),
+          });
+          return Response.json({ token: "obgw_fresh_connected" });
+        }
+        const body = await request.text();
+        const parsed = JSON.parse(body);
+        requests.push({
+          path,
+          authorization: request.headers.get("authorization"),
+          apiKey: request.headers.get("x-api-key"),
+          managed: request.headers.get("x-openbot-agent-token"),
+          model: parsed.model,
+          body,
+        });
+        if (request.headers.get("x-api-key") !== "obgw_fresh_connected") {
+          return Response.json(
+            {
+              type: "error",
+              error: { type: "authentication_error", message: "expired pass" },
+            },
+            { status: 401, headers: { "x-openbot-pass": "expired" } },
+          );
+        }
+        return anthropicStream("customer-model-renew", [
+          { type: "text", text: "Renewed answer." },
+        ]);
+      },
+    });
+    try {
+      const root = gatewayBase(gateway);
+      const outcomes = await probe({
+        ANTHROPIC_BASE_URL: `${root}/anthropic`,
+        OPENAI_BASE_URL: `${root}/v1`,
+        PROBE_ROUTE: JSON.stringify({
+          via: "anthropic",
+          token: "obgw_expired_connected",
+          refresh: "obgr_connected_refresh",
+          policy: "anthropic-api",
+          url: root,
+        }),
+        PROBE_MODEL: JSON.stringify({ model: "customer-model-renew" }),
+      });
+      expect(outcomes[0]).toMatchObject({ ok: true });
+      expect(outcomes[0]!.text).toContain("Renewed answer.");
+      expect(passes).toEqual([
+        { authorization: "Bearer obgr_connected_refresh", managed: null },
+      ]);
+      expect(requests.map((request) => request.apiKey)).toEqual([
+        "obgw_expired_connected",
+        "obgw_fresh_connected",
+      ]);
+      for (const request of requests) expect(request.managed).toBeNull();
+    } finally {
+      await gateway.stop(true);
+    }
+  }, 30_000);
+
+  test("a revoked connected credential is refused without deployment credential fallback", async () => {
+    const requests: GatewayRequest[] = [];
+    const passes: string[] = [];
+    const gateway = Bun.serve({
+      hostname: "127.0.0.1",
+      port: 0,
+      async fetch(request) {
+        const path = new URL(request.url).pathname;
+        if (path.endsWith("/pass")) {
+          passes.push(request.headers.get("authorization") ?? "");
+          return Response.json({ error: "switched off" }, { status: 401 });
+        }
+        const body = await request.text();
+        const parsed = JSON.parse(body);
+        requests.push({
+          path,
+          authorization: request.headers.get("authorization"),
+          apiKey: request.headers.get("x-api-key"),
+          managed: request.headers.get("x-openbot-agent-token"),
+          model: parsed.model,
+          body,
+        });
+        return Response.json(
+          {
+            type: "error",
+            error: { type: "authentication_error", message: "expired pass" },
+          },
+          { status: 401, headers: { "x-openbot-pass": "expired" } },
+        );
+      },
+    });
+    try {
+      const root = gatewayBase(gateway);
+      const outcomes = await probe({
+        ANTHROPIC_BASE_URL: `${root}/anthropic`,
+        OPENAI_BASE_URL: `${root}/v1`,
+        PROBE_ROUTE: JSON.stringify({
+          via: "anthropic",
+          token: "obgw_revoked",
+          refresh: "obgr_revoked",
+          policy: "anthropic-api",
+          url: root,
+        }),
+        PROBE_MODEL: JSON.stringify({ model: "customer-model-revoked" }),
+      });
+      expect(outcomes[0]).toMatchObject({ ok: false });
+      expect(passes).toEqual(["Bearer obgr_revoked"]);
+      expect(requests).toHaveLength(1);
+      expect(requests[0]!.apiKey).toBe("obgw_revoked");
+      expect(requests[0]!.managed).toBeNull();
+      expect(requests[0]!.apiKey).not.toBe(DEPLOYMENT_KEY);
+    } finally {
+      await gateway.stop(true);
+    }
+  }, 30_000);
+
+  test("two concurrent customers keep separate model routes and credentials", async () => {
+    const makeGateway = (label: string) => {
+      const requests: GatewayRequest[] = [];
+      const server = Bun.serve({
+        hostname: "127.0.0.1",
+        port: 0,
+        async fetch(request) {
+          const body = await request.text();
+          const parsed = JSON.parse(body);
+          requests.push({
+            path: new URL(request.url).pathname,
+            authorization: request.headers.get("authorization"),
+            apiKey: request.headers.get("x-api-key"),
+            managed: request.headers.get("x-openbot-agent-token"),
+            model: parsed.model,
+            body,
+          });
+          return anthropicStream(`model-${label}`, [
+            { type: "text", text: `answer from ${label}.` },
+          ]);
+        },
+      });
+      return { server, requests, root: gatewayBase(server) };
+    };
+    const a = makeGateway("a");
+    const b = makeGateway("b");
+    try {
+      const { stdout, stderr, exitCode } = await runProbe(
+        [Bun.argv[0], "--no-env-file", "-e", PROBE],
+        {
+          PATH: process.env.PATH ?? "/opt/homebrew/bin:/usr/bin:/bin",
+          MASTRA_TELEMETRY_DISABLED: "true",
+          DO_NOT_TRACK: "1",
+          NODE_ENV: "test",
+          MANAGED_AGENT_TOKEN: MANAGED,
+          CONNECTED_BOT_TOKEN: CONNECTED,
+          BOT_PROVIDER: "openai",
+          BOT_MODEL: "deployment-model",
+          OPENAI_API_KEY: DEPLOYMENT_KEY,
+          ANTHROPIC_API_KEY: DEPLOYMENT_KEY,
+          PROBE_PREFIX: "concurrent",
+          PROBE_CONCURRENT: "2",
+          PROBE_ROUTES: JSON.stringify([
+            {
+              via: "anthropic",
+              token: "obgw_customer_a",
+              policy: "anthropic-api",
+              url: a.root,
+            },
+            {
+              via: "anthropic",
+              token: "obgw_customer_b",
+              policy: "anthropic-api",
+              url: b.root,
+            },
+          ]),
+          PROBE_MODELS: JSON.stringify([
+            { model: "model-a" },
+            { model: "model-b" },
+          ]),
+        },
+        30_000,
+      );
+      if (exitCode !== 0) {
+        throw new Error(
+          `concurrent probe exited ${exitCode}\n${stdout}\n${stderr}`,
+        );
+      }
+      const line = stdout
+        .trim()
+        .split("\n")
+        .reverse()
+        .find((x) => x.startsWith("{"));
+      const outcomes = JSON.parse(line!).outcomes as {
+        ok: boolean;
+        text: string;
+      }[];
+      expect(outcomes.every((outcome) => outcome.ok)).toBe(true);
+      expect(outcomes.map((outcome) => outcome.text).join(" ")).toContain(
+        "answer from a.",
+      );
+      expect(outcomes.map((outcome) => outcome.text).join(" ")).toContain(
+        "answer from b.",
+      );
+      expect(a.requests).toHaveLength(1);
+      expect(b.requests).toHaveLength(1);
+      expect(a.requests[0]).toMatchObject({
+        apiKey: "obgw_customer_a",
+        model: "model-a",
+        managed: null,
+      });
+      expect(b.requests[0]).toMatchObject({
+        apiKey: "obgw_customer_b",
+        model: "model-b",
+        managed: null,
+      });
+    } finally {
+      await a.server.stop(true);
+      await b.server.stop(true);
+    }
+  }, 35_000);
+  test("managed x-openbot-agent-token streaming remains compatible", async () => {
+    const requests: GatewayRequest[] = [];
+    const gateway = Bun.serve({
+      hostname: "127.0.0.1",
+      port: 0,
+      async fetch(request) {
+        const body = await request.text();
+        const parsed = JSON.parse(body);
+        requests.push({
+          path: new URL(request.url).pathname,
+          authorization: request.headers.get("authorization"),
+          apiKey: request.headers.get("x-api-key"),
+          managed: request.headers.get("x-openbot-agent-token"),
+          model: parsed.model,
+          body,
+        });
+        return anthropicStream("managed-model", [
+          { type: "text", text: "Managed answer." },
+        ]);
+      },
+    });
+    try {
+      const root = gatewayBase(gateway);
+      const outcomes = await probe({
+        PROBE_MANAGED: "1",
+        BOT_PROVIDER: "anthropic",
+        BOT_MODEL: "managed-model",
+        ANTHROPIC_BASE_URL: `${root}/anthropic`,
+        OPENAI_BASE_URL: `${root}/v1`,
+        PROBE_ROUTE: JSON.stringify({
+          via: "anthropic",
+          token: "obgw_managed_run",
+          refresh: "obgr_managed_refresh",
+          policy: "anthropic-api",
+        }),
+        PROBE_MODEL: JSON.stringify({ model: "managed-model" }),
+      });
+      expect(outcomes[0]).toMatchObject({ ok: true });
+      expect(outcomes[0]!.text).toContain("Managed answer.");
+      expect(requests).toHaveLength(1);
+      expect(requests[0]).toMatchObject({
+        path: "/api/model-provider/anthropic/v1/messages",
+        apiKey: "obgw_managed_run",
+        model: "managed-model",
+        managed: null,
+      });
+    } finally {
+      await gateway.stop(true);
+    }
+  }, 30_000);
+
+  test("a connected run refuses an untrusted gateway and never falls back to deployment credentials", async () => {
+    const requests: GatewayRequest[] = [];
+    const gateway = Bun.serve({
+      hostname: "127.0.0.1",
+      port: 0,
+      async fetch(request) {
+        requests.push({
+          path: new URL(request.url).pathname,
+          authorization: request.headers.get("authorization"),
+          apiKey: request.headers.get("x-api-key"),
+          managed: request.headers.get("x-openbot-agent-token"),
+          model: null,
+          body: await request.text(),
+        });
+        return anthropicStream("deployment-model", [
+          { type: "text", text: "must not be called" },
+        ]);
+      },
+    });
+    try {
+      const root = gatewayBase(gateway);
+      const outcomes = await probe({
+        ANTHROPIC_BASE_URL: `${root}/anthropic`,
+        OPENAI_BASE_URL: `${root}/v1`,
+        PROBE_ROUTE: JSON.stringify({
+          via: "anthropic",
+          token: "obgw_connected_untrusted",
+          policy: "anthropic-api",
+          url: "https://not-openbot.example.test/v1",
+        }),
+        PROBE_MODEL: JSON.stringify({ model: "customer-model" }),
+      });
+      expect(outcomes[0]).toMatchObject({ ok: false });
+      expect(requests).toHaveLength(0);
+    } finally {
+      await gateway.stop(true);
+    }
+  }, 30_000);
+});
