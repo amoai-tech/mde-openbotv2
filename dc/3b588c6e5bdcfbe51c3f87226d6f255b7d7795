@@ -1,0 +1,14 @@
+.claude/skills/mastra/references/model-selection.md
+  h_d6ab5cbf015cfa 7,9,11,13,16-18,21,23,25,27
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "dc3b588c6e5bdcfbe51c3f87226d6f255b7d7795",
+  "prompts": {},
+  "humans": {
+    "h_d6ab5cbf015cfa": {
+      "author": "amo-tech-ai <it@socialmediaville.ca>"
+    }
+  }
+}
