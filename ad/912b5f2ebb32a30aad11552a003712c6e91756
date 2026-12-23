@@ -1,0 +1,53 @@
+supabase/probes/run_actor_resolver_local.sh
+  s_0a6a2d89cf12bd::t_8418efb992a087 1-114
+agent-mastra/src/mastra/actor.ts
+  s_0a6a2d89cf12bd::t_77d5a592038bc4 1-265
+agent-mastra/src/mastra/actor.test.ts
+  s_0a6a2d89cf12bd::t_20f6ec59e224c9 1-208
+agent-mastra/src/mastra/private-run-fixture.ts
+  s_0a6a2d89cf12bd::t_3cb76f0a4a8b92 1-53
+scripts/mde-mastra-storage-smoke.sh
+  s_0a6a2d89cf12bd::t_36a51286c5e06a 1-295
+examples/mde/rentals/token.ts
+  s_0a6a2d89cf12bd::t_ba9a0f4ff0c4e8 1-25
+agent-mastra/src/mastra/verify-run.test.ts
+  s_0a6a2d89cf12bd::t_9da9eccca3268c 1-240
+agent-mastra/src/mastra/native-authority.ts
+  s_0a6a2d89cf12bd::t_d9a43738da8046 1-446
+agent-mastra/src/mastra/private-run-authority.ts
+  s_0a6a2d89cf12bd::t_51c5b45681f6be 1-64,67-256
+  s_0a6a2d89cf12bd::t_7c7046661ba864 65-66
+agent-mastra/src/mastra/native-authority.test.ts
+  s_0a6a2d89cf12bd::t_e44d6ce5022605 1-28,37-1093
+  s_0a6a2d89cf12bd::t_05858658f910c4 29-36
+examples/mde/rentals/db.ts
+  s_0a6a2d89cf12bd::t_bb8ad504345ddf 8-13
+shared/authority-kernel.ts
+  s_0a6a2d89cf12bd::t_2c761ee6c1614c 80
+  s_0a6a2d89cf12bd::t_049b07b2013525 1-79,81-91,96-125
+  s_0a6a2d89cf12bd::t_6021eb115fcae9 92-95
+agent-mastra/src/mastra/actor-postgres.integration.test.ts
+  s_0a6a2d89cf12bd::t_dbd6c404c49fa4 1-198
+agent-mastra/src/mastra/private-run-authority.test.ts
+  s_0a6a2d89cf12bd::t_83d7961d4a401d 1-159
+agent-mastra/src/mastra/verify-run.ts
+  s_0a6a2d89cf12bd::t_d3d07dc85ee0d6 1-213
+scripts/mde-mastra-storage-supabase-smoke.sh
+  s_0a6a2d89cf12bd::t_ffd04b9666f545 1-128
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "ad912b5f2ebb32a30aad11552a003712c6e91756",
+  "prompts": {},
+  "sessions": {
+    "s_0a6a2d89cf12bd": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0f0a3527-9ef8-49ba-be3f-7f02a8b5c387",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "amo-tech-ai <it@socialmediaville.ca>"
+    }
+  }
+}
