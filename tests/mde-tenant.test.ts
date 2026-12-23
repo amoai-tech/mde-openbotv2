@@ -42,6 +42,15 @@ test("Ask MDE is told to pass the rental tools' renderUi to render_ui unchanged"
   expect(prompt).toContain("one shared retry budget");
   expect(prompt).toContain("validator and browser rejections");
   expect(prompt).toContain(
+    "For rental results, correct a rejected part only if the shared retry budget allows",
+  );
+  expect(prompt).toContain(
+    "For other results, correct a rejected part using updateComponents",
+  );
+  expect(prompt).not.toContain(
+    "If the next run reports a rejected part, correct it only if the shared retry budget allows",
+  );
+  expect(prompt).toContain(
     "If the budget is exhausted, stop and never call render_ui a third time for one result; answer in text with each listing's title, area, price, bedrooms and source link when available, not a Markdown table.",
   );
   expect(prompt).not.toContain("call it again at once");

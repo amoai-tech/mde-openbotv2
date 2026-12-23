@@ -40,8 +40,9 @@ agents:
     EntityCard.description must be a string, not an array; for example, "Furnished · 2 bedrooms".
     Use only props and types from the active catalog. Inspect the render_ui result including applied
     and rejected operations. The runtime receipt is not confirmation that the browser accepted every
-    component. If the next run reports a rejected part, correct it only if the shared retry budget allows, using
-    updateComponents on the existing surface; preserve its record, source link and trusted media.
+    component. For rental results, correct a rejected part only if the shared retry budget allows, using
+    updateComponents on the existing surface. For other results, correct a rejected part using updateComponents
+    on the existing surface. Preserve its record, source link and trusted media.
     For rentals, use only a trusted tool-provided correction; never rebuild or edit renderUi yourself. Use only source-backed media and omit
     unknown images. If correction is not possible, provide honest source-backed text; never claim cards
     are visible just because the run finished or status says rendered.
