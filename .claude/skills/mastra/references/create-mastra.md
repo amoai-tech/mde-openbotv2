@@ -176,11 +176,7 @@ export const weatherAgent = new Agent({
 });
 ```
 
-**Note:** Model format is `"provider/model-name"`. Use the recommended default for the provider whose API key the user has, and verify it with `scripts/provider-registry.mjs` (see [`model-selection.md`](model-selection.md)):
-
-- `"google/gemini-4-neon"`
-- `"openai/gpt-6.2-sol"`
-- `"anthropic/claude-sonnet-5-5"`
+**Standalone projects only:** Model format is `"provider/model-name"`. For an explicitly authorized standalone scaffold, verify the provider and model against the installed registry and the [pinned upstream model reference](https://github.com/mastra-ai/skills/blob/fc6cd396f9f9eddd4ff2005b63e783868e4c9677/skills/mastra/references/model-selection.md). Never apply these examples or standalone defaults to MDE agent-mastra; preserve [OpenBot model routing](model-selection.md).
 
 ### Step 8: Create mastra entry point
 

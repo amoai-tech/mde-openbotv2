@@ -38,6 +38,21 @@ function findRegistryPath() {
     dir = dirname(dir);
   }
 
+  const matches = findWorkspaceRegistries(cwd, rel);
+
+  if (matches.size > 1) {
+    console.error("Error: Multiple @mastra/core installations found:");
+    for (const path of matches.values()) console.error(`  ${path}`);
+    console.error(
+      "Run this command from the application directory you intend to use.",
+    );
+    process.exit(1);
+  }
+
+  return matches.values().next().value ?? join(cwd, rel);
+}
+
+function findWorkspaceRegistries(cwd, rel) {
   // Package managers with isolated linkers expose dependencies inside each workspace.
   // The depth limit covers apps/* and packages/@scope/* layouts without walking a whole disk.
   const maxSearchDepth = 4;
@@ -68,16 +83,7 @@ function findRegistryPath() {
     } catch {}
   }
 
-  if (matches.size > 1) {
-    console.error("Error: Multiple @mastra/core installations found:");
-    for (const path of matches.values()) console.error(`  ${path}`);
-    console.error(
-      "Run this command from the application directory you intend to use.",
-    );
-    process.exit(1);
-  }
-
-  return matches.values().next().value ?? join(cwd, rel);
+  return matches;
 }
 
 function loadRegistry() {
@@ -272,16 +278,7 @@ async function listGatewayModels() {
     process.exit(1);
   }
 
-  const models = body.data
-    .filter(
-      (item) =>
-        item &&
-        typeof item.id === "string" &&
-        Array.isArray(item.endpoints) &&
-        item.endpoints.includes("chat"),
-    )
-    .map((item) => item.id)
-    .sort((a, b) => a.localeCompare(b));
+  const models = gatewayChatModels(body);
 
   console.log(
     `Gateway — ${models.length} chat models (use as mastra/<provider>/<model>)\n`,
@@ -291,6 +288,19 @@ async function listGatewayModels() {
     console.error(
       "\nNote: set MASTRA_GATEWAY_API_KEY to use these models; your key may limit the list.",
     );
+}
+
+function gatewayChatModels(body) {
+  return body.data
+    .filter(
+      (item) =>
+        item &&
+        typeof item.id === "string" &&
+        Array.isArray(item.endpoints) &&
+        item.endpoints.includes("chat"),
+    )
+    .map((item) => item.id)
+    .sort((a, b) => a.localeCompare(b));
 }
 
 function listModels(registry, providerName) {
