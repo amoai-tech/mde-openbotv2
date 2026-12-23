@@ -1,0 +1,41 @@
+agent-mastra/src/mastra/render-budget.test.ts
+  s_0a6a2d89cf12bd::t_6f742aaec7e885 310,323
+.claude/skills/mastra/references/native-openbot.md
+  s_0a6a2d89cf12bd::t_bf0e91570d638f 17-18
+.env.example
+  s_0a6a2d89cf12bd::t_97dcab16f56d33 561-563
+agent-mastra/src/mastra/index.test.ts
+  s_0a6a2d89cf12bd::t_a36e96e2264b4a 10-12,93,95-96,174,176-177,266-284,286-289,300-302,311-312,778,780-781,901,905,908,975,977,979,1094,1096-1097,1173,1175,1177-1178,1358,1360,1362,1549,1551,1564,2032,2059,2173-3023
+agent-mastra/src/mastra/index.ts
+  s_0a6a2d89cf12bd::t_226eea0d775b1c 30,43-55,59,72-103,105,118-142,144-146,148-176,179-190,193-194,198-200,202,204-205,222,226-227,230-258,403-406,408-411,414-415,418-420,423-441,466-488,616-636
+agent-mastra/src/mastra/reasoning-carry.ts
+  s_0a6a2d89cf12bd::t_30f46ec8348048 38-39,72,74-76
+agent-mastra/src/mastra/request-auth.ts
+  s_0a6a2d89cf12bd::t_02ea6ac3ae7bdf 1-92
+agent-mastra/src/mastra/run-route.ts
+  s_0a6a2d89cf12bd::t_a3245e696df4f3 1-169
+docker-compose.yml
+  s_0a6a2d89cf12bd::t_84e2259417d806 760
+shared/model-pass.ts
+  s_0a6a2d89cf12bd::t_10e39e8ee20547 32-36,67-68,74,77,81,90-92,122,124,202-204,210,216-220
+tests/agent-frameworks-contract.test.ts
+  s_0a6a2d89cf12bd::t_f696d4d46b533f 70-71
+tests/compose.test.ts
+  s_0a6a2d89cf12bd::t_3592d5efe8ee9f 512-551
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "af97e49db0369f7f7c30787ca74cfba12f4c64fb",
+  "prompts": {},
+  "sessions": {
+    "s_0a6a2d89cf12bd": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0f0a3527-9ef8-49ba-be3f-7f02a8b5c387",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "amo-tech-ai <it@socialmediaville.ca>"
+    }
+  }
+}
