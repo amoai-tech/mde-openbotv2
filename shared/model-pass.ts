@@ -29,6 +29,11 @@
  * renewal, and only the renewal, carries it as `x-openbot-agent-token`. An engine without one does
  * not renew, and the call gets the gateway's 401.
  *
+ * A CONNECTED BOT RENEWS WITH ITS RUN'S REFRESH BEARER. OpenBot's server verifies the connected
+ * refresh credential itself (and the Bot's model-gateway switch and live run) and does not accept a
+ * deployment engine secret for it. Its renewal therefore sends only `Authorization: Bearer
+ * <refresh>`; `MANAGED_AGENT_TOKEN` is never presented, even when the deployment configured one.
+ *
  * No credential is ever logged, nor shown when this is inspected.
  */
 
@@ -59,18 +64,21 @@ export function passUrl(url: string): string | undefined {
 
 /**
  * A run's pass and the credential that renews it: one object for the whole run. `engine` is the
- * engine's own secret (`MANAGED_AGENT_TOKEN`), which authenticates a renewal: none, no renewal.
+ * engine's own secret (`MANAGED_AGENT_TOKEN`), which authenticates a managed renewal: none, no
+ * managed renewal. A connected run renews with its refresh bearer and sets none of that secret.
  */
 export class RunPass {
   #token: string;
   readonly #refresh: string;
   readonly #engine: string;
+  readonly #connected: boolean;
   #renewing: Promise<string | undefined> | undefined;
 
-  constructor(token: string, refresh = "", engine = "") {
+  constructor(token: string, refresh = "", engine = "", connected = false) {
     this.#token = token;
     this.#refresh = refresh.trim();
     this.#engine = engine.trim();
+    this.#connected = connected;
   }
 
   /** The pass the run's calls carry now. */
@@ -79,7 +87,9 @@ export class RunPass {
   }
 
   get renewable(): boolean {
-    return this.#refresh.length > 0 && this.#engine.length > 0;
+    return (
+      this.#refresh.length > 0 && (this.#connected || this.#engine.length > 0)
+    );
   }
 
   /**
@@ -109,8 +119,9 @@ export class RunPass {
         method: "POST",
         headers: {
           authorization: `Bearer ${this.#refresh}`,
-          [ENGINE_HEADER]: this.#engine,
+          ...(!this.#connected ? { [ENGINE_HEADER]: this.#engine } : {}),
         },
+        redirect: "error",
         signal: AbortSignal.timeout(RENEW_TIMEOUT_MS),
       });
     } catch (error) {
@@ -188,19 +199,25 @@ export function passFetch(pass: RunPass, base: Fetch = fetch): Fetch {
         : input instanceof URL
           ? input.href
           : String(input);
-    if (!url.includes(GATEWAY_PATH) || input instanceof Request)
-      return base(input, init);
+    if (!url.includes(GATEWAY_PATH)) return base(input, init);
+    if (input instanceof Request)
+      return base(input, { ...init, redirect: "error" });
     const headers = new Headers(init?.headers);
     const sent = pass.token;
     const response = await base(input, {
       ...init,
       headers: carrying(headers, sent),
+      redirect: "error",
     });
     if (!ranOut(response) || !replayable(init?.body)) return response;
     const fresh = await pass.renewed(sent, url, base);
     if (!fresh) return response;
     await response.body?.cancel().catch(() => undefined);
-    return base(input, { ...init, headers: carrying(headers, fresh) });
+    return base(input, {
+      ...init,
+      headers: carrying(headers, fresh),
+      redirect: "error",
+    });
   };
   return passing as Fetch;
 }
