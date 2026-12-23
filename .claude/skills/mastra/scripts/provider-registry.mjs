@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
-import { existsSync, readFileSync, readdirSync, realpathSync } from "node:fs";
-import { join, dirname } from "node:path";
+import { existsSync, readdirSync, readFileSync, realpathSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -15,7 +15,13 @@ const RECOMMENDED_MODELS = {
 };
 
 function findRegistryPath() {
-  const rel = join('node_modules', '@mastra', 'core', 'dist', 'provider-registry.json');
+  const rel = join(
+    "node_modules",
+    "@mastra",
+    "core",
+    "dist",
+    "provider-registry.json",
+  );
   // Resolve like Node does from the caller's directory first, so an app uses its own install.
   const cwd = process.cwd();
   for (let dir = cwd; ; dir = dirname(dir)) {
@@ -48,19 +54,26 @@ function findRegistryPath() {
 
     try {
       for (const entry of readdirSync(dir, { withFileTypes: true })) {
-        if (entry.isDirectory() && entry.name !== "node_modules" && !entry.name.startsWith(".")) {
-          directoriesToSearch.push({ dir: join(dir, entry.name), depth: depth + 1 });
+        if (
+          entry.isDirectory() &&
+          entry.name !== "node_modules" &&
+          !entry.name.startsWith(".")
+        ) {
+          directoriesToSearch.push({
+            dir: join(dir, entry.name),
+            depth: depth + 1,
+          });
         }
       }
-    } catch {
-      continue;
-    }
+    } catch {}
   }
 
   if (matches.size > 1) {
     console.error("Error: Multiple @mastra/core installations found:");
     for (const path of matches.values()) console.error(`  ${path}`);
-    console.error("Run this command from the application directory you intend to use.");
+    console.error(
+      "Run this command from the application directory you intend to use.",
+    );
     process.exit(1);
   }
 
@@ -87,10 +100,9 @@ function loadRegistry() {
 function extractVersion(name) {
   // Use named capture to grab version-like sequences along with their context.
   // We capture digits separated by dots/hyphens, plus any trailing letter for filtering.
-  const regex = /(\d+(?:[.\-]\d+)*)([a-zA-Z])?/g;
+  const regex = /(\d+(?:[.-]\d+)*)([a-zA-Z])?/g;
   const candidates = [];
-  let match;
-  while ((match = regex.exec(name)) !== null) {
+  for (const match of name.matchAll(regex)) {
     const numStr = match[1];
     const suffix = match[2] || "";
     candidates.push({ numStr, suffix, index: match.index });
@@ -100,7 +112,7 @@ function extractVersion(name) {
   // Process candidates: filter and clean up non-version parts
   const processed = [];
   for (const c of candidates) {
-    let parts = c.numStr.split(/[.\-]/).map(Number);
+    let parts = c.numStr.split(/[.-]/).map(Number);
     // If followed by a size suffix (b/B/k/K/m/M/t/T) — e.g. "8b", "70B", "1t" —
     // strip the last numeric part (param count) but keep earlier parts as the version
     if (/^[bBkKmMtT]$/.test(c.suffix)) {
@@ -111,15 +123,19 @@ function extractVersion(name) {
     parts = parts.filter((p) => p < 2020);
     if (parts.length === 0) continue;
     // Skip very large standalone numbers (parameter counts, IDs)
-    if (parts.length === 1 && parts[0] >= 100 && candidates.length > 1) continue;
+    if (parts.length === 1 && parts[0] >= 100 && candidates.length > 1)
+      continue;
     // Skip trailing date-like patterns (MM-DD) in the latter half of the name
     if (
       parts.length === 2 &&
-      parts[0] >= 1 && parts[0] <= 12 &&
-      parts[1] >= 1 && parts[1] <= 31 &&
+      parts[0] >= 1 &&
+      parts[0] <= 12 &&
+      parts[1] >= 1 &&
+      parts[1] <= 31 &&
       c.index > name.length / 2 &&
       candidates.length > 1
-    ) continue;
+    )
+      continue;
     processed.push(parts);
   }
 
@@ -173,7 +189,11 @@ function recommendedModel(registry, key) {
   const model = RECOMMENDED_MODELS[key];
   const provider = registry.providers[key];
   if (!model || !provider?.models.includes(model)) return null;
-  if (Array.isArray(provider.deprecatedModels) && provider.deprecatedModels.includes(model)) return null;
+  if (
+    Array.isArray(provider.deprecatedModels) &&
+    provider.deprecatedModels.includes(model)
+  )
+    return null;
   return model;
 }
 
@@ -185,11 +205,17 @@ function listProviders(registry) {
   const maxKey = Math.max(...entries.map((e) => e.key.length));
   const maxName = Math.max(...entries.map((e) => e.name.length));
 
-  console.log(`${"PROVIDER".padEnd(maxKey)}  ${"NAME".padEnd(maxName)}  MODELS`);
-  console.log(`${"─".repeat(maxKey)}  ${"─".repeat(maxName)}  ${"─".repeat(6)}`);
+  console.log(
+    `${"PROVIDER".padEnd(maxKey)}  ${"NAME".padEnd(maxName)}  MODELS`,
+  );
+  console.log(
+    `${"─".repeat(maxKey)}  ${"─".repeat(maxName)}  ${"─".repeat(6)}`,
+  );
   for (const entry of entries) {
     const modelCount = registry.providers[entry.key].models.length;
-    console.log(`${entry.key.padEnd(maxKey)}  ${entry.name.padEnd(maxName)}  ${modelCount}`);
+    console.log(
+      `${entry.key.padEnd(maxKey)}  ${entry.name.padEnd(maxName)}  ${modelCount}`,
+    );
   }
   console.log(`\n${entries.length} providers`);
   const recommended = Object.keys(RECOMMENDED_MODELS)
@@ -199,7 +225,9 @@ function listProviders(registry) {
     console.log(`\nRecommended defaults:`);
     for (const [key, model] of recommended) console.log(`  ${key}/${model}`);
   }
-  console.log(`\nMastra Gateway (mastra): run --provider mastra for its live catalog.`);
+  console.log(
+    `\nMastra Gateway (mastra): run --provider mastra for its live catalog.`,
+  );
 }
 
 // Mirrors MastraGateway in @mastra/core for v2 (msk-gateway-) keys: fetch /v1/models and keep chat models.
@@ -218,12 +246,19 @@ async function listGatewayModels() {
       signal: AbortSignal.timeout(10000),
     });
   } catch (e) {
-    console.error(`Error: Could not reach Mastra Gateway at ${base}: ${e.message}`);
+    console.error(
+      `Error: Could not reach Mastra Gateway at ${base}: ${e.message}`,
+    );
     process.exit(1);
   }
   if (!response.ok) {
-    const hint = response.status === 401 || response.status === 403 ? " Check MASTRA_GATEWAY_API_KEY." : "";
-    console.error(`Error: Gateway model catalog unavailable (HTTP ${response.status}).${hint}`);
+    const hint =
+      response.status === 401 || response.status === 403
+        ? " Check MASTRA_GATEWAY_API_KEY."
+        : "";
+    console.error(
+      `Error: Gateway model catalog unavailable (HTTP ${response.status}).${hint}`,
+    );
     process.exit(1);
   }
   let body;
@@ -238,13 +273,24 @@ async function listGatewayModels() {
   }
 
   const models = body.data
-    .filter((item) => item && typeof item.id === "string" && Array.isArray(item.endpoints) && item.endpoints.includes("chat"))
+    .filter(
+      (item) =>
+        item &&
+        typeof item.id === "string" &&
+        Array.isArray(item.endpoints) &&
+        item.endpoints.includes("chat"),
+    )
     .map((item) => item.id)
     .sort((a, b) => a.localeCompare(b));
 
-  console.log(`Gateway — ${models.length} chat models (use as mastra/<provider>/<model>)\n`);
+  console.log(
+    `Gateway — ${models.length} chat models (use as mastra/<provider>/<model>)\n`,
+  );
   for (const model of models) console.log(`  mastra/${model}`);
-  if (!key) console.error("\nNote: set MASTRA_GATEWAY_API_KEY to use these models; your key may limit the list.");
+  if (!key)
+    console.error(
+      "\nNote: set MASTRA_GATEWAY_API_KEY to use these models; your key may limit the list.",
+    );
 }
 
 function listModels(registry, providerName) {
@@ -259,7 +305,8 @@ function listModels(registry, providerName) {
 
   console.log(`${provider.name || providerName} — ${models.length} models\n`);
   const recommended = recommendedModel(registry, providerName);
-  if (recommended) console.log(`Recommended default: ${providerName}/${recommended}\n`);
+  if (recommended)
+    console.log(`Recommended default: ${providerName}/${recommended}\n`);
   for (const model of models) {
     console.log(`  ${model}`);
   }

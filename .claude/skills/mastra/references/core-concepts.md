@@ -1,3 +1,5 @@
+> MDE override: [SKILL.md](../SKILL.md) takes precedence. Examples are reference only; no automatic installs, scaffolding, external feedback, hosted trace transfers, paid inference or deployment. Preserve OpenBot model routing and Railway. Verify installed versions and authorization before commands.
+
 # Core Concepts Reference
 
 Use this reference when choosing Mastra primitives and native capabilities before designing custom infrastructure.

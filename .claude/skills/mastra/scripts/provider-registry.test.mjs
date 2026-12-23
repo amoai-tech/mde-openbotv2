@@ -1,12 +1,23 @@
 import assert from "node:assert/strict";
-import { copyFileSync, mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import {
+  copyFileSync,
+  mkdirSync,
+  mkdtempSync,
+  realpathSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { spawnSync } from "node:child_process";
-import { fileURLToPath } from "node:url";
 import test from "node:test";
+import { fileURLToPath } from "node:url";
 
-const script = join(dirname(fileURLToPath(import.meta.url)), "provider-registry.mjs");
+const script = join(
+  dirname(fileURLToPath(import.meta.url)),
+  "provider-registry.mjs",
+);
 
 function createProject(t) {
   const root = realpathSync(mkdtempSync(join(tmpdir(), "provider-registry-")));
@@ -17,7 +28,11 @@ function createProject(t) {
   copyFileSync(script, installedScript);
   return {
     project,
-    run: (cwd = project) => spawnSync(process.execPath, [installedScript, "--list"], { cwd, encoding: "utf8" }),
+    run: (cwd = project) =>
+      spawnSync(process.execPath, [installedScript, "--list"], {
+        cwd,
+        encoding: "utf8",
+      }),
   };
 }
 
@@ -25,12 +40,17 @@ function writeRegistry(core, provider = "test") {
   mkdirSync(join(core, "dist"), { recursive: true });
   writeFileSync(
     join(core, "dist/provider-registry.json"),
-    JSON.stringify({ providers: { [provider]: { name: "Test", models: ["test-1"] } } }),
+    JSON.stringify({
+      providers: { [provider]: { name: "Test", models: ["test-1"] } },
+    }),
   );
 }
 
 function createIsolatedCore(project) {
-  const store = join(project, "node_modules/.bun/@mastra+core@1.65.0/node_modules/@mastra/core");
+  const store = join(
+    project,
+    "node_modules/.bun/@mastra+core@1.65.0/node_modules/@mastra/core",
+  );
   writeRegistry(store);
   return store;
 }
@@ -71,9 +91,21 @@ test("reports distinct fallback installations and lets the caller select an app 
   assert.equal(result.status, 1);
   assert.equal(result.stdout, "");
   assert.match(result.stderr, /Multiple @mastra\/core installations found/);
-  assert.ok(result.stderr.includes(join(project, "apps/api/node_modules/@mastra/core/dist/provider-registry.json")));
-  assert.ok(result.stderr.includes(join(backup, "dist/provider-registry.json")));
-  assert.match(result.stderr, /Run this command from the application directory/);
+  assert.ok(
+    result.stderr.includes(
+      join(
+        project,
+        "apps/api/node_modules/@mastra/core/dist/provider-registry.json",
+      ),
+    ),
+  );
+  assert.ok(
+    result.stderr.includes(join(backup, "dist/provider-registry.json")),
+  );
+  assert.match(
+    result.stderr,
+    /Run this command from the application directory/,
+  );
 
   const appResult = run(join(project, "apps/api"));
   assert.equal(appResult.status, 0, appResult.stderr);
@@ -97,7 +129,11 @@ test("preserves the missing-registry error with no linked installation", (t) => 
   const result = run();
   assert.equal(result.status, 1);
   assert.match(result.stderr, /Error: Could not load provider registry/);
-  assert.ok(result.stderr.includes(join(project, "node_modules/@mastra/core/dist/provider-registry.json")));
+  assert.ok(
+    result.stderr.includes(
+      join(project, "node_modules/@mastra/core/dist/provider-registry.json"),
+    ),
+  );
   assert.match(result.stderr, /ENOENT/);
 });
 
@@ -115,7 +151,10 @@ test("finds the app installation when run from a subfolder of the app", (t) => {
 test("prefers the nearest ancestor installation over nested ones", (t) => {
   const { project, run } = createProject(t);
   writeRegistry(join(project, "apps/api/node_modules/@mastra/core"), "nearest");
-  writeRegistry(join(project, "apps/api/src/fixtures/node_modules/@mastra/core"), "nested");
+  writeRegistry(
+    join(project, "apps/api/src/fixtures/node_modules/@mastra/core"),
+    "nested",
+  );
   const subfolder = join(project, "apps/api/src");
 
   const result = run(subfolder);
@@ -146,13 +185,19 @@ test("prefers the caller's installation over the one beside the installed script
   t.after(() => rmSync(root, { recursive: true }));
   const rootCore = join(root, "node_modules/@mastra/core");
   writeRegistry(rootCore, "root");
-  const installedScript = join(rootCore, "skills/mastra/scripts/provider-registry.mjs");
+  const installedScript = join(
+    rootCore,
+    "skills/mastra/scripts/provider-registry.mjs",
+  );
   mkdirSync(dirname(installedScript), { recursive: true });
   copyFileSync(script, installedScript);
   const app = join(root, "apps/api");
   writeRegistry(join(app, "node_modules/@mastra/core"), "app");
 
-  const result = spawnSync(process.execPath, [installedScript, "--list"], { cwd: app, encoding: "utf8" });
+  const result = spawnSync(process.execPath, [installedScript, "--list"], {
+    cwd: app,
+    encoding: "utf8",
+  });
   assert.equal(result.status, 0, result.stderr);
   assert.match(result.stdout, /app\s+Test\s+1/);
   assert.doesNotMatch(result.stdout, /root\s+Test/);
@@ -162,15 +207,22 @@ function runInRegistry(t, providers, args) {
   const { project } = createProject(t);
   const core = join(project, "node_modules/@mastra/core");
   mkdirSync(join(core, "dist"), { recursive: true });
-  writeFileSync(join(core, "dist/provider-registry.json"), JSON.stringify({ providers }));
-  return spawnSync(process.execPath, [script, ...args], { cwd: project, encoding: "utf8" });
+  writeFileSync(
+    join(core, "dist/provider-registry.json"),
+    JSON.stringify({ providers }),
+  );
+  return spawnSync(process.execPath, [script, ...args], {
+    cwd: project,
+    encoding: "utf8",
+  });
 }
 
 test("recommends the mastra init default for a provider", (t) => {
-  const result = runInRegistry(t, { openai: { name: "OpenAI", models: ["gpt-6.1-sol", "gpt-6.2-sol"] } }, [
-    "--provider",
-    "openai",
-  ]);
+  const result = runInRegistry(
+    t,
+    { openai: { name: "OpenAI", models: ["gpt-6.1-sol", "gpt-6.2-sol"] } },
+    ["--provider", "openai"],
+  );
   assert.equal(result.status, 0, result.stderr);
   assert.match(result.stdout, /Recommended default: openai\/gpt-6\.2-sol/);
 });
@@ -188,16 +240,24 @@ test("lists recommended defaults the registry contains", (t) => {
   assert.equal(result.status, 0, result.stderr);
   assert.match(
     result.stdout,
-    /Recommended defaults:\n  openai\/gpt-6\.2-sol\n  anthropic\/claude-sonnet-5-5\n  google\/gemini-4-neon\n/,
+    /Recommended defaults:\n {2}openai\/gpt-6\.2-sol\n {2}anthropic\/claude-sonnet-5-5\n {2}google\/gemini-4-neon\n/,
   );
 });
 
 test("does not recommend a default that is missing or deprecated", (t) => {
   const providers = {
-    openai: { name: "OpenAI", models: ["gpt-6.2-sol"], deprecatedModels: ["gpt-6.2-sol"] },
+    openai: {
+      name: "OpenAI",
+      models: ["gpt-6.2-sol"],
+      deprecatedModels: ["gpt-6.2-sol"],
+    },
     anthropic: { name: "Anthropic", models: ["claude-opus-5"] },
   };
-  for (const args of [["--provider", "openai"], ["--provider", "anthropic"], ["--list"]]) {
+  for (const args of [
+    ["--provider", "openai"],
+    ["--provider", "anthropic"],
+    ["--list"],
+  ]) {
     const result = runInRegistry(t, providers, args);
     assert.equal(result.status, 0, result.stderr);
     assert.doesNotMatch(result.stdout, /Recommended/);

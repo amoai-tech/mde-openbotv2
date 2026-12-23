@@ -1,3 +1,5 @@
+> MDE override: [SKILL.md](../SKILL.md) takes precedence. Examples are reference only; no automatic installs, scaffolding, external feedback, hosted trace transfers, paid inference or deployment. Preserve OpenBot model routing and Railway. Verify installed versions and authorization before commands.
+
 # Mastra API CLI Reference
 
 How to use the `mastra api` CLI to interact with Mastra servers. Prefer fast, focused commands and compact JSON projections. Treat the installed CLI and server schema as the source of truth when discovery is needed.

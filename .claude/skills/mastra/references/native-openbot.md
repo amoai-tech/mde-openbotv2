@@ -5,7 +5,7 @@
 - [OpenBot agent framework contract](https://github.com/CopilotKit/OpenBot/blob/main/docs/agent-frameworks.md#mastra)
 - [MDE native Mastra implementation](https://github.com/amoai-tech/mde-openbotv2/tree/main/agent-mastra)
 - [AG-UI Mastra adapter](https://github.com/ag-ui-protocol/ag-ui/tree/main/integrations/mastra/typescript)
-- [Official Mastra skills](https://github.com/mastra-ai/skills/tree/main/skills/mastra)
+- [Official Mastra skills](https://github.com/mastra-ai/skills/tree/fc6cd396f9f9eddd4ff2005b63e783868e4c9677/skills/mastra)
 - [SAN-1884 connected Bot work](https://github.com/amoai-tech/mde-openbotv2/pull/40)
 
 Read the local agent-mastra manifest, bun.lock, src/mastra/index.ts and tests, plus the OpenBot server adapter and its lockfile. The managed runtime is native Mastra HTTP; OpenBot handles AG-UI translation. Do not replace it with the separate protocol example.
@@ -20,3 +20,7 @@ Read the local agent-mastra manifest, bun.lock, src/mastra/index.ts and tests, p
 6. Run focused native HTTP and streaming tests, then Railway development acceptance with the exact approved revision: discovery, guidance, model selection, rental cards, refresh, viewing idempotency and two-user isolation. Record evidence in Linear. No production deployment without approval.
 
 Example: Ask MDE searches Laureles apartments using canonical inventory, returns grounded cards, and saves a viewing once for the verified renter. A successful stream alone does not prove the database write.
+
+## Local provider registry verification
+
+From the repository root, run `cd agent-mastra && node ../.claude/skills/mastra/scripts/provider-registry.mjs --list` against installed dependencies. Do not run discovery from the repository root with multiple Mastra installations. Run `node --test .claude/skills/mastra/scripts/provider-registry.test.mjs` from the repository root for fixture tests. This Node suite is a manual check, not CI-enforced.
