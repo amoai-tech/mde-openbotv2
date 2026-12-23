@@ -1,0 +1,29 @@
+agent-mastra/src/mastra/index.test.ts
+  s_0a6a2d89cf12bd::t_2f750392751fa7 10-12,311-312,2059,2346-2347,2437,2509,2571-2573,2611-2612,2652,2721,2830-2831,2856-2859
+agent-mastra/src/mastra/index.ts
+  s_0a6a2d89cf12bd::t_89268820b4b579 77-100,115,121-122,141-143,145-173,176-187,190-191,195-197,199,201-202,219,223-224,227-255,620
+agent-mastra/src/mastra/request-auth.ts
+  s_0a6a2d89cf12bd::t_97fa6e50a11449 15-16
+agent-mastra/src/mastra/run-route.ts
+  s_0a6a2d89cf12bd::t_886f672da33b5b 72-75
+docker-compose.yml
+  s_0a6a2d89cf12bd::t_2055218fa6482b 760
+tests/compose.test.ts
+  s_0a6a2d89cf12bd::t_b90fe3345cb0da 516-517,544-545
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "39aaf9669a4054204a06e77c00b556661525c818",
+  "prompts": {},
+  "sessions": {
+    "s_0a6a2d89cf12bd": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0f0a3527-9ef8-49ba-be3f-7f02a8b5c387",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "amo-tech-ai <it@socialmediaville.ca>"
+    }
+  }
+}
