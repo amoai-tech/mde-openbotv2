@@ -13,12 +13,22 @@
  * same). The count is of calls, not of refusals: a "Test" surface the model drew successfully
  * counts too.
  *
+ * TWO GATES. At the start of a step the tool is withdrawn once the thread holds two draws
+ * (`processInputStep`). Inside a step the model may still write several calls at once, so the
+ * stream is held to what is left of the two (`processOutputStream`): a call past it is never sent
+ * to OpenBot, which runs the tool, and its argument chunks go with it. What is admitted comes back
+ * as a result, and the next step has none left.
+ *
  * WHAT STARTS A NEW RESULT. Any other tool's result: a new search or lookup is a new thing to show,
  * so its draw gets a fresh two. Reading the UI guide does not. A person's message does not either,
  * so "Continue" cannot buy a third attempt. `shortcut:` a follow-up that needs no tool is answered
  * in text once the budget is spent; the person can ask again and the next search draws normally.
  */
-import type { ProcessInputStepArgs, Processor } from "@mastra/core/processors";
+import type {
+  ProcessInputStepArgs,
+  ProcessOutputStreamArgs,
+  Processor,
+} from "@mastra/core/processors";
 
 export const RENDER_ATTEMPTS = 2;
 const DRAW = "render_ui";
@@ -105,5 +115,31 @@ export class RenderBudgetProcessor implements Processor<"render-budget"> {
         { role: "system" as const, content: OUT_OF_DRAWS },
       ],
     };
+  }
+
+  /** Holds a step's draws to what the budget has left, whatever the model wrote. */
+  processOutputStream({ part, state, messageList }: ProcessOutputStreamArgs) {
+    state.admitted ??= new Set<string>();
+    state.dropped ??= new Set<string>();
+    const admitted = state.admitted as Set<string>;
+    const dropped = state.dropped as Set<string>;
+    const payload = ("payload" in part ? part.payload : undefined) as
+      | { toolCallId?: string; toolName?: string }
+      | undefined;
+    const id = payload?.toolCallId;
+    if (!id) return Promise.resolve(part);
+    if (dropped.has(id)) return Promise.resolve(null);
+    const opens =
+      part.type === "tool-call-input-streaming-start" ||
+      part.type === "tool-call";
+    if (opens && payload?.toolName === DRAW && !admitted.has(id)) {
+      const prior = drawAttempts(messageList?.get.all.db() ?? []);
+      if (prior + admitted.size >= RENDER_ATTEMPTS) {
+        dropped.add(id);
+        return Promise.resolve(null);
+      }
+      admitted.add(id);
+    }
+    return Promise.resolve(part);
   }
 }

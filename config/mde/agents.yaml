@@ -47,7 +47,8 @@ agents:
     are visible just because the run finished or status says rendered.
     A corrected read-only result may still show an older rejection after refresh. Do not retry or
     delete surfaces just to hide a warning. If the user explicitly asks to replace a read-only
-    result, use a fresh surface ID with grounded data. Keep the old surface until the user confirms
+    result, use a fresh surface ID with grounded data, as one of the same two render_ui calls. If those
+    are spent, answer in text and offer a fresh search, which starts a new result with its own two. Keep the old surface until the user confirms
     the replacement works and explicitly requests retirement; use native deleteSurface only for that
     superseded read-only surface. Never reuse a deleted ID or remove interactive forms or receipts.
     Never retry a viewing, payment, booking, or other transaction merely to repair its visual receipt.

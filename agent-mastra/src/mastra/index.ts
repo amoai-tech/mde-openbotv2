@@ -353,6 +353,7 @@ function managedAgent(
   tenantInstructions?: string,
   tools?: typeof import("./mde-tools").mdeRentalTools,
 ) {
+  const renderBudget = new RenderBudgetProcessor();
   return new Agent({
     id,
     name: id,
@@ -389,7 +390,10 @@ function managedAgent(
     ],
     // The tenant Bot draws at most twice per result (render-budget.ts), whatever the model does.
     ...(tenantInstructions
-      ? { inputProcessors: [new RenderBudgetProcessor()] }
+      ? {
+          inputProcessors: [renderBudget],
+          outputProcessors: [renderBudget],
+        }
       : {}),
     // Mastra's own cap once error processors are configured, said here so it is not a warning.
     maxProcessorRetries: 3,

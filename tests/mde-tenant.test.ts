@@ -46,6 +46,9 @@ test("Ask MDE is told to pass the rental tools' renderUi to render_ui unchanged"
   expect(prompt).toContain("even across continuation runs");
   expect(prompt).toContain("never call render_ui a third time");
   expect(prompt).toContain("Never draw a test, placeholder or empty surface");
+  // A replacement the person asks for draws within the same budget, then offers a fresh search.
+  expect(prompt).toContain("as one of the same two render_ui calls");
+  expect(prompt).toContain("offer a fresh search");
   expect(prompt).toContain(
     "Correct a rejected part only if the shared retry budget allows",
   );

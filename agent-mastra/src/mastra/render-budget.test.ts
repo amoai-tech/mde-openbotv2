@@ -34,8 +34,12 @@ const ask = (text: string) => ({
   content: text,
 });
 
-/** What the model is offered on the step after this thread. Real Agent, scripted model. */
-async function offered(messages: unknown[]): Promise<string[]> {
+/**
+ * One step of a real Agent with a scripted model: what the model is offered, and, when it writes
+ * `writes` render_ui calls at once, how many of those calls (and their argument chunks) reach the
+ * stream OpenBot reads.
+ */
+async function drive(messages: unknown[], writes = 0) {
   let seen: string[] = [];
   const usage = {
     inputTokens: { total: 1, noCache: 1, cacheRead: 0, cacheWrite: 0 },
@@ -53,12 +57,33 @@ async function offered(messages: unknown[]): Promise<string[]> {
         stream: new ReadableStream({
           start(c) {
             c.enqueue({ type: "stream-start", warnings: [] });
-            c.enqueue({ type: "text-start", id: "t" });
-            c.enqueue({ type: "text-delta", id: "t", delta: "ok" });
-            c.enqueue({ type: "text-end", id: "t" });
+            if (writes === 0) {
+              c.enqueue({ type: "text-start", id: "t" });
+              c.enqueue({ type: "text-delta", id: "t", delta: "ok" });
+              c.enqueue({ type: "text-end", id: "t" });
+            }
+            for (let i = 0; i < writes; i += 1) {
+              const id = `w${i}`;
+              c.enqueue({
+                type: "tool-input-start",
+                id,
+                toolName: "render_ui",
+              });
+              c.enqueue({ type: "tool-input-delta", id, delta: "{}" });
+              c.enqueue({ type: "tool-input-end", id });
+              c.enqueue({
+                type: "tool-call",
+                toolCallId: id,
+                toolName: "render_ui",
+                input: "{}",
+              });
+            }
             c.enqueue({
               type: "finish",
-              finishReason: { unified: "stop", raw: "stop" },
+              finishReason: {
+                unified: writes === 0 ? "stop" : "tool-calls",
+                raw: "x",
+              },
               usage,
             });
             c.close();
@@ -67,12 +92,14 @@ async function offered(messages: unknown[]): Promise<string[]> {
       });
     },
   };
+  const budget = new RenderBudgetProcessor();
   const agent = new Agent({
     id: "t",
     name: "t",
     instructions: "x",
     model: model as never,
-    inputProcessors: [new RenderBudgetProcessor()],
+    inputProcessors: [budget],
+    outputProcessors: [budget],
   });
   const clientTools = Object.fromEntries(
     ["render_ui", "read_ui_guide", "searchRentals", "web_search"].map((id) => [
@@ -81,12 +108,18 @@ async function offered(messages: unknown[]): Promise<string[]> {
     ]),
   );
   const out = await agent.stream(messages as never, { clientTools } as never);
+  const sent = { calls: 0, argChunks: 0 };
   for await (const chunk of out.fullStream) {
-    if ((chunk as { type: string }).type === "error")
-      throw (chunk as never as { payload: { error: Error } }).payload.error;
+    const c = chunk as { type: string; payload?: { toolName?: string } };
+    if (c.type === "error") throw (c.payload as { error: Error }).error;
+    if (c.type === "tool-call" && c.payload?.toolName === "render_ui")
+      sent.calls += 1;
+    if (c.type === "tool-call-delta") sent.argChunks += 1;
   }
-  return seen;
+  return { offered: seen, sent };
 }
+
+const offered = async (messages: unknown[]) => (await drive(messages)).offered;
 
 // Four kinds of result, one policy: the data tool differs, the budget does not.
 const KINDS = {
@@ -169,6 +202,19 @@ describe("one drawing budget for every result", () => {
         ...call("render_ui", refused),
       ]),
     ).toBe(1);
+  });
+
+  test("calls written together in one step are cut to what the budget has left", async () => {
+    const base = [ask("trip"), ...call("web_search", "found")];
+    const one = [...base, ...call("render_ui", refused)];
+    const two = [...one, ...call("render_ui", refused)];
+    // Nothing drawn yet: two of three reach OpenBot. After one draw: one of three. After two: none.
+    expect((await drive(base, 3)).sent.calls).toBe(2);
+    expect((await drive(one, 3)).sent.calls).toBe(1);
+    expect((await drive(two, 3)).sent.calls).toBe(0);
+    // A dropped call takes its argument chunks with it, so OpenBot never starts it.
+    expect((await drive(two, 3)).sent.argChunks).toBe(0);
+    expect((await drive(one, 3)).sent.argChunks).toBe(1);
   });
 
   test("a call that has no result yet is not an attempt", () => {
