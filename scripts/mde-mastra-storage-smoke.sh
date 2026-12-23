@@ -21,6 +21,7 @@ unset POSTGRES_PASSWORD
 ready=false
 for _ in $(seq 1 30); do
   if docker exec "$name" pg_isready -q -h 127.0.0.1 -U postgres -d mde_mastra; then ready=true; break; fi
+  # exact-wait: polls this script's own disposable container
   sleep 1
 done
 test "$ready" = true
@@ -90,6 +91,9 @@ test "$(grep -hxc GRANTED "$scratch/claim-a.log" "$scratch/claim-b.log" | awk '{
 test "$(grep -hxc DENIED "$scratch/claim-a.log" "$scratch/claim-b.log" | awk '{s+=$1} END{print s}')" = 1
 MDE_QA_PRIVATE_RUN_START= run scripts/private-run-authority-probe.ts >"$scratch/claim-restart.log"
 grep -qx DENIED "$scratch/claim-restart.log"
+# The database stops answering during a claim: no authority, and no second receipt once it answers again.
+MDE_QA_PRIVATE_RUN_START= MDE_QA_PRIVATE_RUN_DB_DOWN=1 run scripts/private-run-authority-probe.ts >"$scratch/claim-down.log"
+grep -qx UNAVAILABLE "$scratch/claim-down.log"
 test "$(sql -Atc "select count(*) from mastra_private.mastra_workflow_snapshot where workflow_name='mde-native-private-run-v1'")" = 1
 printf 'Initial replay: one grant, one concurrent denial, one fresh-process denial, one durable receipt\n'
 # Receipt cleanup: as the restricted runtime role, remove only an expired receipt. A fresh receipt
@@ -241,6 +245,7 @@ if [[ -n "$harness_image" ]]; then
       exit 1
     fi
     if docker exec "$harness" bun -e 'const r=await fetch("http://127.0.0.1:4213/health",{signal:AbortSignal.timeout(1000)});if(!r.ok)process.exit(1)' >/dev/null 2>&1; then healthy=true; break; fi
+    # exact-wait: polls this script's own disposable container
     sleep 1
   done
   test "$healthy" = true

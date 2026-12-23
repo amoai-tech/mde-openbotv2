@@ -15,6 +15,7 @@ docker run --rm -d --name "$name" --publish 127.0.0.1::5432 \
 ready=false
 for _ in $(seq 1 30); do
   if docker exec "$name" pg_isready -q -h 127.0.0.1 -U postgres -d postgres; then ready=true; break; fi
+  # exact-wait: polls this script's own disposable Postgres container
   sleep 1
 done
 if [[ "$ready" != true ]]; then

@@ -67,6 +67,25 @@ try {
     if (remaining <= 0) throw new Error("Disposable race barrier missed");
     await Bun.sleep(remaining);
   }
+  if (process.env.MDE_QA_PRIVATE_RUN_DB_DOWN === "1") {
+    // The database stops answering mid-claim: the caller's bounded wait must end with no authority.
+    // Disposable container only (checked above); it is resumed before this process exits.
+    if (Bun.spawnSync(["docker", "pause", name]).exitCode !== 0)
+      throw new Error("Disposable database could not be paused");
+    try {
+      const outcome = await Promise.race([
+        authorizeInitialPrivateRun(store, body, fixtureRunConfig).then(
+          (granted) => (granted ? "GRANTED" : "DENIED"),
+          () => "UNAVAILABLE",
+        ),
+        Bun.sleep(3000).then(() => "UNAVAILABLE"),
+      ]);
+      console.log(outcome);
+    } finally {
+      Bun.spawnSync(["docker", "unpause", name]);
+    }
+    process.exit(0);
+  }
   const granted = await authorizeInitialPrivateRun(
     store,
     body,
