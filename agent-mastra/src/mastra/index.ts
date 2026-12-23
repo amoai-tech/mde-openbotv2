@@ -81,13 +81,15 @@ function providerEnvironment(provider: ProviderId): {
   key: string | undefined;
 } {
   if (provider === "anthropic") {
+    const baseURL = process.env.ANTHROPIC_BASE_URL?.trim();
     return {
-      baseURL: process.env.ANTHROPIC_BASE_URL?.trim(),
+      baseURL: baseURL === "" ? undefined : baseURL,
       key: process.env.ANTHROPIC_API_KEY,
     };
   }
+  const baseURL = process.env.OPENAI_BASE_URL?.trim();
   return {
-    baseURL: process.env.OPENAI_BASE_URL?.trim(),
+    baseURL: baseURL === "" ? undefined : baseURL,
     key: process.env.OPENAI_API_KEY,
   };
 }
@@ -151,7 +153,7 @@ async function anthropicModel(
 ) {
   const { createAnthropic } = await import("@ai-sdk/anthropic");
   // Other harnesses accept an Anthropic origin; AI SDK expects the /v1 API prefix.
-  const origin = (setup.baseURL || "https://api.anthropic.com").replace(
+  const origin = (setup.baseURL ?? "https://api.anthropic.com").replace(
     /\/+$/,
     "",
   );
@@ -198,7 +200,7 @@ async function openAIModel(
   const responsesApi =
     !compatible || (viaGateway && requiresResponsesApi(setup.model));
   const openai = createOpenAI({
-    baseURL: setup.baseURL || "https://api.openai.com/v1",
+    baseURL: setup.baseURL ?? "https://api.openai.com/v1",
     apiKey: key ?? (compatible ? apiKeyOrPlaceholder(setup.key) : undefined),
     // A compatible address may stream tool calls without the index the SDK requires
     // (tool-call-index.ts), may serve Gemini, which refuses a handed-back call without its
@@ -616,9 +618,11 @@ export const mastra = new Mastra({
         ) {
           return context.json({ error: "forbidden" }, 403);
         }
-        const requestContext = (
-          context as unknown as { get(...args: unknown[]): unknown }
-        ).get("requestContext");
+        const contextGetter = Reflect.get(context as object, "get");
+        const requestContext =
+          typeof contextGetter === "function"
+            ? Reflect.apply(contextGetter, context, ["requestContext"])
+            : undefined;
         if (!markAuthMode(requestContext, mode)) {
           return context.json({ error: "unavailable" }, 503);
         }

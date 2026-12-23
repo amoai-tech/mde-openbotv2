@@ -12,8 +12,8 @@ export type AuthMode = "managed" | "connected";
 export const CONNECTED_REQUEST_KEY = "openbot.connected";
 
 export type RequestContextLike = {
-  get(...args: unknown[]): unknown;
-  set?(...args: unknown[]): void;
+  get?: unknown;
+  set?: unknown;
 };
 
 function matches(offered: string, expected: string): boolean {
@@ -75,16 +75,18 @@ export function connectedRouteAllowed(
  */
 export function markAuthMode(requestContext: unknown, mode: AuthMode): boolean {
   if (!requestContext || typeof requestContext !== "object") return false;
-  const context = requestContext as RequestContextLike;
-  if (typeof context.set !== "function") return false;
-  context.set(CONNECTED_REQUEST_KEY, mode);
+  const setter = (requestContext as RequestContextLike).set;
+  if (typeof setter !== "function") return false;
+  Reflect.apply(setter, requestContext, [CONNECTED_REQUEST_KEY, mode]);
   return true;
 }
 
 /** The mode recorded by authenticated middleware, or undefined when it is absent or forged. */
-export function authModeFromRequestContext(requestContext?: {
-  get(key: string): unknown;
-}): AuthMode | undefined {
-  const value = requestContext?.get(CONNECTED_REQUEST_KEY);
+export function authModeFromRequestContext(
+  requestContext?: RequestContextLike,
+): AuthMode | undefined {
+  const getter = requestContext?.get;
+  if (!requestContext || typeof getter !== "function") return undefined;
+  const value = Reflect.apply(getter, requestContext, [CONNECTED_REQUEST_KEY]);
   return value === "managed" || value === "connected" ? value : undefined;
 }
