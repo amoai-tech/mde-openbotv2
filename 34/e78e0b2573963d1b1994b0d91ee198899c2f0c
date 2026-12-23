@@ -1,0 +1,44 @@
+.claude/skills/mastra/official-framework.md
+  h_d6ab5cbf015cfa 1,5-6,24,50,104,106,116
+.claude/skills/mastra/references/common-errors.md
+  h_d6ab5cbf015cfa 1-2
+.claude/skills/mastra/references/core-concepts.md
+  h_d6ab5cbf015cfa 1-2
+.claude/skills/mastra/references/create-mastra.md
+  h_d6ab5cbf015cfa 1-2
+.claude/skills/mastra/references/embedded-docs.md
+  h_d6ab5cbf015cfa 1-2
+.claude/skills/mastra/references/feedback.md
+  h_d6ab5cbf015cfa 1,3
+.claude/skills/mastra/references/gateway.md
+  h_d6ab5cbf015cfa 1,3
+.claude/skills/mastra/references/mastra-api.md
+  h_d6ab5cbf015cfa 1-2
+.claude/skills/mastra/references/migration-guide.md
+  h_d6ab5cbf015cfa 1-2
+.claude/skills/mastra/references/model-selection.md
+  h_d6ab5cbf015cfa 1-2
+.claude/skills/mastra/references/native-openbot.md
+  h_d6ab5cbf015cfa 8,23-26
+.claude/skills/mastra/references/platform.md
+  h_d6ab5cbf015cfa 1,3
+.claude/skills/mastra/references/remote-docs.md
+  h_d6ab5cbf015cfa 1-2
+.claude/skills/mastra/references/trace-query.md
+  h_d6ab5cbf015cfa 1-2
+.claude/skills/mastra/scripts/provider-registry.mjs
+  h_d6ab5cbf015cfa 3-4,18-24,57-65,68,74-76,103,105,115,126-127,131-134,137-138,192-196,208-213,216-218,228-230,249-251,255-261,276-282,286-288,290-293,308-309
+.claude/skills/mastra/scripts/provider-registry.test.mjs
+  h_d6ab5cbf015cfa 2-11,15,17-20,31-35,43-45,50-53,94-108,132-136,154-157,188-191,197-200,210-217,221-225,243,249-253,256-260
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "34e78e0b2573963d1b1994b0d91ee198899c2f0c",
+  "prompts": {},
+  "humans": {
+    "h_d6ab5cbf015cfa": {
+      "author": "amo-tech-ai <it@socialmediaville.ca>"
+    }
+  }
+}
