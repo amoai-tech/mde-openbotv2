@@ -121,6 +121,7 @@ export class RunPass {
           authorization: `Bearer ${this.#refresh}`,
           ...(!this.#connected ? { [ENGINE_HEADER]: this.#engine } : {}),
         },
+        redirect: "error",
         signal: AbortSignal.timeout(RENEW_TIMEOUT_MS),
       });
     } catch (error) {
@@ -198,19 +199,25 @@ export function passFetch(pass: RunPass, base: Fetch = fetch): Fetch {
         : input instanceof URL
           ? input.href
           : String(input);
-    if (!url.includes(GATEWAY_PATH) || input instanceof Request)
-      return base(input, init);
+    if (!url.includes(GATEWAY_PATH)) return base(input, init);
+    if (input instanceof Request)
+      return base(input, { ...init, redirect: "error" });
     const headers = new Headers(init?.headers);
     const sent = pass.token;
     const response = await base(input, {
       ...init,
       headers: carrying(headers, sent),
+      redirect: "error",
     });
     if (!ranOut(response) || !replayable(init?.body)) return response;
     const fresh = await pass.renewed(sent, url, base);
     if (!fresh) return response;
     await response.body?.cancel().catch(() => undefined);
-    return base(input, { ...init, headers: carrying(headers, fresh) });
+    return base(input, {
+      ...init,
+      headers: carrying(headers, fresh),
+      redirect: "error",
+    });
   };
   return passing as Fetch;
 }

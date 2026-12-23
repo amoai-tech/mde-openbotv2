@@ -76,6 +76,20 @@ export function environmentGatewayRoot(
   return undefined;
 }
 
+/**
+ * A connected run's route, only when its normalised gateway root exactly matches the deployment's
+ * configured OpenBot gateway: scheme, hostname, port and path all come from server configuration,
+ * never from the caller. Missing configuration rejects every connected route.
+ */
+export function trustedConnectedRoute(
+  route: RunRoute | undefined,
+  env: Readonly<Record<string, string | undefined>> = process.env,
+): RunRoute | undefined {
+  if (!route?.url) return undefined;
+  const configured = environmentGatewayRoot(env);
+  return configured && route.url === configured ? route : undefined;
+}
+
 export function gatewayBaseUrl(root: string, via: GatewayWire): string {
   return via === "anthropic" ? `${root}/anthropic` : `${root}/v1`;
 }

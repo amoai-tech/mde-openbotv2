@@ -49,6 +49,7 @@ import {
   environmentGatewayRoot,
   gatewayBaseUrl,
   runRouteFromEntries,
+  trustedConnectedRoute,
   type RunRoute,
 } from "./run-route";
 import { withDefaultToolCallIndexes } from "./tool-call-index";
@@ -344,10 +345,15 @@ export function runKeyFrom(
 
 function runRouteFrom(
   requestContext?: OpenBotInstructionArgs["requestContext"],
+  connected = false,
 ): RunRoute | undefined {
-  return runRouteFromEntries(
+  const route = runRouteFromEntries(
     agUiContextEntries(requestContext).filter(isContextEntry),
   );
+  if (!connected) return route;
+  // A connected caller may name only the deployment's configured OpenBot gateway root, never an
+  // arbitrary host it supplies in the request context.
+  return trustedConnectedRoute(route, process.env);
 }
 
 /** Each run's pass and the route credential it was made from, kept with that run's context. */
@@ -406,7 +412,7 @@ function managedAgent(
         throw new Error("Authenticated request mode is missing");
       }
       const connected = mode === "connected";
-      const route = runRouteFrom(requestContext);
+      const route = runRouteFrom(requestContext, connected);
       if (connected && !route) {
         throw new Error("Connected Bot requires an OpenBot model route");
       }
