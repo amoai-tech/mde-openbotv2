@@ -1,0 +1,16 @@
+.claude/skills/mastra/references/model-selection.md
+  h_d6ab5cbf015cfa 21-22
+.claude/skills/mastra/references/native-openbot.md
+  h_d6ab5cbf015cfa 27-28
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "fe529f3767d02aaee872a021877afe0df91ed283",
+  "prompts": {},
+  "humans": {
+    "h_d6ab5cbf015cfa": {
+      "author": "amo-tech-ai <it@socialmediaville.ca>"
+    }
+  }
+}
