@@ -488,19 +488,21 @@ describe("a job on more than 4 cores is listed with what was measured", () => {
 });
 
 /**
- * A test list's files at once follow the cores of the runner it lands on. The WebKit list was tuned
- * on 16 cores as eight files (two on a fork's 4), written as a fixed eight; moved to 8 cores it ran a
- * browser page per core and timed a template-library test out twice in a row (December 2026). So a
- * `bun test --parallel=` count is worked out from `nproc` where it runs, as browserParallel
- * (scripts/ci-run-tests.ts), and a process's tests at once, fixed in the job, stay at four: what one
- * file of the larger runners' lists runs.
+ * A test list's files at once follow the cores of the runner it lands on. The WebKit list timed a
+ * template-library test out on eight workers on a standard 4-core runner; six workers keep the
+ * shards inside budget. So a `bun test --parallel=` count is worked out from `nproc` where it runs,
+ * as browserParallel (scripts/ci-run-tests.ts), and a process's tests at once, fixed in the job,
+ * stay at four: what one file of the larger runners' lists runs.
  */
 const MOST_AT_ONCE = 4;
 function fixedCounts(run: string, env: Record<string, unknown> = {}) {
   const problems: string[] = [];
   if (/--parallel=["']?\d/.test(run)) problems.push("a fixed --parallel count");
   const workers = /--parallel="?\$\{?(\w+)/.exec(run)?.[1];
-  if (workers && !run.includes(`${workers}=$(( $(nproc) / 2 ))`))
+  if (
+    workers &&
+    !run.includes(`${workers}=$(( $(nproc) * 3 / 2 ))`)
+  )
     problems.push(`--parallel's ${workers} is not worked out from nproc`);
   const fixed = /--max-concurrency=["']?(\d+)/.exec(run)?.[1];
   if (fixed && Number(fixed) > MOST_AT_ONCE)
