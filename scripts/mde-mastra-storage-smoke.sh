@@ -59,7 +59,7 @@ unset owner_password runtime_password
 run() { bunx --bun bun@1.4.3 "$@"; }
 run scripts/private-workflow-init.ts
 inventory() { sql -Atc "select tablename from pg_tables where schemaname='mastra_private' order by tablename"; }
-expected=$(printf '%s\n' mastra_workflow_run_entries mastra_workflow_run_owners mastra_workflow_runs mastra_workflow_snapshot)
+expected=$(printf '%s\n' mastra_workflow_run_owners mastra_workflow_snapshot)
 test "$(inventory)" = "$expected"
 schema_dump() { docker exec "$name" pg_dump -U postgres -d mde_mastra --schema=mastra_private --schema-only | sed '/^\\restrict /d; /^\\unrestrict /d'; }
 # Repeated initialization must preserve both table inventory and schema shape.
@@ -137,29 +137,8 @@ run scripts/private-workflow-recovery.ts crash upgrade
 crash_status=$?
 set -e
 test "$crash_status" = 137
-# Reproduce the older column shape on disposable storage only.
-workflow_rows() {
-  for table in $expected; do
-    sql -Atc "select (to_jsonb(t)-'step_graph')::text from mastra_private.$table t order by 1"
-  done
-}
-# Convert the actual v2 graph to the legacy header representation before removing the column.
-test "$(sql -Atc "select count(*) from mastra_private.mastra_workflow_runs where jsonb_typeof(step_graph)='array' and step_graph <> '[]'::jsonb")" -gt 0
-sql -c "update mastra_private.mastra_workflow_runs set header=jsonb_set(header,'{serializedStepGraph}',step_graph) where step_graph is not null" >/dev/null
-workflow_rows > "$scratch/upgrade-before.rows"
-test -s "$scratch/upgrade-before.rows"
-sql -c 'alter table mastra_private.mastra_workflow_runs drop column step_graph' >/dev/null
-run scripts/private-workflow-recovery.ts reject-upgrade
-run scripts/private-workflow-init.ts
-workflow_rows > "$scratch/upgrade-after.rows"
-diff -u "$scratch/upgrade-before.rows" "$scratch/upgrade-after.rows"
-schema_dump > "$scratch/upgrade-schema.sql"
-run scripts/private-workflow-init.ts
-schema_dump > "$scratch/upgrade-repeat.sql"
-diff -u "$scratch/upgrade-schema.sql" "$scratch/upgrade-repeat.sql"
-workflow_rows > "$scratch/upgrade-repeat.rows"
-diff -u "$scratch/upgrade-before.rows" "$scratch/upgrade-repeat.rows"
-echo 'Upgrade fixture: records preserved and repeated initialization stable'
+# The newer adapter's runs.step_graph upgrade scenario does not exist for @mastra/pg 1.35.0, which
+# creates no runs table; replay protection uses only the snapshot table checked above.
 run scripts/private-workflow-recovery.ts resume upgrade
 # Preserve the original default snapshot recovery coverage.
 set +e
@@ -292,4 +271,4 @@ if [[ -n "$harness_image" ]]; then
   test "$(inventory)" = "$expected"
   echo 'Built managed Mastra container: enabled private TLS workflow storage and health PASS'
 fi
-printf 'PASS: exact four tables; repeat initialization; process restart/resume; unrelated fixture actor denied; separate database dump/restore/resume.\n'
+printf 'PASS: exact two tables; repeat initialization; process restart/resume; unrelated fixture actor denied; separate database dump/restore/resume.\n'

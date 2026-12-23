@@ -8,6 +8,7 @@ COPY agent-mastra/package.json agent-mastra/bun.lock ./
 # as OpenBot does.
 RUN bun install --frozen-lockfile --production
 
+COPY shared/authority-kernel.ts /shared/authority-kernel.ts
 COPY shared/listen-port.ts /shared/listen-port.ts
 COPY shared/model-call-policy.ts /shared/model-call-policy.ts
 COPY shared/model-call-policy.json /shared/model-call-policy.json

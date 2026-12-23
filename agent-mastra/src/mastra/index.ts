@@ -33,6 +33,17 @@ import {
 } from "../../../shared/model-providers";
 import { reasoningTagsFetch } from "../../../shared/reasoning-tags";
 import { signingFetch } from "./gemini-signatures";
+import {
+  bindRequestAuthority,
+  closeNativeAuthority,
+  createNativeAuthority,
+  type NativeAuthority,
+} from "./native-authority";
+import {
+  isPrivateWorkflowRoute,
+  openPrivateWorkflowStorage,
+} from "./private-workflow-storage";
+import { startReceiptCleanup } from "./prune-receipts";
 import { withPromptCache } from "./prompt-cache";
 import {
   routeAt,
@@ -596,8 +607,40 @@ if (process.env.MDE_ASK_MDE_ENABLED === "true") {
   agents.openbot = managedAgent("openbot");
 }
 
+const privateWorkflowStorage = await openPrivateWorkflowStorage();
+// Private customer authority needs the durable replay store; without it, or without complete trusted
+// configuration, this stays null and every request is public discovery only.
+let nativeAuthority: NativeAuthority | null = null;
+try {
+  nativeAuthority =
+    process.env.MDE_ASK_MDE_ENABLED === "true"
+      ? createNativeAuthority(
+          process.env,
+          await privateWorkflowStorage?.storage.getStore("workflows"),
+        )
+      : null;
+  if (nativeAuthority && privateWorkflowStorage) {
+    // Stop the timer first and release the resolver pool before the workflow pool ends.
+    const stopReceiptCleanup = startReceiptCleanup(privateWorkflowStorage.pool);
+    privateWorkflowStorage.storage.onClose(stopReceiptCleanup);
+    privateWorkflowStorage.storage.onClose(() =>
+      closeNativeAuthority(nativeAuthority),
+    );
+  }
+} catch (error) {
+  await closeNativeAuthority(nativeAuthority).catch(() => undefined);
+  await privateWorkflowStorage?.storage.close().catch(() => undefined);
+  throw error;
+}
+
 export const mastra = new Mastra({
   agents,
+  ...(privateWorkflowStorage
+    ? {
+        storage: privateWorkflowStorage.storage,
+        recovery: { workflows: "off", durableAgents: "off" } as const,
+      }
+    : {}),
   server: {
     port: port.port,
     host: "0.0.0.0",
@@ -626,6 +669,16 @@ export const mastra = new Mastra({
         if (!markAuthMode(requestContext, mode)) {
           return context.json({ error: "unavailable" }, 503);
         }
+        // A shared service token is not a customer actor: with private storage on, only the plain
+        // stream/generate routes are served; every checkpoint/resume route is refused.
+        if (
+          privateWorkflowStorage &&
+          isPrivateWorkflowRoute(path, context.req.method)
+        ) {
+          return context.json({ error: "actor_required" }, 403);
+        }
+        // After the token check, so only OpenBot's server can present a signed run at all.
+        await bindRequestAuthority(context, nativeAuthority);
         return next();
       },
     ],
