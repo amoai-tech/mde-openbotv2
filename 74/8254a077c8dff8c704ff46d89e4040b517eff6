@@ -1,0 +1,18 @@
+agent-mastra/src/mastra/index.test.ts
+  h_d6ab5cbf015cfa 90,92-93,171,173-174,285-286,775,777-778,898,902,905,972,974,976,1091,1093-1094,1170,1172,1174-1175,1355,1357,1359,1546,1548,1561,2029,2766-2862
+agent-mastra/src/mastra/index.ts
+  h_d6ab5cbf015cfa 44,404-408
+agent-mastra/src/mastra/request-auth.ts
+  h_d6ab5cbf015cfa 80,84-85,87-89
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "748254a077c8dff8c704ff46d89e4040b517eff6",
+  "prompts": {},
+  "humans": {
+    "h_d6ab5cbf015cfa": {
+      "author": "amo-tech-ai <it@socialmediaville.ca>"
+    }
+  }
+}
