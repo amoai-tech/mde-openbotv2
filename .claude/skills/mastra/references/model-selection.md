@@ -18,6 +18,8 @@ node ../.claude/skills/mastra/scripts/provider-registry.mjs --list
 node ../.claude/skills/mastra/scripts/provider-registry.mjs --provider openai
 ```
 
+For MDE agent-mastra, ignore the registry output’s Gateway hint and all Recommended default or Recommended defaults lines. These are standalone upstream suggestions, not authorized OpenBot model routes. Never follow the hosted Gateway hint or select a model from those defaults.
+
 The local registry describes installed framework support, not live provider access or customer authorization. Verify the exact configured OpenBot model identifier separately. Do not run discovery from the repository root with multiple installations.
 
 ## Standalone scaffolds only

@@ -24,3 +24,5 @@ Example: Ask MDE searches Laureles apartments using canonical inventory, returns
 ## Local provider registry verification
 
 From the repository root, run `cd agent-mastra && node ../.claude/skills/mastra/scripts/provider-registry.mjs --list` against installed dependencies. Do not run discovery from the repository root with multiple Mastra installations. Run `node --test .claude/skills/mastra/scripts/provider-registry.test.mjs` from the repository root for fixture tests. This Node suite is a manual check, not CI-enforced.
+
+For MDE agent-mastra, ignore the registry output’s Gateway hint and all Recommended default or Recommended defaults lines. These are standalone upstream suggestions, not authorized OpenBot model routes. Never follow the hosted Gateway hint or select a model from those defaults.
