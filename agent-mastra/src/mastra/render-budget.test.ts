@@ -307,6 +307,7 @@ describe("one drawing budget for every result", () => {
       ["web_search"],
       ["render_ui", "render_ui", "render_ui"],
     ];
+    const queue = [...script];
     let step = 0;
     const usage = {
       inputTokens: { total: 1, noCache: 1, cacheRead: 0, cacheWrite: 0 },
@@ -319,7 +320,7 @@ describe("one drawing budget for every result", () => {
       supportedUrls: {},
       doGenerate: () => Promise.resolve({}),
       doStream: () => {
-        const calls = script[step] ?? [];
+        const calls = queue.shift() ?? [];
         step += 1;
         return Promise.resolve({
           stream: new ReadableStream({

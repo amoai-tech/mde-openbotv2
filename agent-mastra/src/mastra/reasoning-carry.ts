@@ -35,6 +35,8 @@
  */
 import {
   familyOf,
+  ROUTE_IDS,
+  type RouteId,
   type RoutePolicy,
   routeFor,
   routePolicy,
@@ -67,7 +69,11 @@ export function routeAt(
   model: string,
   baseUrl: string | undefined,
   viaGateway: boolean,
+  policy?: string,
 ): RoutePolicy {
+  if (policy && (ROUTE_IDS as readonly string[]).includes(policy)) {
+    return routePolicy(policy as RouteId);
+  }
   const route = routeFor({
     provider,
     model,
