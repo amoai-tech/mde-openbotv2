@@ -36,12 +36,13 @@ const DRAW = "render_ui";
  * Tools whose result is not a new thing to show: drawing, reading instructions, the plan, the time,
  * a skill, the search that only finds a tool, a question to the person. They never start a new
  * result, so a model cannot buy fresh draws by calling one between two. This is OpenBot's own front-tool
- * list (shared/front-tools.ts) without the two that bring back data: `call_found_tool` runs whatever
- * the search found, and `run_subagent` returns another Bot's work. A test holds this to that list;
+ * list (shared/front-tools.ts) without `run_subagent`, which returns another Bot's work. A test holds this to that list;
  * it is written out here because this service's image carries only the shared files it names.
  */
 const HOUSEKEEPING = new Set([
   "render_ui",
+  // A refused call is answered under this name; a successful one is stored under the tool it names.
+  "call_found_tool",
   "read_ui_guide",
   "read_guide",
   "read_result_part",

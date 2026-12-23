@@ -194,6 +194,7 @@ describe("one drawing budget for every result", () => {
       "openbot_current_time",
       "read_result_part",
       "search_tools",
+      "call_found_tool",
       "ask_person",
       "openbot_load_skill",
       "mcp__openbot-settings__how_do_i",
@@ -208,12 +209,7 @@ describe("one drawing budget for every result", () => {
       ).toBe(2);
     }
     // These bring back something new to show, so the next draw gets a fresh two.
-    for (const name of [
-      "web_search",
-      "call_found_tool",
-      "run_subagent",
-      "searchRentals",
-    ]) {
+    for (const name of ["web_search", "run_subagent", "searchRentals"]) {
       expect(
         drawAttempts([
           ...thread,
@@ -224,10 +220,21 @@ describe("one drawing budget for every result", () => {
     }
   });
 
+  test("a refused call_found_tool after two draws keeps render_ui withdrawn", async () => {
+    const spent = [
+      ask("trip"),
+      ...call("web_search", "found"),
+      ...call("render_ui", refused),
+      ...call("render_ui", refused),
+      ...call("call_found_tool", "No such tool"),
+    ];
+    expect(await offered(spent)).not.toContain("render_ui");
+  });
+
   test("every tool OpenBot sends up front is decided, so a new one cannot slip past the budget", () => {
     // Anything in OpenBot's front-tool list is housekeeping unless it brings back data; this fails
     // when OpenBot adds one, so the list in render-budget.ts is decided on, not forgotten.
-    const bringsData = new Set(["call_found_tool", "run_subagent"]);
+    const bringsData = new Set(["run_subagent"]);
     for (const name of MAIN_FRONT_TOOLS) {
       expect({ name, newResult: startsNewResult(name) }).toEqual({
         name,
