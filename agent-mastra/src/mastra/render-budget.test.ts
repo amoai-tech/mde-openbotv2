@@ -1,6 +1,13 @@
 import { describe, expect, test } from "bun:test";
 import { Agent } from "@mastra/core/agent";
-import { drawAttempts, RenderBudgetProcessor } from "./render-budget";
+import { createTool } from "@mastra/core/tools";
+import { z } from "zod";
+import { MAIN_FRONT_TOOLS } from "../../../shared/front-tools";
+import {
+  drawAttempts,
+  RenderBudgetProcessor,
+  startsNewResult,
+} from "./render-budget";
 
 /**
  * The thread as OpenBot hands it back after each client tool: an assistant message with the call,
@@ -174,18 +181,23 @@ describe("one drawing budget for every result", () => {
     expect(await offered(next)).toContain("render_ui");
   });
 
-  test("a harmless tool between draws does not buy a fresh budget", () => {
+  test("housekeeping tools between draws do not buy a fresh budget", () => {
     const thread = [
-      ask("restaurants"),
+      ask("trip"),
       ...call("web_search", "found"),
       ...call("render_ui", refused),
     ];
-    // Reading a guide, the docs or a skill is not a new result; a search is.
+    // The names the model is really offered: OpenBot's front tools, and its settings tools namespaced.
     for (const name of [
       "read_ui_guide",
-      "how_do_i",
-      "search_openbot_docs",
-      "load_skill",
+      "update_plan",
+      "openbot_current_time",
+      "read_result_part",
+      "search_tools",
+      "ask_person",
+      "openbot_load_skill",
+      "mcp__openbot-settings__how_do_i",
+      "mcp__openbot-settings__search_openbot_docs",
     ]) {
       expect(
         drawAttempts([
@@ -195,13 +207,81 @@ describe("one drawing budget for every result", () => {
         ]),
       ).toBe(2);
     }
-    expect(
-      drawAttempts([
-        ...thread,
-        ...call("web_search", "more"),
-        ...call("render_ui", refused),
-      ]),
-    ).toBe(1);
+    // These bring back something new to show, so the next draw gets a fresh two.
+    for (const name of [
+      "web_search",
+      "call_found_tool",
+      "run_subagent",
+      "searchRentals",
+    ]) {
+      expect(
+        drawAttempts([
+          ...thread,
+          ...call(name, "more"),
+          ...call("render_ui", refused),
+        ]),
+      ).toBe(1);
+    }
+  });
+
+  test("every tool OpenBot sends up front is decided, so a new one cannot slip past the budget", () => {
+    // Anything in OpenBot's front-tool list is housekeeping unless it brings back data; this fails
+    // when OpenBot adds one, so the list in render-budget.ts is decided on, not forgotten.
+    const bringsData = new Set(["call_found_tool", "run_subagent"]);
+    for (const name of MAIN_FRONT_TOOLS) {
+      expect({ name, newResult: startsNewResult(name) }).toEqual({
+        name,
+        newResult: bringsData.has(name),
+      });
+    }
+  });
+
+  test("a pending dynamic tool part is not a result", () => {
+    const thread = [
+      ask("a"),
+      ...call("web_search", "found"),
+      {
+        role: "assistant",
+        content: {
+          parts: [
+            {
+              type: "dynamic-tool",
+              toolName: "render_ui",
+              toolCallId: "p1",
+              state: "input-available",
+            },
+          ],
+        },
+      },
+      {
+        role: "assistant",
+        content: {
+          parts: [
+            {
+              type: "dynamic-tool",
+              toolName: "web_search",
+              toolCallId: "p2",
+              state: "input-streaming",
+            },
+          ],
+        },
+      },
+    ];
+    expect(drawAttempts(thread)).toBe(0);
+    const done = {
+      role: "assistant",
+      content: {
+        parts: [
+          {
+            type: "dynamic-tool",
+            toolName: "render_ui",
+            toolCallId: "p3",
+            state: "output-available",
+          },
+        ],
+      },
+    };
+    expect(drawAttempts([...thread.slice(0, 3), done])).toBe(1);
   });
 
   test("calls written together in one step are cut to what the budget has left", async () => {
@@ -215,6 +295,92 @@ describe("one drawing budget for every result", () => {
     // A dropped call takes its argument chunks with it, so OpenBot never starts it.
     expect((await drive(two, 3)).sent.argChunks).toBe(0);
     expect((await drive(one, 3)).sent.argChunks).toBe(1);
+  });
+
+  test("a run that searches again between draws gets a fresh two for the new result", async () => {
+    // One real run, four model steps; render_ui and web_search run here as server tools so the
+    // results land in the thread inside the run. Step 1 writes two draws, step 2 searches, step 3
+    // writes two more. All four draws must reach the stream, and a fifth would not.
+    const script: string[][] = [
+      ["web_search"],
+      ["render_ui", "render_ui"],
+      ["web_search"],
+      ["render_ui", "render_ui", "render_ui"],
+    ];
+    let step = 0;
+    const usage = {
+      inputTokens: { total: 1, noCache: 1, cacheRead: 0, cacheWrite: 0 },
+      outputTokens: { total: 1, text: 1, reasoning: 0 },
+    };
+    const model = {
+      specificationVersion: "v3",
+      provider: "test",
+      modelId: "scripted",
+      supportedUrls: {},
+      doGenerate: () => Promise.resolve({}),
+      doStream: () => {
+        const calls = script[step] ?? [];
+        step += 1;
+        return Promise.resolve({
+          stream: new ReadableStream({
+            start(c) {
+              c.enqueue({ type: "stream-start", warnings: [] });
+              if (calls.length === 0) {
+                c.enqueue({ type: "text-start", id: "t" });
+                c.enqueue({ type: "text-delta", id: "t", delta: "done" });
+                c.enqueue({ type: "text-end", id: "t" });
+              }
+              calls.forEach((toolName, i) => {
+                const id = `s${step}c${i}`;
+                c.enqueue({ type: "tool-input-start", id, toolName });
+                c.enqueue({ type: "tool-input-delta", id, delta: "{}" });
+                c.enqueue({ type: "tool-input-end", id });
+                c.enqueue({
+                  type: "tool-call",
+                  toolCallId: id,
+                  toolName,
+                  input: "{}",
+                });
+              });
+              c.enqueue({
+                type: "finish",
+                finishReason: {
+                  unified: calls.length === 0 ? "stop" : "tool-calls",
+                  raw: "x",
+                },
+                usage,
+              });
+              c.close();
+            },
+          }),
+        });
+      },
+    };
+    const tool = (id: string) =>
+      createTool({
+        id,
+        description: id,
+        inputSchema: z.object({}),
+        execute: () => Promise.resolve({ ok: true }),
+      });
+    const budget = new RenderBudgetProcessor();
+    const agent = new Agent({
+      id: "t",
+      name: "t",
+      instructions: "x",
+      model: model as never,
+      tools: { render_ui: tool("render_ui"), web_search: tool("web_search") },
+      inputProcessors: [budget],
+      outputProcessors: [budget],
+    });
+    const out = await agent.stream("show me", { maxSteps: 6 } as never);
+    let draws = 0;
+    for await (const chunk of out.fullStream) {
+      const c = chunk as { type: string; payload?: { toolName?: string } };
+      if (c.type === "tool-call" && c.payload?.toolName === "render_ui")
+        draws += 1;
+    }
+    expect(draws).toBe(4);
   });
 
   test("a call that has no result yet is not an attempt", () => {

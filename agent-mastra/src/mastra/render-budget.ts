@@ -33,11 +33,35 @@ import type {
 export const RENDER_ATTEMPTS = 2;
 const DRAW = "render_ui";
 /**
- * Calls that belong to drawing a result, or that read instructions rather than find a result: they
- * never start a new one, so a model cannot buy fresh draws by calling a harmless tool in between.
+ * Tools whose result is not a new thing to show: drawing, reading instructions, the plan, the time,
+ * a skill, the search that only finds a tool, a question to the person. They never start a new
+ * result, so a model cannot buy fresh draws by calling one between two. This is OpenBot's own front-tool
+ * list (shared/front-tools.ts) without the two that bring back data: `call_found_tool` runs whatever
+ * the search found, and `run_subagent` returns another Bot's work. A test holds this to that list;
+ * it is written out here because this service's image carries only the shared files it names.
  */
-const NOT_A_NEW_RESULT =
-  /^(render_ui|read_[a-z_]*|how_do_i|search_openbot_docs|[a-z_]*skill[a-z_]*)$/i;
+const HOUSEKEEPING = new Set([
+  "render_ui",
+  "read_ui_guide",
+  "read_guide",
+  "read_result_part",
+  "update_plan",
+  "search_tools",
+  "ask_person",
+  "artifact_create",
+  "openbot_current_time",
+  "openbot_load_skill",
+]);
+
+/** The name as the model is offered it: OpenBot's settings tools arrive as `mcp__openbot-settings__<name>`. */
+export function startsNewResult(name: string): boolean {
+  return !(
+    HOUSEKEEPING.has(name) ||
+    name.startsWith("openbot_") ||
+    name.startsWith("mcp__openbot-settings__")
+  );
+}
+/^(render_ui|read_[a-z_]*|how_do_i|search_openbot_docs|[a-z_]*skill[a-z_]*)$/i;
 
 export const OUT_OF_DRAWS =
   "render_ui is not available for this result: it has already been tried twice. Answer now in text, from the results you already have: the facts and their source links, in a short list, not a Markdown table. Do not mention this note.";
@@ -78,7 +102,8 @@ function toolResults(messages: readonly unknown[]): string[] {
         add(part.type.slice("tool-".length), part.toolCallId);
       else if (
         part?.type === "dynamic-tool" &&
-        typeof part.toolName === "string"
+        typeof part.toolName === "string" &&
+        (part.state === "output-available" || part.state === "output-error")
       )
         add(part.toolName, part.toolCallId);
     }
@@ -91,7 +116,7 @@ export function drawAttempts(messages: readonly unknown[]): number {
   let attempts = 0;
   for (const name of toolResults(messages)) {
     if (name === DRAW) attempts += 1;
-    else if (!NOT_A_NEW_RESULT.test(name)) attempts = 0;
+    else if (startsNewResult(name)) attempts = 0;
   }
   return attempts;
 }
@@ -101,6 +126,9 @@ export class RenderBudgetProcessor implements Processor<"render-budget"> {
   readonly name = "MDE render budget";
 
   processInputStep(args: ProcessInputStepArgs) {
+    // A new step starts from the thread, which already holds every draw before it.
+    args.state.admitted = new Set<string>();
+    args.state.dropped = new Set<string>();
     if (drawAttempts(args.messages) < RENDER_ATTEMPTS) return undefined;
     const tools = Object.fromEntries(
       Object.entries(args.tools ?? {}).filter(([name]) => name !== DRAW),
