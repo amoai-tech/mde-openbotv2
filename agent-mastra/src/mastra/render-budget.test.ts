@@ -46,10 +46,10 @@ async function offered(messages: unknown[]): Promise<string[]> {
     provider: "test",
     modelId: "scripted",
     supportedUrls: {},
-    doGenerate: async () => ({}),
-    doStream: async (options: { tools?: { name: string }[] }) => {
+    doGenerate: () => Promise.resolve({}),
+    doStream: (options: { tools?: { name: string }[] }) => {
       seen = (options.tools ?? []).map((t) => t.name);
-      return {
+      return Promise.resolve({
         stream: new ReadableStream({
           start(c) {
             c.enqueue({ type: "stream-start", warnings: [] });
@@ -64,7 +64,7 @@ async function offered(messages: unknown[]): Promise<string[]> {
             c.close();
           },
         }),
-      };
+      });
     },
   };
   const agent = new Agent({
@@ -141,7 +141,7 @@ describe("one drawing budget for every result", () => {
     expect(await offered(next)).toContain("render_ui");
   });
 
-  test("a harmless tool between draws does not buy a fresh budget", async () => {
+  test("a harmless tool between draws does not buy a fresh budget", () => {
     const thread = [
       ask("restaurants"),
       ...call("web_search", "found"),

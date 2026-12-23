@@ -18,11 +18,7 @@
  * so "Continue" cannot buy a third attempt. `shortcut:` a follow-up that needs no tool is answered
  * in text once the budget is spent; the person can ask again and the next search draws normally.
  */
-import type {
-  ProcessInputStepArgs,
-  ProcessInputStepResult,
-  Processor,
-} from "@mastra/core/processors";
+import type { ProcessInputStepArgs, Processor } from "@mastra/core/processors";
 
 export const RENDER_ATTEMPTS = 2;
 const DRAW = "render_ui";
@@ -53,7 +49,8 @@ function toolResults(messages: readonly unknown[]): string[] {
     const parts = Array.isArray(content)
       ? content
       : ((content as { parts?: unknown[] } | undefined)?.parts ?? []);
-    for (const part of parts as Record<string, unknown>[]) {
+    // Message parts come from stored JSON, so any one of them may be null.
+    for (const part of parts as (Record<string, unknown> | null)[]) {
       if (part?.type === "tool-result" && typeof part.toolName === "string")
         add(part.toolName, part.toolCallId);
       else if (part?.type === "tool-invocation") {
@@ -93,11 +90,11 @@ export class RenderBudgetProcessor implements Processor<"render-budget"> {
   readonly id = "render-budget" as const;
   readonly name = "MDE render budget";
 
-  processInputStep(
-    args: ProcessInputStepArgs,
-  ): ProcessInputStepResult | undefined {
+  processInputStep(args: ProcessInputStepArgs) {
     if (drawAttempts(args.messages) < RENDER_ATTEMPTS) return undefined;
-    const { [DRAW]: _drawn, ...tools } = args.tools ?? {};
+    const tools = Object.fromEntries(
+      Object.entries(args.tools ?? {}).filter(([name]) => name !== DRAW),
+    );
     return {
       ...(args.tools ? { tools } : {}),
       ...(args.activeTools
@@ -105,7 +102,7 @@ export class RenderBudgetProcessor implements Processor<"render-budget"> {
         : {}),
       systemMessages: [
         ...args.systemMessages,
-        { role: "system", content: OUT_OF_DRAWS },
+        { role: "system" as const, content: OUT_OF_DRAWS },
       ],
     };
   }
