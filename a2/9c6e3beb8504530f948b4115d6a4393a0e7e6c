@@ -1,0 +1,23 @@
+agent-mastra/src/mastra/render-budget.ts
+  s_0a6a2d89cf12bd::t_b335f1998f54fa 36-41,43-64,105-106,119,129
+  s_0a6a2d89cf12bd::t_6d2b59e6482cfa 130-131
+agent-mastra/src/mastra/render-budget.test.ts
+  s_0a6a2d89cf12bd::t_cfce55b243dfc7 3-10,184,186,190,193-200,210-284,300-309,311,313,320,332,337,339,344,347,362,374,377
+  s_0a6a2d89cf12bd::t_498a54fc889f83 310,312,314-319,321-331,333-336,338,340-343,345-346,348-361,363-373,375-376,378-385
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "a29c6e3beb8504530f948b4115d6a4393a0e7e6c",
+  "prompts": {},
+  "sessions": {
+    "s_0a6a2d89cf12bd": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0f0a3527-9ef8-49ba-be3f-7f02a8b5c387",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "amo-tech-ai <it@socialmediaville.ca>"
+    }
+  }
+}
