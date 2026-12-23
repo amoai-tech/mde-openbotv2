@@ -1,0 +1,18 @@
+.claude/skills/mastra/references/openbot-integration.md
+  h_d6ab5cbf015cfa 3,13-14
+agent-mastra/src/mastra/index.test.ts
+  h_d6ab5cbf015cfa 267,279-281
+agent-mastra/src/mastra/index.ts
+  h_d6ab5cbf015cfa 15,45-46,85-89,348-350,379-381,510,512,528-546
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "3f6689bc9ec62c31a0271575711f578ff08dbead",
+  "prompts": {},
+  "humans": {
+    "h_d6ab5cbf015cfa": {
+      "author": "amo-tech-ai <it@socialmediaville.ca>"
+    }
+  }
+}
