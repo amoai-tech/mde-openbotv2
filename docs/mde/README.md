@@ -30,12 +30,14 @@ These docs distinguish current V2 state from the proposed Phase 1–5 roadmap. H
 | Understand how identity, tenant, Mastra, tools and data fit together | [architecture.md](architecture.md) |
 | Check what must hold for every feature | [acceptance.md](acceptance.md) |
 | See open and settled decisions | [decisions/](decisions/) |
+| Configure NVIDIA with native OpenBot and managed Mastra | [nvidia-integration-plan.md](nvidia-integration-plan.md) |
 | Deploy to Railway | [railway-deployment-plan.md](railway-deployment-plan.md) |
 
 ## Status of this folder
 
 | Document | State |
 | --- | --- |
+| nvidia-integration-plan.md | Proposed; documentation only |
 | plan.md, railway-deployment-plan.md | Proposed; no runtime acceptance claimed |
 | agent-rules.md, file-structure.md, architecture.md, acceptance.md | Foundation (this change) |
 | decisions/0001-identity.md | **Open**: owner decision needed under [SAN-1719](https://linear.app/amo100/issue/SAN-1719) |
